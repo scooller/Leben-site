@@ -113,26 +113,26 @@ class SyncProjectsAction
             foreach ($proyectos as $proyectoData) {
                 $data = [
                     'name' => $proyectoData['name'],
-                    'descripcion' => $proyectoData['descripcion'],
+                    'descripcion' => $proyectoData['descripcion'] ?? '',
                     'direccion' => $proyectoData['direccion'],
                     'comuna' => $proyectoData['comuna'],
                     'provincia' => $proyectoData['provincia'],
                     'region' => $proyectoData['region'],
-                    'email' => $proyectoData['email'],
-                    'telefono' => $proyectoData['telefono'],
-                    'pagina_web' => $proyectoData['pagina_web'],
-                    'razon_social' => $proyectoData['razon_social'],
-                    'rut' => $proyectoData['rut'],
+                    'email' => $proyectoData['email'] ?? '',
+                    'telefono' => $proyectoData['telefono'] ?? '',
+                    'pagina_web' => $proyectoData['pagina_web'] ?? '',
+                    'razon_social' => $proyectoData['razon_social'] ?? '',
+                    'rut' => $proyectoData['rut'] ?? '',
                     'fecha_inicio_ventas' => $proyectoData['fecha_inicio_ventas'],
-                    'fecha_entrega' => $proyectoData['fecha_entrega'],
-                    'etapa' => $proyectoData['etapa'],
-                    'horario_atencion' => $proyectoData['horario_atencion'],
-                    'valor_reserva_exigido_defecto_peso' => $proyectoData['valor_reserva_exigido_defecto_peso'],
-                    'valor_reserva_exigido_min_peso' => $proyectoData['valor_reserva_exigido_min_peso'],
+                    'fecha_entrega' => $proyectoData['fecha_entrega'] ?? '',
+                    'etapa' => $proyectoData['etapa'] ?? '',
+                    'horario_atencion' => $proyectoData['horario_atencion'] ?? '',
+                    'valor_reserva_exigido_defecto_peso' => $proyectoData['valor_reserva_exigido_defecto_peso'] ?? 0,
+                    'valor_reserva_exigido_min_peso' => $proyectoData['valor_reserva_exigido_min_peso'] ?? 0,
                     'descuento_defecto_cotizacion_web' => $proyectoData['descuento_defecto_cotizacion_web'] ?? null,
                     'descuento_maximo_unidad' => $proyectoData['descuento_maximo_unidad'] ?? null,
                     'descuento_iva' => $proyectoData['descuento_iva'] ?? null,
-                    'entrega_inmediata' => $proyectoData['entrega_inmediata'],
+                    'entrega_inmediata' => $proyectoData['entrega_inmediata'] ?? false,
                 ];
 
                 if ($brandingSync['available'] === true) {
@@ -173,7 +173,7 @@ class SyncProjectsAction
 
                 $shouldSkipAsesoresSync = $isExistingProject && in_array('asesores', $excludedUpdateFields, true);
 
-                if (! $shouldSkipAsesoresSync) {
+                if (!$shouldSkipAsesoresSync) {
                     self::syncProyectoAsesores($proyecto, $proyectoData, $asesoresBySalesforceId);
                 }
             }
@@ -192,7 +192,7 @@ class SyncProjectsAction
         } catch (Exception $e) {
             return [
                 'success' => false,
-                'message' => 'Error al sincronizar: '.$e->getMessage(),
+                'message' => 'Error al sincronizar: ' . $e->getMessage(),
                 'count' => 0,
             ];
         }
@@ -209,7 +209,7 @@ class SyncProjectsAction
             ? ($extraSettings['salesforce_sync_projects_excluded_fields'] ?? [])
             : [];
 
-        if (! is_array($configured)) {
+        if (!is_array($configured)) {
             return [];
         }
 
@@ -217,7 +217,7 @@ class SyncProjectsAction
 
         return array_values(array_intersect(
             $allowedKeys,
-            array_map(static fn ($value): string => trim((string) $value), $configured)
+            array_map(static fn($value): string => trim((string) $value), $configured)
         ));
     }
 
@@ -259,7 +259,7 @@ class SyncProjectsAction
                 continue;
             }
 
-            if (! array_key_exists($normalizedProjectName, $brandingByProject)) {
+            if (!array_key_exists($normalizedProjectName, $brandingByProject)) {
                 $brandingByProject[$normalizedProjectName] = [
                     'salesforce_logo_url' => null,
                     'salesforce_portada_url' => null,
@@ -267,7 +267,7 @@ class SyncProjectsAction
             }
 
             $downloadUrl = $document['download_url'] ?? null;
-            if (! is_string($downloadUrl) || trim($downloadUrl) === '') {
+            if (!is_string($downloadUrl) || trim($downloadUrl) === '') {
                 continue;
             }
 
@@ -361,11 +361,11 @@ class SyncProjectsAction
             : explode(',', (string) $tipo);
 
         $normalized = array_values(array_unique(array_filter(array_map(
-            static fn ($value): string => strtolower(trim((string) $value)),
+            static fn($value): string => strtolower(trim((string) $value)),
             $values
         ))));
 
-        return array_values(array_filter($normalized, static fn (string $value): bool => in_array($value, $allowed, true)));
+        return array_values(array_filter($normalized, static fn(string $value): bool => in_array($value, $allowed, true)));
     }
 
     /**
@@ -378,8 +378,8 @@ class SyncProjectsAction
             ->pluck('asesor_responsable_ids')
             ->filter()
             ->flatten()
-            ->map(static fn ($value): string => trim((string) $value))
-            ->filter(static fn (string $value): bool => $value !== '')
+            ->map(static fn($value): string => trim((string) $value))
+            ->filter(static fn(string $value): bool => $value !== '')
             ->unique()
             ->values()
             ->all();
@@ -426,12 +426,12 @@ class SyncProjectsAction
     {
         $currentAsesorIds = $proyecto->asesores()
             ->pluck('asesores.id')
-            ->map(static fn ($id): int => (int) $id)
+            ->map(static fn($id): int => (int) $id)
             ->values();
 
         $salesforceAsesorIds = collect($proyectoData['asesor_responsable_ids'] ?? [])
-            ->map(static fn ($value): string => trim((string) $value))
-            ->filter(static fn (string $value): bool => $value !== '')
+            ->map(static fn($value): string => trim((string) $value))
+            ->filter(static fn(string $value): bool => $value !== '')
             ->unique();
 
         if ($salesforceAsesorIds->isEmpty()) {
@@ -439,7 +439,7 @@ class SyncProjectsAction
         }
 
         $localSalesforceAsesorIds = $salesforceAsesorIds
-            ->map(static fn (string $salesforceId): ?int => $asesoresBySalesforceId[$salesforceId] ?? null)
+            ->map(static fn(string $salesforceId): ?int => $asesoresBySalesforceId[$salesforceId] ?? null)
             ->filter()
             ->values();
 
@@ -461,13 +461,13 @@ class SyncProjectsAction
 
         $attachedAsesorIds = $finalAsesorIds
             ->diff($currentAsesorIds)
-            ->map(static fn ($id): int => (int) $id)
+            ->map(static fn($id): int => (int) $id)
             ->values()
             ->all();
 
         $detachedAsesorIds = $currentAsesorIds
             ->diff($finalAsesorIds)
-            ->map(static fn ($id): int => (int) $id)
+            ->map(static fn($id): int => (int) $id)
             ->values()
             ->all();
 
@@ -496,7 +496,7 @@ class SyncProjectsAction
                     }
 
                     $channel = ContactChannel::query()->firstOrNew(['slug' => $slug]);
-                    $isNew = ! $channel->exists;
+                    $isNew = !$channel->exists;
 
                     if ($isNew) {
                         $channel->slug_badge_color = 'gray';
@@ -508,11 +508,11 @@ class SyncProjectsAction
 
                     $domainPattern = self::extractDomainPatternFromWebsite($project->pagina_web);
                     $currentPatterns = collect((array) ($channel->domain_patterns ?? []))
-                        ->map(static fn ($pattern): string => strtolower(trim((string) $pattern)))
-                        ->filter(static fn (string $pattern): bool => $pattern !== '')
+                        ->map(static fn($pattern): string => strtolower(trim((string) $pattern)))
+                        ->filter(static fn(string $pattern): bool => $pattern !== '')
                         ->values();
 
-                    if ($domainPattern !== null && ! $currentPatterns->contains($domainPattern)) {
+                    if ($domainPattern !== null && !$currentPatterns->contains($domainPattern)) {
                         $currentPatterns->push($domainPattern);
                     }
 
@@ -535,7 +535,7 @@ class SyncProjectsAction
 
     private static function extractDomainPatternFromWebsite(mixed $website): ?string
     {
-        if (! is_string($website)) {
+        if (!is_string($website)) {
             return null;
         }
 
@@ -544,12 +544,12 @@ class SyncProjectsAction
             return null;
         }
 
-        if (! str_contains($value, '://')) {
-            $value = 'https://'.$value;
+        if (!str_contains($value, '://')) {
+            $value = 'https://' . $value;
         }
 
         $host = parse_url($value, PHP_URL_HOST);
-        if (! is_string($host)) {
+        if (!is_string($host)) {
             return null;
         }
 
