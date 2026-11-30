@@ -53,6 +53,7 @@ class SalesforceServiceProjectAdvisorsTest extends TestCase
                         'Valor_Reserva_Exigido_Defecto_Peso__c' => null,
                         'Valor_Reserva_Exigido_Min_Peso__c' => null,
                         'Entrega_Inmediata__c' => false,
+                        'Tipo_Producto__c' => 'DEPARTAMENTO',
                     ],
                 ],
             ]);
@@ -64,5 +65,40 @@ class SalesforceServiceProjectAdvisorsTest extends TestCase
             '0058c00000AqczfAAB',
             '0058c00000Aqd0YAAR',
         ], $projects[0]['asesor_responsable_ids']);
+    }
+
+    public function test_find_projects_omits_non_departamento_projects_and_logs_warning(): void
+    {
+        \Illuminate\Support\Facades\Log::spy();
+
+        Forrest::shouldReceive('query')
+            ->once()
+            ->andReturn([
+                'records' => [
+                    [
+                        'Id' => 'a0J8c00000nonDepto',
+                        'Name' => 'Condominio Casas',
+                        'Tipo_Producto__c' => 'CASA',
+                    ],
+                    [
+                        'Id' => 'a0J8c00000deptoOk',
+                        'Name' => 'Edificio Depto',
+                        'Tipo_Producto__c' => 'DEPARTAMENTO',
+                    ],
+                ],
+            ]);
+
+        $projects = app(SalesforceService::class)->findProjects(0);
+
+        $this->assertCount(1, $projects);
+        $this->assertSame('a0J8c00000deptoOk', $projects[0]['id']);
+
+        \Illuminate\Support\Facades\Log::shouldHaveReceived('warning')
+            ->once()
+            ->withArgs(function (string $message, array $context): bool {
+                return $message === 'Proyecto omitido en sincronización: Tipo_Producto__c no es DEPARTAMENTO'
+                    && ($context['id'] ?? null) === 'a0J8c00000nonDepto'
+                    && ($context['tipo_producto'] ?? null) === 'CASA';
+            });
     }
 }

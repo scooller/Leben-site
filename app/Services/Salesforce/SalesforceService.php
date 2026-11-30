@@ -1564,103 +1564,109 @@ class SalesforceService
     public function findProjects(?int $cacheTtl = null): array
     {
         // SOQL para obtener proyectos desde Proyecto__c
-        // Nota: Usamos Fecha_Recepcion_Municipal__c como proxy para fecha de entrega
+        // Nota: Usamos Fecha_de_Entrega__c o Fecha_Recepcion_Municipal__c como proxy para fecha de entrega
         $soql = 'SELECT Id, Name, Descripci_n__c, Direccion__c, Comuna__c, Provincia__c, Region__c, '
-            .'Email__c, Telefono__c, Pagina_Web_Proyecto__c, Razon_Social__c, RUT__c, '
-            .'Fecha_Inicio_Ventas__c, Fecha_Recepcion_Municipal__c, Etapa__c, Horario_Atencion__c, '
-            .'Asesor_Responsable__c, Asesor_1__c, Asesor_2__c, '
+            .'Email__c, Email_Inmobiliaria__c, Telefono__c, Telefono_Inmobiliaria__c, Pagina_Web_Proyecto__c, URL_Inmobiliaria__c, Razon_Social__c, RUT__c, '
+            .'Fecha_Inicio_Ventas__c, Fecha_Recepcion_Municipal__c, Fecha_de_Entrega__c, Etapa__c, Horario_Atencion__c, '
+            .'Asesor_Responsable__c, Asesor_1__c, Asesor_2__c, Jefe_de_Ventas__c, Jefe_Canal_Inversi_n__c, Jefe_Canal_Externo__c, '
             .'Valor_Reserva_Exigido_Defecto_Peso__c, Valor_Reserva_Exigido_Min_Peso__c, '
-            .'Descuento_por_Defecto_Cotizaci_n_Web__c, Dscto_M_x_Prod_Principal_Porc__c, Entrega_Inmediata__c '
+            .'Descuento_por_Defecto_Cotizaci_n_Web__c, Dscto_M_x_Prod_Principal_Porc__c, Entrega_Inmediata__c, Activo__c, Tipo_Producto__c '
             .'FROM Proyecto__c '
-            ."WHERE IsDeleted = false AND Activo__c = true AND Tipo_Producto__c = 'DEPARTAMENTO' "
+            .'WHERE IsDeleted = false AND Activo__c = true '
             .'ORDER BY Name '
             .'LIMIT 1000';
 
         $ttl = $cacheTtl ?? $this->defaultCacheTtl;
 
-        return Cache::remember('salesforce:proyectos:v2', $ttl, function () use ($soql) {
+        $transform = function ($entry) {
+            $email = trim((string) ($entry['Email__c'] ?? ''));
+            $emailInmobiliaria = trim((string) ($entry['Email_Inmobiliaria__c'] ?? ''));
+            $resolvedEmail = $email !== '' ? $email : ($emailInmobiliaria !== '' ? $emailInmobiliaria : null);
+
+            $telefono = trim((string) ($entry['Telefono__c'] ?? ''));
+            $telefonoInmobiliaria = trim((string) ($entry['Telefono_Inmobiliaria__c'] ?? ''));
+            $resolvedTelefono = $telefono !== '' ? $telefono : ($telefonoInmobiliaria !== '' ? $telefonoInmobiliaria : null);
+
+            $paginaWeb = trim((string) ($entry['Pagina_Web_Proyecto__c'] ?? ''));
+            $urlInmobiliaria = trim((string) ($entry['URL_Inmobiliaria__c'] ?? ''));
+            $resolvedPaginaWeb = $paginaWeb !== '' ? $paginaWeb : ($urlInmobiliaria !== '' ? $urlInmobiliaria : null);
+
+            return [
+                'id' => $entry['Id'] ?? null,
+                'name' => $entry['Name'] ?? null,
+                'descripcion' => $entry['Descripci_n__c'] ?? null,
+                'direccion' => $entry['Direccion__c'] ?? null,
+                'comuna' => $entry['Comuna__c'] ?? null,
+                'provincia' => $entry['Provincia__c'] ?? null,
+                'region' => $entry['Region__c'] ?? null,
+                'email' => $resolvedEmail,
+                'telefono' => $resolvedTelefono,
+                'pagina_web' => $resolvedPaginaWeb,
+                'razon_social' => $entry['Razon_Social__c'] ?? null,
+                'rut' => $entry['RUT__c'] ?? null,
+                'fecha_inicio_ventas' => $entry['Fecha_Inicio_Ventas__c'] ?? null,
+                'fecha_entrega' => $entry['Fecha_de_Entrega__c'] ?? $entry['Fecha_Recepcion_Municipal__c'] ?? null,
+                'etapa' => Proyecto::normalizeEtapa($entry['Etapa__c'] ?? null),
+                'horario_atencion' => $entry['Horario_Atencion__c'] ?? null,
+                'asesor_responsable_ids' => $this->normalizeSalesforceIdList([
+                    $entry['Asesor_Responsable__c'] ?? null,
+                    $entry['Asesor_1__c'] ?? null,
+                    $entry['Asesor_2__c'] ?? null,
+                    $entry['Jefe_de_Ventas__c'] ?? null,
+                    $entry['Jefe_Canal_Inversi_n__c'] ?? null,
+                    $entry['Jefe_Canal_Externo__c'] ?? null,
+                ]),
+                'valor_reserva_exigido_defecto_peso' => ! empty($entry['Valor_Reserva_Exigido_Defecto_Peso__c']) ? (float) $entry['Valor_Reserva_Exigido_Defecto_Peso__c'] : null,
+                'valor_reserva_exigido_min_peso' => ! empty($entry['Valor_Reserva_Exigido_Min_Peso__c']) ? (float) $entry['Valor_Reserva_Exigido_Min_Peso__c'] : null,
+                'descuento_defecto_cotizacion_web' => array_key_exists('Descuento_por_Defecto_Cotizaci_n_Web__c', $entry)
+                    && $entry['Descuento_por_Defecto_Cotizaci_n_Web__c'] !== null
+                    ? (float) $entry['Descuento_por_Defecto_Cotizaci_n_Web__c']
+                    : null,
+                'descuento_maximo_unidad' => array_key_exists('Dscto_M_x_Prod_Principal_Porc__c', $entry)
+                    && $entry['Dscto_M_x_Prod_Principal_Porc__c'] !== null
+                    ? (float) $entry['Dscto_M_x_Prod_Principal_Porc__c']
+                    : null,
+                'entrega_inmediata' => (bool) ($entry['Entrega_Inmediata__c'] ?? false),
+                'is_active' => (bool) ($entry['Activo__c'] ?? true),
+            ];
+        };
+
+        $processEntries = function (array $entries) use ($transform): array {
+            $validProjects = [];
+
+            foreach ($entries as $entry) {
+                $tipoProducto = strtoupper(trim((string) ($entry['Tipo_Producto__c'] ?? '')));
+
+                if ($tipoProducto !== 'DEPARTAMENTO') {
+                    Log::warning('Proyecto omitido en sincronización: Tipo_Producto__c no es DEPARTAMENTO', [
+                        'id' => $entry['Id'] ?? null,
+                        'name' => $entry['Name'] ?? null,
+                        'tipo_producto' => $entry['Tipo_Producto__c'] ?? null,
+                    ]);
+
+                    continue;
+                }
+
+                $validProjects[] = $transform($entry);
+            }
+
+            return $validProjects;
+        };
+
+        return Cache::remember('salesforce:proyectos:v2', $ttl, function () use ($soql, $processEntries) {
             try {
                 $result = Forrest::query($soql);
                 $entries = $result['records'] ?? [];
 
-                // Transformar estructura Salesforce a formato más amigable
-                return array_map(function ($entry) {
-                    return [
-                        'id' => $entry['Id'] ?? null,
-                        'name' => $entry['Name'] ?? null,
-                        'descripcion' => $entry['Descripci_n__c'] ?? null,
-                        'direccion' => $entry['Direccion__c'] ?? null,
-                        'comuna' => $entry['Comuna__c'] ?? null,
-                        'provincia' => $entry['Provincia__c'] ?? null,
-                        'region' => $entry['Region__c'] ?? null,
-                        'email' => $entry['Email__c'] ?? null,
-                        'telefono' => $entry['Telefono__c'] ?? null,
-                        'pagina_web' => $entry['Pagina_Web_Proyecto__c'] ?? null,
-                        'razon_social' => $entry['Razon_Social__c'] ?? null,
-                        'rut' => $entry['RUT__c'] ?? null,
-                        'fecha_inicio_ventas' => $entry['Fecha_Inicio_Ventas__c'] ?? null,
-                        'fecha_entrega' => $entry['Fecha_Recepcion_Municipal__c'] ?? null,
-                        'etapa' => Proyecto::normalizeEtapa($entry['Etapa__c'] ?? null),
-                        'horario_atencion' => $entry['Horario_Atencion__c'] ?? null,
-                        'asesor_responsable_ids' => $this->normalizeSalesforceIdList([
-                            $entry['Asesor_Responsable__c'] ?? null,
-                            $entry['Asesor_1__c'] ?? null,
-                            $entry['Asesor_2__c'] ?? null,
-                        ]),
-                        'valor_reserva_exigido_defecto_peso' => $entry['Valor_Reserva_Exigido_Defecto_Peso__c'] ? (float) $entry['Valor_Reserva_Exigido_Defecto_Peso__c'] : null,
-                        'valor_reserva_exigido_min_peso' => $entry['Valor_Reserva_Exigido_Min_Peso__c'] ? (float) $entry['Valor_Reserva_Exigido_Min_Peso__c'] : null,
-                        'descuento_defecto_cotizacion_web' => array_key_exists('Descuento_por_Defecto_Cotizaci_n_Web__c', $entry)
-                            && $entry['Descuento_por_Defecto_Cotizaci_n_Web__c'] !== null
-                            ? (float) $entry['Descuento_por_Defecto_Cotizaci_n_Web__c']
-                            : null,
-                        'descuento_maximo_unidad' => array_key_exists('Dscto_M_x_Prod_Principal_Porc__c', $entry)
-                            && $entry['Dscto_M_x_Prod_Principal_Porc__c'] !== null
-                            ? (float) $entry['Dscto_M_x_Prod_Principal_Porc__c']
-                            : null,
-                        'entrega_inmediata' => (bool) ($entry['Entrega_Inmediata__c'] ?? false),
-                    ];
-                }, $entries);
+                return $processEntries($entries);
             } catch (Throwable $e) {
                 $this->authenticate();
                 $result = Forrest::query($soql);
                 $entries = $result['records'] ?? [];
 
-                return array_map(function ($entry) {
-                    return [
-                        'id' => $entry['Id'] ?? null,
-                        'name' => $entry['Name'] ?? null,
-                        'descripcion' => $entry['Descripci_n__c'] ?? null,
-                        'direccion' => $entry['Direccion__c'] ?? null,
-                        'comuna' => $entry['Comuna__c'] ?? null,
-                        'provincia' => $entry['Provincia__c'] ?? null,
-                        'region' => $entry['Region__c'] ?? null,
-                        'email' => $entry['Email__c'] ?? null,
-                        'telefono' => $entry['Telefono__c'] ?? null,
-                        'pagina_web' => $entry['Pagina_Web_Proyecto__c'] ?? null,
-                        'razon_social' => $entry['Razon_Social__c'] ?? null,
-                        'rut' => $entry['RUT__c'] ?? null,
-                        'fecha_inicio_ventas' => $entry['Fecha_Inicio_Ventas__c'] ?? null,
-                        'fecha_entrega' => $entry['Fecha_Recepcion_Municipal__c'] ?? null,
-                        'etapa' => Proyecto::normalizeEtapa($entry['Etapa__c'] ?? null),
-                        'horario_atencion' => $entry['Horario_Atencion__c'] ?? null,
-                        'asesor_responsable_ids' => $this->normalizeSalesforceIdList([
-                            $entry['Asesor_Responsable__c'] ?? null,
-                            $entry['Asesor_1__c'] ?? null,
-                            $entry['Asesor_2__c'] ?? null,
-                        ]),
-                        'valor_reserva_exigido_defecto_peso' => $entry['Valor_Reserva_Exigido_Defecto_Peso__c'] ? (float) $entry['Valor_Reserva_Exigido_Defecto_Peso__c'] : null,
-                        'valor_reserva_exigido_min_peso' => $entry['Valor_Reserva_Exigido_Min_Peso__c'] ? (float) $entry['Valor_Reserva_Exigido_Min_Peso__c'] : null,
-                        'descuento_defecto_cotizacion_web' => array_key_exists('Descuento_por_Defecto_Cotizaci_n_Web__c', $entry)
-                            && $entry['Descuento_por_Defecto_Cotizaci_n_Web__c'] !== null
-                            ? (float) $entry['Descuento_por_Defecto_Cotizaci_n_Web__c']
-                            : null,
-                        'descuento_maximo_unidad' => array_key_exists('Dscto_M_x_Prod_Principal_Porc__c', $entry)
-                            && $entry['Dscto_M_x_Prod_Principal_Porc__c'] !== null
-                            ? (float) $entry['Dscto_M_x_Prod_Principal_Porc__c']
-                            : null,
-                        'entrega_inmediata' => (bool) ($entry['Entrega_Inmediata__c'] ?? false),
-                    ];
-                }, $entries);
+                return $processEntries($entries);
+            } finally {
+                Log::info('Proyectos encontrados:', $entries);
             }
         });
     }
