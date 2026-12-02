@@ -30,6 +30,8 @@ class ProyectoController extends Controller
         'name',
         'direccion',
         'comuna',
+        'region',
+        'zona',
         'pagina_web',
         'cotiza_url',
         'etapa',
@@ -60,6 +62,7 @@ class ProyectoController extends Controller
         'comuna',
         'provincia',
         'region',
+        'zona',
         'email',
         'telefono',
         'pagina_web',
@@ -97,6 +100,10 @@ class ProyectoController extends Controller
         $query = Proyecto::query()->where('is_active', true);
 
         // Filtros opcionales
+        if (filled($request->input('zona'))) {
+            $query->where('zona', strtolower(trim((string) $request->input('zona'))));
+        }
+
         if (filled($request->input('region'))) {
             $query->where('region', $request->input('region'));
         }

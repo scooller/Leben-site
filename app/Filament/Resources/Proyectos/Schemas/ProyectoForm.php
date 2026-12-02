@@ -122,6 +122,12 @@ class ProyectoForm
                                             ->disabled()
                                             ->dehydrated(false),
 
+                                        Select::make('zona')
+                                            ->label('Zona')
+                                            ->options(Proyecto::ZONA_OPTIONS)
+                                            ->placeholder('Seleccionar zona')
+                                            ->nullable(),
+
                                         TextInput::make('razon_social')
                                             ->label('Razón Social')
                                             ->disabled()

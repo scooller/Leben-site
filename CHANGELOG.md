@@ -2,6 +2,16 @@
 
 Todos los cambios relevantes de este proyecto serán documentados en este archivo.
 
+## [1.13.53] - 2026-12-02
+
+### Added
+- `database/migrations/2026_12_02_110000_add_zona_to_proyectos_table.php`:
+  - Agregada columna indexada `zona` (`santiago` | `sur`) a tabla `proyectos` con backfill inicial automático basado en la `region` existente.
+- `app/Models/Proyecto.php`, `app/Filament/Resources/Proyectos/Schemas/ProyectoForm.php`:
+  - Añadido selector editable `Select::make('zona')` (`Santiago` / `Sur de Chile`) en la ficha de Proyecto en Filament (`Proyecto::ZONA_OPTIONS`).
+- `app/Http/Controllers/Api/ProyectoController.php`:
+  - Expuestos `zona` y `region` en `$defaultFields` y habilitado filtro opcional `?zona=santiago|sur` en `GET /api/v1/proyectos`.
+
 ## [1.13.52] - 2026-11-26
 
 ### Changed

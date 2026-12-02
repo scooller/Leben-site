@@ -24,6 +24,14 @@ class Proyecto extends Model
     /**
      * @var array<string, string>
      */
+    public const ZONA_OPTIONS = [
+        'santiago' => 'Santiago',
+        'sur' => 'Sur de Chile',
+    ];
+
+    /**
+     * @var array<string, string>
+     */
     public const ETAPA_OPTIONS = [
         'permiso_edificacion' => 'Permiso de edificación',
         'demolicion' => 'Demolición',
@@ -61,6 +69,7 @@ class Proyecto extends Model
         'comuna',
         'provincia',
         'region',
+        'zona',
         'email',
         'telefono',
         'pagina_web',
