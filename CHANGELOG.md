@@ -4,6 +4,18 @@ Todos los cambios relevantes de este proyecto serán documentados en este archiv
 
 ## [Unreleased]
 
+## [1.12.0] - 2026-12-07
+
+### ✨ Added / 🏢 Proyectos — Nuevo Tipo de Proyecto "Home Sur" (`home_sur`)
+- **`app/Filament/Resources/Proyectos/Schemas/ProyectoForm.php` & `app/Filament/Resources/Proyectos/Tables/ProyectosTable.php`**:
+  - Agregada la opción `'home_sur' => 'Home Sur'` en el selector de tipo de proyecto, filtro de tabla y badge con color `orange`.
+- **`app/Filament/Actions/SyncProjectsAction.php`**:
+  - Habilitado `'home_sur'` en `normalizeTipo()` con normalización de espacios a guion bajo (`"Home Sur"` → `"home_sur"`).
+- **`tests/Feature/SyncProjectsActionTest.php`**:
+  - Actualizada la prueba `test_sync_projects_persists_tipo_multiselect_values` para cubrir `Home Sur` → `home_sur`.
+- **`API_USAGE.md`**:
+  - Documentados los valores permitidos de `tipo` (`best`, `broker`, `home`, `home_sur`, `icon`, `invest`) y la solicitud explícita de `tipo` vía `fields`/`campos`.
+
 ## [1.11.21] - 2026-11-26
 
 ### 🐛 Fixed / 💳 Checkout — Eliminación de Restricción Unique en RUT de Usuarios para Pagos Múltiples

@@ -223,7 +223,7 @@ class SyncProjectsActionTest extends TestCase
                         'id' => 'SF-TIPO-001',
                         'name' => 'Proyecto Tipo',
                         'is_active' => true,
-                        'tipo' => ['best', 'broker', 'home', 'icon', 'invest'],
+                        'tipo' => ['best', 'broker', 'home', 'Home Sur', 'icon', 'invest'],
                     ]),
                 ]);
         });
@@ -233,7 +233,7 @@ class SyncProjectsActionTest extends TestCase
         $this->assertTrue($result['success']);
 
         $project = Proyecto::query()->where('salesforce_id', 'SF-TIPO-001')->firstOrFail();
-        $this->assertSame(['best', 'broker', 'home', 'icon', 'invest'], $project->tipo);
+        $this->assertSame(['best', 'broker', 'home', 'home_sur', 'icon', 'invest'], $project->tipo);
     }
 
     public function test_sync_projects_does_not_overwrite_tipo_when_missing_in_payload(): void

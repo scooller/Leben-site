@@ -179,10 +179,12 @@ class ProyectosTable
             TextColumn::make('tipo')
                 ->label('Tipo')
                 ->badge()
+                ->formatStateUsing(fn (string $state): string => $state === 'home_sur' ? 'Home Sur' : $state)
                 ->color(fn (string $state): string => match ($state) {
                     'best' => 'emerald',
                     'broker' => 'blue',
                     'home' => 'amber',
+                    'home_sur' => 'orange',
                     'icon' => 'cyan',
                     'invest' => 'violet',
                     default => 'gray',
@@ -279,6 +281,7 @@ class ProyectosTable
                     'best' => 'Best',
                     'broker' => 'Broker',
                     'home' => 'Home',
+                    'home_sur' => 'Home Sur',
                     'icon' => 'Icon',
                     'invest' => 'Invest',
                 ])

@@ -180,9 +180,9 @@ Filtros query disponibles:
 - `etapa`: etapa de desarrollo normalizada (`blanco`, `verde`, `entrega_inmediata`, `en_construccion`, `venta`, `pre_venta`).
 - `q`: busqueda por texto libre en nombre, comuna, region o direccion.
 - `entrega_inmediata`: `1` / `0` o `true` / `false`.
-- `tipo`: tipo o tipos de proyecto (admite valor unico o array/separado por comas).
+- `tipo`: tipo o tipos de proyecto (admite valor unico o array/separado por comas). Valores permitidos: `best`, `broker`, `home`, `home_sur`, `icon`, `invest`.
 - `perPage`: paginacion (1 a 100, default: 15).
-- `fields` / `campos`: seleccion de campos especificos separados por coma (ej: `id,name,comuna,precio_desde,tipologias`).
+- `fields` / `campos`: seleccion de campos especificos separados por coma (ej: `id,name,tipo,comuna,precio_desde,tipologias`). Nota: `tipo` no se incluye por defecto; solicitarlo explicitamente en `fields`/`campos` si se requiere.
 
 Campos calculados por defecto:
 - `precio_desde`: Menor `precio_lista` entre todas las plantas activas del proyecto. `null` si no posee plantas.

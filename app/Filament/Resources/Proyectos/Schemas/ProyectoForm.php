@@ -63,6 +63,7 @@ class ProyectoForm
                                 'best' => 'Best',
                                 'broker' => 'Broker',
                                 'home' => 'Home',
+                                'home_sur' => 'Home Sur',
                                 'icon' => 'Icon',
                                 'invest' => 'Invest',
                             ])
