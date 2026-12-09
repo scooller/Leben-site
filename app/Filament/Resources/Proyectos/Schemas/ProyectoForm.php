@@ -166,6 +166,11 @@ class ProyectoForm
                                                     ->visible(fn (?Proyecto $record): bool => filled($record?->pagina_web))
                                             ),
 
+                                        Toggle::make('usar_pagina_web')
+                                            ->label('Activar link')
+                                            ->helperText('Si está activo, el proyecto abrirá la URL de Página Web en una nueva pestaña en lugar de /proyectos/...')
+                                            ->default(false),
+
                                         DatePicker::make('fecha_inicio_ventas')
                                             ->label('Fecha Inicio Ventas')
                                             ->disabled()

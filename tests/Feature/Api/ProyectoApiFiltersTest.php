@@ -50,6 +50,25 @@ class ProyectoApiFiltersTest extends TestCase
         $this->assertTrue($data[0]['is_featured']);
     }
 
+    public function test_it_exposes_usar_pagina_web_boolean(): void
+    {
+        $project = Proyecto::factory()->create([
+            'name' => 'Proyecto Externo',
+            'is_active' => true,
+            'pagina_web' => 'https://externo.ileben.cl',
+            'usar_pagina_web' => true,
+        ]);
+
+        $response = $this->getJson('/api/v1/proyectos');
+
+        $response->assertOk();
+        $item = collect($response->json('data'))->firstWhere('id', $project->id);
+
+        $this->assertNotNull($item);
+        $this->assertSame('https://externo.ileben.cl', $item['pagina_web']);
+        $this->assertTrue($item['usar_pagina_web']);
+    }
+
     public function test_it_uses_default_field_projection_when_campos_is_missing(): void
     {
         Proyecto::factory()->create([
