@@ -66,6 +66,30 @@ class ProyectosTable
                         'is_active' => ! $record->is_active,
                     ]))
                     ->successNotificationTitle(fn (?Proyecto $record = null): string => $record?->is_active ? '1 proyecto activado' : '1 proyecto desactivado'),
+                Action::make('toggleUsarPaginaWeb')
+                    ->label(fn (Proyecto $record): string => $record->usar_pagina_web ? 'Desactivar link' : 'Activar link')
+                    ->icon(fn (Proyecto $record): string => $record->usar_pagina_web ? 'heroicon-o-link-slash' : 'heroicon-o-link')
+                    ->color(fn (Proyecto $record): string => $record->usar_pagina_web ? 'warning' : 'info')
+                    ->action(fn (Proyecto $record): bool => $record->update([
+                        'usar_pagina_web' => ! $record->usar_pagina_web,
+                    ]))
+                    ->successNotificationTitle(fn (?Proyecto $record = null): string => $record?->usar_pagina_web ? 'Link externo activado' : 'Link externo desactivado'),
+                Action::make('toggleFeatured')
+                    ->label(fn (Proyecto $record): string => $record->is_featured ? 'Quitar destacado' : 'Destacado')
+                    ->icon(fn (Proyecto $record): string => $record->is_featured ? 'heroicon-s-star' : 'heroicon-o-star')
+                    ->color(fn (Proyecto $record): string => $record->is_featured ? 'warning' : 'success')
+                    ->action(fn (Proyecto $record): bool => $record->update([
+                        'is_featured' => ! $record->is_featured,
+                    ]))
+                    ->successNotificationTitle(fn (?Proyecto $record = null): string => $record?->is_featured ? 'Proyecto marcado como destacado' : 'Proyecto quitado de destacados'),
+                Action::make('toggleEntregaInmediata')
+                    ->label(fn (Proyecto $record): string => $record->entrega_inmediata ? 'Quitar Entrega Inmediata' : 'Entrega Inmediata')
+                    ->icon(fn (Proyecto $record): string => $record->entrega_inmediata ? 'heroicon-o-moon' : 'heroicon-o-fire')
+                    ->color(fn (Proyecto $record): string => $record->entrega_inmediata ? 'gray' : 'warning')
+                    ->action(fn (Proyecto $record): bool => $record->update([
+                        'entrega_inmediata' => ! $record->entrega_inmediata,
+                    ]))
+                    ->successNotificationTitle(fn (?Proyecto $record = null): string => $record?->entrega_inmediata ? 'Entrega inmediata activada' : 'Entrega inmediata desactivada'),
                 Action::make('viewInSalesforce')
                     ->label('Ver en Salesforce')
                     ->icon('heroicon-o-arrow-top-right-on-square')
