@@ -192,6 +192,11 @@ class ProyectoForm
                                             ->helperText('Si el proyecto no está activo, no se mostrará en la página web')
                                             ->required(),
 
+                                        Toggle::make('is_featured')
+                                            ->label('Destacado')
+                                            ->helperText('Si está activo, el proyecto se mostrará en la sección "Proyecto destacado del mes" del Home.')
+                                            ->default(false),
+
                                         TextInput::make('sort_order')
                                             ->label('Orden de Visualización')
                                             ->numeric()

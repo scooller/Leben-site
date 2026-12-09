@@ -255,10 +255,6 @@ class SiteSettings extends Page implements HasForms
             data_set($data, 'extra_settings.salesforce_sync_inactive_projects', true);
         }
 
-        if (data_get($data, 'extra_settings.featured_project_id') === null) {
-            data_set($data, 'extra_settings.featured_project_id', data_get($data, 'extra_settings.project_of_month_project_id', 40));
-        }
-
         if (data_get($data, 'extra_settings.featured_project_month_label') === null) {
             data_set($data, 'extra_settings.featured_project_month_label', 'Proyecto destacado del mes');
         }
@@ -538,31 +534,15 @@ class SiteSettings extends Page implements HasForms
                         Tabs\Tab::make('Proyecto y Noticia Destacada')
                             ->icon('heroicon-o-sparkles')
                             ->schema([
-                                Section::make('1. Proyecto Destacado del Mes (Sección Obras / Videos #proyecto-del-mes)')
-                                    ->description('Selecciona el proyecto inmobiliario del catálogo que protagonizará la sección de Proyecto Destacado del Mes en el Home.')
+                                Section::make('1. Proyecto Destacado del Mes (Sección #proyecto-del-mes)')
+                                    ->description('Los proyectos que aparecen en esta sección se eligen activando el toggle "Destacado" en el recurso Proyectos. Si no hay ninguno marcado, la sección se oculta automáticamente.')
                                     ->schema([
-                                        Select::make('extra_settings.featured_project_id')
-                                            ->label('Proyecto Destacado')
-                                            ->options(fn () => Proyecto::query()->where('is_active', true)->orderBy('name')->pluck('name', 'id'))
-                                            ->searchable()
-                                            ->preload()
-                                            ->default(40)
-                                            ->helperText('Al seleccionar un proyecto, la sección #proyecto-del-mes mostrará automáticamente su nombre, comuna, precio y enlace.'),
-
                                         TextInput::make('extra_settings.featured_project_month_label')
                                             ->label('Etiqueta Superior')
                                             ->default('Proyecto destacado del mes')
                                             ->maxLength(255),
-
-                                        CuratorPicker::make('extra_settings.featured_project_main_image_id')
-                                            ->label('Imagen Principal de la Obra (Curator)')
-                                            ->helperText('Imagen destacada izquierda. Si se omite, se usa la imagen estática del front.'),
-
-                                        CuratorPicker::make('extra_settings.featured_project_side_image_id')
-                                            ->label('Imagen Secundaria de la Obra (Curator)')
-                                            ->helperText('Imagen complementaria derecha. Si se omite, se usa la imagen estática del front.'),
                                     ])
-                                    ->columns(2),
+                                    ->columns(1),
 
                                 Section::make('2. Noticia / Colaboración del Mes (Sección Editorial .lb-project-month)')
                                     ->description('Configura la noticia, entrevista o colaboración especial del mes (ej: visita de María Gracia).')

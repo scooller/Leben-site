@@ -541,26 +541,9 @@ class SiteSetting extends Model
         $contactHeroDesktopImage = $resolveMedia($extraSettings['contact_hero_image_desktop_id'] ?? $extraSettings['contact_hero_image_id'] ?? null)?->url;
         $contactHeroMobileImage = $resolveMedia($extraSettings['contact_hero_image_mobile_id'] ?? $extraSettings['contact_hero_image_id'] ?? null)?->url;
 
-        $featuredProjectId = $extraSettings['featured_project_id'] ?? $extraSettings['project_of_month_project_id'] ?? 40;
-        $featuredProject = null;
-        if ($featuredProjectId) {
-            $fProj = Proyecto::query()->with('plantas')->find($featuredProjectId);
-            if ($fProj) {
-                $minPrice = $fProj->plantas->where('is_active', true)->min('precio_lista');
-                $featuredProject = [
-                    'id' => $fProj->id,
-                    'name' => $fProj->name,
-                    'slug' => $fProj->slug,
-                    'comuna' => $fProj->comuna,
-                    'location' => $fProj->comuna ? ucfirst(strtolower($fProj->comuna)) . ', Chile' : 'Chile',
-                    'price' => $minPrice ? 'UF ' . number_format($minPrice, 0, ',', '.') : '—',
-                    'main_image' => $resolveMediaUrl($extraSettings['featured_project_main_image_id'] ?? null),
-                    'side_image' => $resolveMediaUrl($extraSettings['featured_project_side_image_id'] ?? null),
-                    'button_link' => '/proyectos/' . $fProj->slug,
-                    'month_label' => $extraSettings['featured_project_month_label'] ?? 'Proyecto destacado del mes',
-                ];
-            }
-        }
+        $featuredProject = [
+            'month_label' => $extraSettings['featured_project_month_label'] ?? 'Proyecto destacado del mes',
+        ];
 
         $newsOfMonthPhoto = $resolveMediaUrl($extraSettings['news_of_month_photo_id'] ?? $extraSettings['project_of_month_photo_id'] ?? null);
         $rawVideoUrl = $extraSettings['news_of_month_video_url'] ?? $extraSettings['project_of_month_video_url'] ?? null;

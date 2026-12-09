@@ -34,6 +34,22 @@ class ProyectoApiFiltersTest extends TestCase
         $this->assertSame(['Metropolitana'], $regions);
     }
 
+    public function test_it_filters_proyectos_by_is_featured(): void
+    {
+        $featured = Proyecto::factory()->create(['name' => 'Destacado Uno', 'is_active' => true, 'is_featured' => true]);
+        Proyecto::factory()->create(['name' => 'No Destacado', 'is_active' => true, 'is_featured' => false]);
+        Proyecto::factory()->create(['name' => 'Destacado Inactivo', 'is_active' => false, 'is_featured' => true]);
+
+        $response = $this->getJson('/api/v1/proyectos?is_featured=1');
+
+        $response->assertOk();
+        $data = $response->json('data');
+
+        $this->assertCount(1, $data);
+        $this->assertSame($featured->id, $data[0]['id']);
+        $this->assertTrue($data[0]['is_featured']);
+    }
+
     public function test_it_uses_default_field_projection_when_campos_is_missing(): void
     {
         Proyecto::factory()->create([

@@ -32,7 +32,6 @@ class InitialSiteSettingsSeeder extends Seeder
         $extra['announcement_message'] = 'Informamos a nuestros clientes e inversionistas que durante este periodo atenderemos vía WhatsApp y canal digital.';
         $extra['announcement_button_text'] = 'Entendido';
 
-        $extra['featured_project_id'] = 40;
         $extra['featured_project_month_label'] = 'Proyecto destacado del mes';
 
         $extra['news_of_month_enabled'] = true;

@@ -12,6 +12,7 @@ use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\IconColumn;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Columns\TextInputColumn;
+use Filament\Tables\Columns\ToggleColumn;
 use Filament\Tables\Filters\Filter;
 use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
@@ -225,6 +226,10 @@ class ProyectosTable
                 ->color(fn (bool $state): string => $state ? 'green' : 'red')
                 ->sortable(),
 
+            ToggleColumn::make('is_featured')
+                ->label('Destacado')
+                ->sortable(),
+
             TextColumn::make('created_at')
                 ->label('Creado')
                 ->dateTime('d/m/Y H:i')
@@ -309,6 +314,11 @@ class ProyectosTable
                 ->label('Solo inactivos')
                 ->toggle()
                 ->query(fn ($query) => $query->where('is_active', false)),
+
+            Filter::make('solo_destacados')
+                ->label('Solo destacados')
+                ->toggle()
+                ->query(fn ($query) => $query->where('is_featured', true)),
         ];
     }
 }

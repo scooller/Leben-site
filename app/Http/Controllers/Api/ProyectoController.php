@@ -20,6 +20,7 @@ class ProyectoController extends Controller
     private array $fieldAliases = [
         'nombre' => 'name',
         'activo' => 'is_active',
+        'destacado' => 'is_featured',
     ];
 
     /**
@@ -36,6 +37,7 @@ class ProyectoController extends Controller
         'cotiza_url',
         'etapa',
         'entrega_inmediata',
+        'is_featured',
         'telefono',
         'horario_atencion',
         'salesforce_logo_url',
@@ -77,6 +79,7 @@ class ProyectoController extends Controller
         'descuento_maximo_unidad',
         'descuento_iva',
         'is_active',
+        'is_featured',
         'sort_order',
         'entrega_inmediata',
         'salesforce_logo_url',
@@ -135,6 +138,11 @@ class ProyectoController extends Controller
         $entregaInmediata = $this->normalizeBoolean($request->input('entrega_inmediata'));
         if ($entregaInmediata !== null) {
             $query->where('entrega_inmediata', $entregaInmediata);
+        }
+
+        $isFeatured = $this->normalizeBoolean($request->input('is_featured') ?? $request->input('destacado'));
+        if ($isFeatured !== null) {
+            $query->where('is_featured', $isFeatured);
         }
 
         $tipoValues = $this->normalizeInputValues($request->input('tipo'));
