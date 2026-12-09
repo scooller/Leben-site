@@ -8,6 +8,7 @@ use Filament\Actions\BulkAction;
 use Filament\Actions\BulkActionGroup;
 use Filament\Actions\DeleteBulkAction;
 use Filament\Actions\EditAction;
+use Filament\Forms\Components\Toggle;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\IconColumn;
 use Filament\Tables\Columns\TextColumn;
@@ -115,6 +116,51 @@ class ProyectosTable
                             ]);
                         })
                         ->successNotificationTitle(fn ($records = null): string => ($count = is_countable($records) ? count($records) : null) ? "{$count} ".($count === 1 ? 'proyecto desactivado' : 'proyectos desactivados') : 'Proyectos desactivados'),
+                    BulkAction::make('bulkUsarPaginaWeb')
+                        ->label('Activar link')
+                        ->icon('heroicon-o-link')
+                        ->color('info')
+                        ->schema([
+                            Toggle::make('usar_pagina_web')
+                                ->label('Activar link externo (Página Web)')
+                                ->default(true),
+                        ])
+                        ->action(function (Collection $records, array $data): void {
+                            $records->each->update([
+                                'usar_pagina_web' => (bool) ($data['usar_pagina_web'] ?? false),
+                            ]);
+                        })
+                        ->successNotificationTitle('Link externo actualizado en proyectos seleccionados'),
+                    BulkAction::make('bulkFeatured')
+                        ->label('Destacado')
+                        ->icon('heroicon-o-star')
+                        ->color('success')
+                        ->schema([
+                            Toggle::make('is_featured')
+                                ->label('Mostrar como Destacado en Home')
+                                ->default(true),
+                        ])
+                        ->action(function (Collection $records, array $data): void {
+                            $records->each->update([
+                                'is_featured' => (bool) ($data['is_featured'] ?? false),
+                            ]);
+                        })
+                        ->successNotificationTitle('Estado Destacado actualizado en proyectos seleccionados'),
+                    BulkAction::make('bulkEntregaInmediata')
+                        ->label('Entrega Inmediata')
+                        ->icon('heroicon-o-fire')
+                        ->color('warning')
+                        ->schema([
+                            Toggle::make('entrega_inmediata')
+                                ->label('Entrega Inmediata')
+                                ->default(true),
+                        ])
+                        ->action(function (Collection $records, array $data): void {
+                            $records->each->update([
+                                'entrega_inmediata' => (bool) ($data['entrega_inmediata'] ?? false),
+                            ]);
+                        })
+                        ->successNotificationTitle('Entrega Inmediata actualizada en proyectos seleccionados'),
                     DeleteBulkAction::make()
                         ->successNotificationTitle(fn ($records = null): string => ($count = is_countable($records) ? count($records) : null) ? "{$count} ".($count === 1 ? 'proyecto eliminado' : 'proyectos eliminados') : 'Proyectos eliminados'),
                 ]),
