@@ -2,6 +2,12 @@
 
 Todos los cambios relevantes de este proyecto serán documentados en este archivo.
 
+## [1.15.1] - 2026-12-16
+
+### Removed
+- `database/migrations/2026_12_16_172000_drop_unused_tables.php`:
+  - Migración reversible para eliminar tablas huérfanas/obsoletas de la base de datos: `testimonials` (módulo reemplazado por Best Place to Live) y `salesforce_queries_log` (sin modelo ni referencias, reemplazada por `soql_query_runs`).
+
 ## [1.15.0] - 2026-12-16
 
 ### Removed
