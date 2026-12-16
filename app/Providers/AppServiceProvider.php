@@ -76,7 +76,6 @@ class AppServiceProvider extends ServiceProvider
         \App\Models\PageSection::observe(\App\Observers\ContentCacheObserver::class);
         \App\Models\Proyecto::observe(\App\Observers\ContentCacheObserver::class);
         \App\Models\ProjectDetail::observe(\App\Observers\ContentCacheObserver::class);
-        \App\Models\Testimonial::observe(\App\Observers\ContentCacheObserver::class);
         \App\Models\Menu::observe(\App\Observers\ContentCacheObserver::class);
         \App\Models\MenuItem::observe(\App\Observers\ContentCacheObserver::class);
         \App\Models\SiteSetting::observe(\App\Observers\ContentCacheObserver::class);

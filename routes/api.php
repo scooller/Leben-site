@@ -142,9 +142,6 @@ Route::prefix('v1')->group(function () {
     Route::get('/pages/{slug}', [App\Http\Controllers\Api\PageController::class, 'show']);
     Route::get('/menus/{location}', [App\Http\Controllers\Api\MenuController::class, 'showByLocation']);
 
-    // Testimonios (público)
-    Route::get('/testimonials', [App\Http\Controllers\Api\TestimonialController::class, 'index']);
-
     // Brokers (público)
     Route::get('/brokers', [App\Http\Controllers\Api\BrokerController::class, 'index']);
     Route::get('/brokers/portal', [App\Http\Controllers\Api\BrokerController::class, 'portal']);

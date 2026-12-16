@@ -162,31 +162,6 @@ class BackendIntegrationApiTest extends TestCase
         $this->assertCount(3, $response->json('data.pois'));
     }
 
-    public function test_get_testimonials_returns_all_published(): void
-    {
-        $response = $this->withToken($this->token)
-            ->getJson('/api/v1/testimonials');
-
-        $response->assertOk()
-            ->assertJsonStructure([
-                'data' => [
-                    '*' => [
-                        'id',
-                        'project_id',
-                        'name',
-                        'role',
-                        'avatar_url',
-                        'rating',
-                        'review_text',
-                        'review_date_human',
-                        'sort_order',
-                    ],
-                ],
-            ]);
-
-        $this->assertGreaterThanOrEqual(3, count($response->json('data')));
-    }
-
     public function test_get_menus_by_location(): void
     {
         $headerResponse = $this->withToken($this->token)

@@ -3,9 +3,7 @@
 namespace Tests\Feature;
 
 use App\Filament\Pages\ManageSiteMenus;
-use App\Filament\Resources\Testimonials\TestimonialResource;
 use App\Models\Menu;
-use App\Models\Testimonial;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Livewire\Livewire;
@@ -40,30 +38,6 @@ class SiteMenusAndUserTypeTest extends TestCase
         $this->assertTrue($user->isBroker());
         $this->assertFalse($user->isAdmin());
         $this->assertFalse($user->isMarketing());
-    }
-
-    public function test_marketing_can_access_and_manage_testimonials(): void
-    {
-        $marketing = User::factory()->create(['user_type' => 'marketing']);
-        $marketing->assignRole('marketing');
-
-        $this->actingAs($marketing);
-
-        $this->assertTrue(TestimonialResource::canViewAny());
-        $this->assertTrue(TestimonialResource::canCreate());
-
-        $testimonial = Testimonial::create([
-            'name' => 'Juan Pérez',
-            'role' => 'Comprador Edificio INN',
-            'rating' => 5.0,
-            'review_text' => 'Excelente experiencia de compra',
-            'is_published' => true,
-        ]);
-
-        $this->assertTrue(TestimonialResource::canEdit($testimonial));
-        $this->assertTrue(TestimonialResource::canDelete($testimonial));
-
-        $this->get('/admin/testimonials')->assertSuccessful();
     }
 
     public function test_marketing_can_access_and_save_menus_in_manage_site_menus_page(): void

@@ -38,7 +38,6 @@ class ProjectDetailController extends Controller
                     'detail.amenities.imageMedia',
                     'detail.pois.imageMedia',
                     'detail.galleries.imageMedia',
-                    'testimonials' => fn ($tq) => $tq->where('is_published', true)->orderBy('sort_order'),
                 ])
                 ->first();
         };

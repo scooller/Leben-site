@@ -21,7 +21,6 @@ class DatabaseSeeder extends Seeder
             FinMailSpanishEmailTemplatesSeeder::class,
             FinMailPasswordResetTemplateSeeder::class,
             BrokerSeeder::class,
-            TestimonialSeeder::class,
             InitialSiteSettingsSeeder::class,
             InitialPagesSeeder::class,
             InitialMenusSeeder::class,

@@ -285,7 +285,6 @@ class ProyectoController extends Controller
                 'detail.amenities',
                 'detail.pois',
                 'detail.galleries.imageMedia',
-                'testimonials' => fn ($tq) => $tq->where('is_published', true)->orderBy('sort_order'),
             ]);
         } else {
             $proyecto->loadMissing(['detail.galleries.imageMedia']);

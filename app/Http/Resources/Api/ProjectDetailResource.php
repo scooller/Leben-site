@@ -7,7 +7,6 @@ use App\Models\ProjectDetail;
 use App\Models\ProjectGallery;
 use App\Models\ProjectPoi;
 use App\Models\Proyecto;
-use App\Models\Testimonial;
 use Awcodes\Curator\Models\Media;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
@@ -115,8 +114,6 @@ class ProjectDetailResource extends JsonResource
         if ($bottomGalleries->isEmpty()) {
             $bottomGalleries = $galleries->values();
         }
-
-        $testimonials = $proyecto->testimonials ?? collect();
 
         // Asesores vinculados al proyecto
         $asesores = $proyecto->asesores ?? collect();
@@ -430,15 +427,6 @@ class ProjectDetailResource extends JsonResource
             ])->values()->all(),
             'schedule' => $detail?->schedule ?? ($proyecto->horario_atencion ? [$proyecto->horario_atencion] : []),
             'announcement' => $detail?->announcement ?? null,
-            'testimonials' => $testimonials->map(fn (Testimonial $t): array => [
-                'id' => $t->id,
-                'name' => $t->name,
-                'role' => $t->role,
-                'avatar_url' => $t->resolved_avatar_url,
-                'rating' => $t->rating,
-                'review_text' => $t->review_text,
-                'review_date_human' => $t->review_date_human,
-            ])->values()->all(),
         ];
     }
 }

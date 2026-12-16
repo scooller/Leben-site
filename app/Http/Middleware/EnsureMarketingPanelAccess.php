@@ -65,7 +65,6 @@ class EnsureMarketingPanelAccess
         }
 
         if ($this->matchesAnyPrefix($routeName, [
-            'filament.admin.resources.testimonials.',
             'filament.admin.resources.content-pages.pages.',
             'filament.admin.resources.menus.',
         ])) {

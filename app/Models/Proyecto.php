@@ -403,11 +403,6 @@ class Proyecto extends Model
         return $this->hasManyThrough(ProjectGallery::class, ProjectDetail::class, 'project_id', 'project_detail_id');
     }
 
-    public function testimonials(): HasMany
-    {
-        return $this->hasMany(Testimonial::class, 'project_id');
-    }
-
     /**
      * Resuelve la galería completa de imágenes del proyecto para el cotizador y el frontend.
      * Prioriza las imágenes del selector múltiple (`gallery_image_ids`), con fallback a la relación `galleries`.

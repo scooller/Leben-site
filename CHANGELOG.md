@@ -2,6 +2,14 @@
 
 Todos los cambios relevantes de este proyecto serán documentados en este archivo.
 
+## [1.15.0] - 2026-12-16
+
+### Removed
+- Eliminado el módulo obsoleto de Testimonios (reemplazado en el frontend por el widget Best Place to Live):
+  - Recurso Filament `TestimonialResource` (Pages, Schemas, Tables) y `TestimonialsRelationManager` en `ProyectoResource`.
+  - Endpoint `GET /api/v1/testimonials`, `TestimonialController`, `TestimonialResource` (API), modelo `Testimonial`, relación `Proyecto::testimonials()`, eager loads en `ProyectoController`/`ProjectDetailController`, campo `testimonials` en `ProjectDetailResource`, observador en `AppServiceProvider`/`ContentCacheObserver`, permiso en `EnsureMarketingPanelAccess`, seeders y tests asociados.
+  - La tabla histórica `testimonials` se conserva en BD sin migración destructiva.
+
 ## [1.14.1] - 2026-12-16
 
 ### Changed

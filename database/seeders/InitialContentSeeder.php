@@ -15,7 +15,6 @@ class InitialContentSeeder extends Seeder
             InitialContactChannelsSeeder::class,
             ProjectSortOrderSeeder::class,
             InitialSiteSettingsSeeder::class,
-            InitialTestimonialsSeeder::class,
             InitialMenusSeeder::class,
             InitialPagesSeeder::class,
             InitialInnProjectDetailSeeder::class,

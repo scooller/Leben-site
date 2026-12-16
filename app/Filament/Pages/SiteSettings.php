@@ -400,7 +400,7 @@ class SiteSettings extends Page implements HasForms
                                             ->visible(fn (Get $get): bool => (bool) $get('evento_sale')),
 
                                         Repeater::make('footer_menu')
-                                            ->label('Menú del Footer')
+                                            ->label('Menú del Footer - Sale')
                                             ->schema([
                                                 TextInput::make('label')
                                                     ->label('Texto')
@@ -1275,9 +1275,10 @@ class SiteSettings extends Page implements HasForms
                                             ->defaultItems(0)
                                             ->reorderable()
                                             ->collapsible()
-                                            ->itemLabel(fn (array $state): ?string => filled($state['label'] ?? null)
-                                                ? ($state['label'].' ('.($state['key'] ?? '').(($sf = ($state['salesforce_field'] ?? SalesforceCaseMapper::defaultPayloadFieldForKey($state['key'] ?? null))) ? ' → '.$sf : '').')')
-                                                : null
+                                            ->itemLabel(
+                                                fn (array $state): ?string => filled($state['label'] ?? null)
+                                                    ? ($state['label'].' ('.($state['key'] ?? '').(($sf = ($state['salesforce_field'] ?? SalesforceCaseMapper::defaultPayloadFieldForKey($state['key'] ?? null))) ? ' → '.$sf : '').')')
+                                                    : null
                                             )
                                             ->columns(2)
                                             ->helperText('Puedes definir cuántos campos deseas mostrar y validar en el formulario, incluyendo RUT y selectores.'),
@@ -1477,8 +1478,8 @@ class SiteSettings extends Page implements HasForms
                                                 if ($inactiveProjects->isEmpty()) {
                                                     return new HtmlString(
                                                         '<div style="padding:0.75rem 1rem;border-radius:0.5rem;background-color:rgba(107,114,128,0.08);border:1px solid rgba(107,114,128,0.2);font-size:0.875rem;">'
-                                                        .'<span>ℹ️ No hay proyectos inactivos registrados actualmente en el sistema. Todos los proyectos están activos.</span>'
-                                                        .'</div>'
+                                                            .'<span>ℹ️ No hay proyectos inactivos registrados actualmente en el sistema. Todos los proyectos están activos.</span>'
+                                                            .'</div>'
                                                     );
                                                 }
 

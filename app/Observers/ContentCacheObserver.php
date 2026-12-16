@@ -9,7 +9,6 @@ use App\Models\PageSection;
 use App\Models\ProjectDetail;
 use App\Models\Proyecto;
 use App\Models\SiteSetting;
-use App\Models\Testimonial;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Cache;
 
@@ -38,14 +37,6 @@ class ContentCacheObserver
         } elseif ($model instanceof ProjectDetail) {
             if ($model->project) {
                 $this->clearProjectContentCache($model->project);
-            }
-        } elseif ($model instanceof Testimonial) {
-            Cache::forget('testimonials_all');
-            if ($model->project_id) {
-                Cache::forget("testimonials_project_{$model->project_id}");
-                if ($model->project) {
-                    $this->clearProjectContentCache($model->project);
-                }
             }
         } elseif ($model instanceof Menu) {
             Cache::forget("menu_location_{$model->location}");
