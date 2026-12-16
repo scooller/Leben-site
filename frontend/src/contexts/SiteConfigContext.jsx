@@ -208,7 +208,7 @@ export const SiteConfigProvider = ({ children }) => {
           siteConfigService.injectFooterScripts(data.footer_scripts);
 
           if (data?.seo?.tag_manager_id) {
-            initializeTagManager(data.seo.tag_manager_id);
+            initializeTagManager(data.seo.tag_manager_id, data.seo);
           }
 
           const facebookPixelId = data?.seo?.facebook_pixel_id || data?.seo?.meta_pixel_id;

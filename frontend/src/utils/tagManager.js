@@ -125,7 +125,45 @@ export const initializeFacebookPixel = (pixelId) => {
   return normalizedId;
 };
 
-export const initializeTagManager = (containerId) => {
+const buildGtmUrls = (normalizedId, stape = {}) => {
+  const serverUrl = `${stape?.stape_server_url ?? ''}`.trim().replace(/\/+$/, '');
+  const containerId = `${stape?.stape_container_id ?? ''}`.trim();
+  const cookieKeeper = Boolean(stape?.stape_cookie_keeper);
+  const host = serverUrl || 'https://www.googletagmanager.com';
+
+  if (serverUrl && containerId) {
+    let loaderId = containerId;
+    let bi = '';
+    if (cookieKeeper) {
+      try {
+        const m = /Version\/([0-9._]+)(.*Mobile)?.*Safari.*/.exec(navigator.userAgent);
+        if (m && parseFloat(m[1]) >= 16.4) {
+          let sbp = (document.cookie.match(/(?:^|;\s*)_sbp=([^;]+)/) || [])[1];
+          if (!sbp) {
+            sbp = `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 12)}`;
+            document.cookie = `_sbp=${sbp}; max-age=63072000; path=/; SameSite=Lax${window.location.protocol === 'https:' ? '; Secure' : ''}`;
+          }
+          loaderId = loaderId.length > 8 ? loaderId.replace(/([a-z]{8})$/, 'kp$1') : `kp${loaderId}`;
+          bi = `&bi=${encodeURIComponent(sbp)}`;
+        }
+      } catch {
+        // Ignore cookie access errors in restricted contexts
+      }
+    }
+    const encoded = encodeURIComponent(window.btoa(`id=${normalizedId}`));
+    return {
+      scriptUrl: `${serverUrl}/${loaderId}.js?p=${encoded}&tl=dr${bi}`,
+      noscriptUrl: `${serverUrl}/ns.html?id=${encodeURIComponent(normalizedId)}`,
+    };
+  }
+
+  return {
+    scriptUrl: `${host}/gtm.js?id=${encodeURIComponent(normalizedId)}`,
+    noscriptUrl: `${host}/ns.html?id=${encodeURIComponent(normalizedId)}`,
+  };
+};
+
+export const initializeTagManager = (containerId, stapeConfig = {}) => {
   if (typeof window === 'undefined' || typeof document === 'undefined') {
     return null;
   }
@@ -149,18 +187,20 @@ export const initializeTagManager = (containerId) => {
     window.__ilebenGtmInitializedFor = normalizedId;
   }
 
+  const { scriptUrl, noscriptUrl } = buildGtmUrls(normalizedId, stapeConfig);
+
   if (!document.getElementById(GTM_SCRIPT_ID)) {
     const script = document.createElement('script');
     script.id = GTM_SCRIPT_ID;
     script.async = true;
-    script.src = `https://www.googletagmanager.com/gtm.js?id=${encodeURIComponent(normalizedId)}`;
+    script.src = scriptUrl;
     document.head.appendChild(script);
   }
 
   if (document.body && !document.getElementById(GTM_NOSCRIPT_ID)) {
     const noScript = document.createElement('noscript');
     noScript.id = GTM_NOSCRIPT_ID;
-    noScript.innerHTML = `<iframe src="https://www.googletagmanager.com/ns.html?id=${encodeURIComponent(normalizedId)}" height="0" width="0" style="display:none;visibility:hidden"></iframe>`;
+    noScript.innerHTML = `<iframe src="${noscriptUrl}" height="0" width="0" style="display:none;visibility:hidden"></iframe>`;
     document.body.prepend(noScript);
   }
 

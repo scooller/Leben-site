@@ -2,6 +2,20 @@
 
 Todos los cambios relevantes de este proyecto serán documentados en este archivo.
 
+## [1.14.0] - 2026-12-16
+
+### Added
+- `app/Filament/Pages/SiteSettings.php`, `app/Models/SiteSetting.php`:
+  - Agregados campos `extra_settings.stape_server_url`, `extra_settings.stape_container_id` y `extra_settings.stape_cookie_keeper` en Configuración del Sitio (sin migración de BD) y expuestos en `SiteSetting::forFrontend()` bajo `seo`.
+- `resources/views/partials/gtm-loader.blade.php`:
+  - Partial compartido para carga de GTM con soporte para Stape sGTM, Custom Loader y Cookie Keeper (`_sbp` en Safari >= 16.4) con fallback automático a `googletagmanager.com`.
+
+### Changed
+- `resources/views/payments/partials/tracking.blade.php`, `resources/views/short-links/redirect.blade.php`, `resources/views/whatsapp-links/redirect.blade.php`:
+  - Unificada la carga de GTM usando `partials.gtm-loader`.
+- `frontend/src/utils/tagManager.js`, `frontend/src/contexts/SiteConfigContext.jsx`:
+  - Actualizado `initializeTagManager()` para soportar Stape sGTM, Custom Loader y Cookie Keeper desde `/api/v1/site-config`.
+
 ## [1.13.53] - 2026-12-02
 
 ### Added

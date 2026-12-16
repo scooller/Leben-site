@@ -617,6 +617,13 @@ class SiteSetting extends Model
                 'meta_keywords' => $settings->meta_keywords,
                 'meta_author' => $settings->meta_author,
                 'tag_manager_id' => $settings->tag_manager_id,
+                'stape_server_url' => is_string($extraSettings['stape_server_url'] ?? null) && trim($extraSettings['stape_server_url']) !== ''
+                    ? rtrim(trim($extraSettings['stape_server_url']), '/')
+                    : null,
+                'stape_container_id' => is_string($extraSettings['stape_container_id'] ?? null) && trim($extraSettings['stape_container_id']) !== ''
+                    ? trim($extraSettings['stape_container_id'])
+                    : null,
+                'stape_cookie_keeper' => (bool) ($extraSettings['stape_cookie_keeper'] ?? false),
                 'default_meta_title' => is_string($extraSettings['default_meta_title'] ?? null)
                     ? trim((string) $extraSettings['default_meta_title'])
                     : null,

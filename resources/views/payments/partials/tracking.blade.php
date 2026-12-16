@@ -3,16 +3,7 @@
     $resolvedPaymentId = $payment ?? null;
 @endphp
 
-@if($resolvedTagManagerId !== '')
-    <script>
-        window.dataLayer = window.dataLayer || [];
-        window.dataLayer.push({
-            'gtm.start': Date.now(),
-            event: 'gtm.js',
-        });
-    </script>
-    <script async src="https://www.googletagmanager.com/gtm.js?id={{ urlencode($resolvedTagManagerId) }}"></script>
-@endif
+@include('partials.gtm-loader', ['tagManagerId' => $resolvedTagManagerId])
 
 <script>
     window.dataLayer = window.dataLayer || [];

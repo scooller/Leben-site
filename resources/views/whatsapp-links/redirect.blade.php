@@ -9,14 +9,7 @@
 <body>
     <p>Te estamos redirigiendo a WhatsApp...</p>
 
-    <script>
-        window.dataLayer = window.dataLayer || [];
-        window.dataLayer.push({
-            'gtm.start': Date.now(),
-            event: 'gtm.js',
-        });
-    </script>
-    <script async src="https://www.googletagmanager.com/gtm.js?id={{ urlencode($tagManagerId) }}"></script>
+    @include('partials.gtm-loader', ['tagManagerId' => $tagManagerId])
 
     <script>
         window.dataLayer = window.dataLayer || [];

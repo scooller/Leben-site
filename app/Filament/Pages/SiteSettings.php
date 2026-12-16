@@ -920,6 +920,24 @@ class SiteSettings extends Page implements HasForms
                                             ->maxLength(50)
                                             ->helperText('ID del contenedor de Google Tag Manager para cargar el script y eventos del frontend.'),
 
+                                        TextInput::make('extra_settings.stape_server_url')
+                                            ->label('URL Contenedor Servidor GTM (Stape)')
+                                            ->url()
+                                            ->placeholder('https://stape.ileben.cl')
+                                            ->maxLength(255)
+                                            ->helperText('URL del servidor sGTM en Stape (sin barra final). Si se deja vacío, carga GTM directo desde googletagmanager.com.'),
+
+                                        TextInput::make('extra_settings.stape_container_id')
+                                            ->label('Identificador de Contenedor Stape (Custom Loader)')
+                                            ->placeholder('qdnptgox')
+                                            ->maxLength(50)
+                                            ->helperText('Opcional. Activa el Custom Loader de Stape para evitar bloqueos de adblockers.'),
+
+                                        Toggle::make('extra_settings.stape_cookie_keeper')
+                                            ->label('Stape Cookie Keeper')
+                                            ->default(false)
+                                            ->helperText('Prolonga vida útil de cookies first-party en Safari (ITP >= 16.4) usando la extensión Cookie Keeper de Stape.'),
+
                                         TextInput::make('extra_settings.default_meta_title')
                                             ->label('Título SEO por defecto')
                                             ->maxLength(120)
