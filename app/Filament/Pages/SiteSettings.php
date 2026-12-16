@@ -904,16 +904,42 @@ class SiteSettings extends Page implements HasForms
                                             ->columnSpanFull(),
                                     ]),
 
-                                Section::make('Optimización para Motores de Búsqueda')
+                                Section::make('SEO General y Metadatos')
+                                    ->description('Título base, indexación y metadatos generales para buscadores.')
+                                    ->icon('heroicon-o-magnifying-glass')
+                                    ->collapsible()
                                     ->schema([
-                                        Textarea::make('meta_keywords')
-                                            ->label('Palabras Clave (Keywords)')
-                                            ->rows(2)
-                                            ->helperText('Separadas por comas'),
+                                        TextInput::make('extra_settings.default_meta_title')
+                                            ->label('Título SEO por defecto')
+                                            ->maxLength(120)
+                                            ->live(debounce: 500)
+                                            ->helperText('Fallback para el <title> cuando una página no define título propio.'),
+
+                                        Select::make('extra_settings.robots_default')
+                                            ->label('Meta robots por defecto')
+                                            ->options([
+                                                'index,follow' => 'index,follow',
+                                                'noindex,follow' => 'noindex,follow',
+                                                'noindex,nofollow' => 'noindex,nofollow',
+                                            ])
+                                            ->default('index,follow')
+                                            ->helperText('Directiva robots por defecto para páginas públicas.'),
 
                                         TextInput::make('meta_author')
                                             ->label('Autor'),
 
+                                        Textarea::make('meta_keywords')
+                                            ->label('Palabras Clave (Keywords)')
+                                            ->rows(2)
+                                            ->helperText('Separadas por comas'),
+                                    ])
+                                    ->columns(2),
+
+                                Section::make('Google Tag Manager y Stape (Server-Side)')
+                                    ->description('Contenedor GTM web y servidor sGTM con Custom Loader y Cookie Keeper.')
+                                    ->icon('heroicon-o-chart-bar')
+                                    ->collapsible()
+                                    ->schema([
                                         TextInput::make('tag_manager_id')
                                             ->label('Google Tag Manager ID')
                                             ->placeholder('GTM-XXXXXXX')
@@ -937,17 +963,28 @@ class SiteSettings extends Page implements HasForms
                                             ->label('Stape Cookie Keeper')
                                             ->default(false)
                                             ->helperText('Prolonga vida útil de cookies first-party en Safari (ITP >= 16.4) usando la extensión Cookie Keeper de Stape.'),
+                                    ])
+                                    ->columns(2),
 
-                                        TextInput::make('extra_settings.default_meta_title')
-                                            ->label('Título SEO por defecto')
-                                            ->maxLength(120)
-                                            ->live(debounce: 500)
-                                            ->helperText('Fallback para el <title> cuando una página no define título propio.'),
-
+                                Section::make('Open Graph y Redes Sociales')
+                                    ->description('Vista previa al compartir enlaces en Facebook, WhatsApp, LinkedIn y X.')
+                                    ->icon('heroicon-o-share')
+                                    ->collapsible()
+                                    ->schema([
                                         TextInput::make('extra_settings.default_og_title')
                                             ->label('Open Graph título por defecto')
                                             ->maxLength(120)
                                             ->helperText('Título base para compartir en redes sociales.'),
+
+                                        Select::make('extra_settings.site_locale')
+                                            ->label('Locale del sitio para Open Graph')
+                                            ->options([
+                                                'es-CL' => 'es-CL (Chile)',
+                                                'es-419' => 'es-419 (LatAm)',
+                                                'es-ES' => 'es-ES (España)',
+                                            ])
+                                            ->default('es-CL')
+                                            ->helperText('Se usa como locale base en metadatos sociales.'),
 
                                         Textarea::make('extra_settings.default_og_description')
                                             ->label('Open Graph descripción por defecto')
@@ -962,31 +999,52 @@ class SiteSettings extends Page implements HasForms
                                             ->placeholder('@ileben')
                                             ->helperText('Cuenta oficial del sitio para Twitter Cards (opcional).'),
 
-                                        Select::make('extra_settings.robots_default')
-                                            ->label('Meta robots por defecto')
-                                            ->options([
-                                                'index,follow' => 'index,follow',
-                                                'noindex,follow' => 'noindex,follow',
-                                                'noindex,nofollow' => 'noindex,nofollow',
-                                            ])
-                                            ->default('index,follow')
-                                            ->helperText('Directiva robots por defecto para páginas públicas.'),
+                                        CuratorPicker::make('extra_settings.og_image_id')
+                                            ->label('Imagen Open Graph')
+                                            ->columnSpanFull()
+                                            ->helperText('Selecciona una imagen desde Curator para compartir en redes sociales (ideal: 1200x630px).'),
+                                    ])
+                                    ->columns(2),
 
-                                        Select::make('extra_settings.site_locale')
-                                            ->label('Locale del sitio para Open Graph')
-                                            ->options([
-                                                'es-CL' => 'es-CL (Chile)',
-                                                'es-419' => 'es-419 (LatAm)',
-                                                'es-ES' => 'es-ES (España)',
-                                            ])
-                                            ->default('es-CL')
-                                            ->helperText('Se usa como locale base en metadatos sociales.'),
+                                Section::make('Parámetros UTM por Defecto')
+                                    ->description('Valores base cuando una visita llega sin UTM y sobreescritura durante Evento Sale.')
+                                    ->icon('heroicon-o-link')
+                                    ->collapsible()
+                                    ->schema([
+                                        TextInput::make('extra_settings.utm_source_default')
+                                            ->label('UTM Source por defecto')
+                                            ->default('direct')
+                                            ->maxLength(100)
+                                            ->helperText('Valor por defecto para utm_source cuando no llega en la URL (ej: direct).'),
+
+                                        TextInput::make('extra_settings.utm_medium_default')
+                                            ->label('UTM Medium por defecto')
+                                            ->default('organic')
+                                            ->maxLength(100)
+                                            ->helperText('Valor por defecto para utm_medium cuando no llega en la URL (ej: organic).'),
 
                                         TextInput::make('extra_settings.utm_campaign_default')
                                             ->label('UTM Campaign por defecto')
                                             ->default('campaign')
                                             ->maxLength(100)
                                             ->helperText('Valor por defecto para utm_campaign cuando no llega en la URL y evento sale no está activo (ej: campaign).'),
+
+                                        TextInput::make('extra_settings.utm_term_default')
+                                            ->label('UTM Term por defecto')
+                                            ->default('none')
+                                            ->maxLength(100)
+                                            ->helperText('Valor por defecto para utm_term cuando no llega en la URL (ej: none).'),
+
+                                        TextInput::make('extra_settings.utm_content_default')
+                                            ->label('UTM Content por defecto')
+                                            ->default('none')
+                                            ->maxLength(100)
+                                            ->helperText('Valor por defecto para utm_content cuando no llega en la URL (ej: none).'),
+
+                                        TextInput::make('extra_settings.utm_site_default')
+                                            ->label('UTM Site por defecto')
+                                            ->maxLength(255)
+                                            ->helperText('Valor por defecto para utm_site. Si está vacío, el frontend usa el hostname actual.'),
 
                                         TextInput::make('extra_settings.sale_utm_campaign')
                                             ->label('UTM Campaign Evento Sale')
@@ -1010,39 +1068,6 @@ class SiteSettings extends Page implements HasForms
                                             ->default(fn (): array => array_values(array_filter([(string) ContactChannel::getDefault()?->id])))
                                             ->disabled(fn (Get $get): bool => ! (bool) $get('evento_sale'))
                                             ->helperText('Selecciona qué canales de contacto tendrán su UTM Campaign sobreescrito por la campaña Sale cuando el Evento Sale esté activo. Por defecto, solo el canal por defecto. Si no se selecciona ninguno, no se sobreescribe ningún canal.'),
-
-                                        TextInput::make('extra_settings.utm_source_default')
-                                            ->label('UTM Source por defecto')
-                                            ->default('direct')
-                                            ->maxLength(100)
-                                            ->helperText('Valor por defecto para utm_source cuando no llega en la URL (ej: direct).'),
-
-                                        TextInput::make('extra_settings.utm_medium_default')
-                                            ->label('UTM Medium por defecto')
-                                            ->default('organic')
-                                            ->maxLength(100)
-                                            ->helperText('Valor por defecto para utm_medium cuando no llega en la URL (ej: organic).'),
-
-                                        TextInput::make('extra_settings.utm_term_default')
-                                            ->label('UTM Term por defecto')
-                                            ->default('none')
-                                            ->maxLength(100)
-                                            ->helperText('Valor por defecto para utm_term cuando no llega en la URL (ej: none).'),
-
-                                        TextInput::make('extra_settings.utm_content_default')
-                                            ->label('UTM Content por defecto')
-                                            ->default('none')
-                                            ->maxLength(100)
-                                            ->helperText('Valor por defecto para utm_content cuando no llega en la URL (ej: none).'),
-
-                                        TextInput::make('extra_settings.utm_site_default')
-                                            ->label('UTM Site por defecto')
-                                            ->maxLength(255)
-                                            ->helperText('Valor por defecto para utm_site. Si está vacío, el frontend usa el hostname actual.'),
-
-                                        CuratorPicker::make('extra_settings.og_image_id')
-                                            ->label('Imagen Open Graph')
-                                            ->helperText('Selecciona una imagen desde Curator para compartir en redes sociales (ideal: 1200x630px).'),
                                     ])
                                     ->columns(2),
 

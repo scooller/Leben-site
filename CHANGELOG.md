@@ -2,6 +2,12 @@
 
 Todos los cambios relevantes de este proyecto serán documentados en este archivo.
 
+## [1.14.1] - 2026-12-16
+
+### Changed
+- `app/Filament/Pages/SiteSettings.php`:
+  - Separada la sección monolítica "Optimización para Motores de Búsqueda" en 4 secciones colapsables (`SEO General y Metadatos`, `Google Tag Manager y Stape (Server-Side)`, `Open Graph y Redes Sociales`, `Parámetros UTM por Defecto`), manteniendo las mismas claves de configuración.
+
 ## [1.14.0] - 2026-12-16
 
 ### Added
