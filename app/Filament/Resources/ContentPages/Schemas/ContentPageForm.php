@@ -62,7 +62,6 @@ class ContentPageForm
 
                                         TextInput::make('hero_image_url')
                                             ->label('URL directa de Imagen Hero (Fallback)')
-                                            ->url()
                                             ->nullable(),
 
                                         TextInput::make('hero_video_url')

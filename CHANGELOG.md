@@ -2,6 +2,12 @@
 
 Todos los cambios relevantes de este proyecto serán documentados en este archivo.
 
+## [1.18.2] - 2026-12-21
+
+### Fixed
+- `app/Filament/Resources/ContentPages/Schemas/ContentPageForm.php`:
+  - Removida validación HTML5 `->url()` en `hero_image_url` (acepta rutas relativas como `/storage/home/hero-bg.jpg`), corrigiendo el bloqueo silencioso del navegador (`An invalid form control with name='' is not focusable`) al guardar desde el tab **Secciones**.
+
 ## [1.18.1] - 2026-12-21
 
 ### Fixed
