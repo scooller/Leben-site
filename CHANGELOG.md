@@ -2,6 +2,12 @@
 
 Todos los cambios relevantes de este proyecto serán documentados en este archivo.
 
+## [1.16.1] - 2026-12-21
+
+### Changed
+- `app/Filament/Resources/ContentPages/Schemas/ContentPageForm.php`, `database/seeders/InitialPagesSeeder.php`, `tests/Feature/Api/V1/InvestPageAndAsesoresApiTest.php`:
+  - Reemplazado `KeyValue` (`data.texts`) por campos editables directos (`RichEditor` WYSIWYG en `content` e ítems de `data.items`, más `data.cta_text` y `data.cta_href`) para simplificar edición en `/admin/content-pages`.
+
 ## [1.16.0] - 2026-12-21
 
 ### Added

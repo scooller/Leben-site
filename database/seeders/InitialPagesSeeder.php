@@ -327,9 +327,9 @@ class InitialPagesSeeder extends Seeder
             [
                 'slug' => 'invest',
                 'title' => 'Compra sin iva',
-                'subtitle' => 'Compra sin pie es solo para créditos con 90% de aprobación. En Leben Invest tu inversión es segura.',
-                'badge' => 'depto de inversión sin pie*',
-                'hero_image_url' => '/images/invest/hero-bg.png',
+                'subtitle' => 'depto de inversión sin pie*',
+                'badge' => 'Leben Invest',
+                'hero_image_url' => '/images/invest/hero-bg.jpg',
                 'hero_video_url' => null,
                 'seo_title' => 'Inversión Inmobiliaria y Departamentos con Rentabilidad | Inmobiliaria Leben',
                 'seo_description' => 'Asesoría especializada para inversionistas. Rentabiliza tu patrimonio con departamentos de alta demanda y plusvalía en el sur de Chile y Santiago.',
@@ -340,19 +340,15 @@ class InitialPagesSeeder extends Seeder
                     [
                         'section_key' => 'hero',
                         'title' => 'Compra sin iva',
-                        'subtitle' => "Compra sin pie es solo para créditos con 90% de aprobación.\nEn Leben Invest tu inversión es segura.",
+                        'subtitle' => 'depto de inversión sin pie*',
                         'eyebrow' => null,
                         'type' => 'custom',
                         'sort_order' => 1,
                         'is_active' => true,
+                        'content' => '<p>Compra sin pie es solo para créditos con 90% de aprobación.<br>En Leben Invest tu inversión es segura.</p>',
                         'data' => [
-                            'texts' => [
-                                'title_italic' => 'depto de inversión sin pie*',
-                                'cta_text' => 'Quiero invertir',
-                                'cta_href' => '#formulario',
-                                'secondary_cta_text' => 'Contáctenos para revisar los proyectos.',
-                                'secondary_cta_href' => '#formulario',
-                            ],
+                            'cta_text' => 'Quiero invertir',
+                            'cta_href' => '#formulario',
                         ],
                     ],
                     [
@@ -363,6 +359,7 @@ class InitialPagesSeeder extends Seeder
                         'type' => 'cards_grid',
                         'sort_order' => 2,
                         'is_active' => true,
+                        'content' => null,
                         'data' => [
                             'items' => [
                                 [
@@ -395,15 +392,13 @@ class InitialPagesSeeder extends Seeder
                     [
                         'section_key' => 'value_prop',
                         'title' => 'Las <span class="text-danger fw-bold">mejores promociones</span> para hacer la inversión de tu vida',
-                        'subtitle' => 'Leben Invest es el área de Inversiones de Leben, con condiciones y beneficios exclusivos para inversionistas como tú.',
+                        'subtitle' => null,
                         'eyebrow' => 'OPORTUNIDAD ÚNICA',
                         'type' => 'features_list',
                         'sort_order' => 3,
                         'is_active' => true,
+                        'content' => '<p>Leben Invest es el área de Inversiones de Leben, con condiciones y beneficios exclusivos para inversionistas como tú.</p><p><strong>¿Por qué invertir con Leben Invest?</strong></p>',
                         'data' => [
-                            'texts' => [
-                                'prompt' => '¿Por qué invertir con Leben Invest?',
-                            ],
                             'items' => [
                                 [
                                     'title' => 'Te ayudamos con el 10% de tu Pie.',
@@ -431,37 +426,37 @@ class InitialPagesSeeder extends Seeder
                         'type' => 'custom',
                         'sort_order' => 4,
                         'is_active' => true,
+                        'content' => null,
                         'data' => [
-                            'texts' => [
-                                'submit_text' => 'Enviar',
-                            ],
+                            'cta_text' => 'Enviar',
                         ],
                     ],
                     [
                         'section_key' => 'advisory',
                         'title' => 'Asesoría experta para decisiones inteligentes',
-                        'subtitle' => 'Invertir en propiedades no tiene que ser estresante. Nuestro equipo multidisciplinario evalúa constantemente las tendencias de mercado en Chile para entregarte alternativas sólidas y de bajo riesgo.',
+                        'subtitle' => null,
                         'eyebrow' => 'SOPORTE PROFESIONAL',
                         'type' => 'features_list',
                         'sort_order' => 5,
                         'is_active' => true,
+                        'content' => '<p>Invertir en propiedades no tiene que ser estresante. Nuestro equipo multidisciplinario evalúa constantemente las tendencias de mercado en Chile para entregarte alternativas sólidas y de bajo riesgo.</p>',
                         'data' => [
                             'items' => [
                                 [
                                     'title' => 'Expertos en Análisis Financiero',
-                                    'description' => 'Nuestro equipo no solo evalúa proyectos, sino que también optimiza las decisiones de inversión en función de tus objetivos.',
+                                    'description' => '<p>Nuestro equipo no solo evalúa proyectos, sino que también optimiza las decisiones de inversión en función de tus objetivos.</p>',
                                 ],
                                 [
                                     'title' => 'Asesoramiento Integral',
-                                    'description' => 'Desde la selección del inmueble hasta la administración del arriendo, ofrecemos un servicio llave en mano que reduce tu carga operativa y maximiza tu retorno.',
+                                    'description' => '<p>Desde la selección del inmueble hasta la administración del arriendo, ofrecemos un servicio llave en mano que reduce tu carga operativa y maximiza tu retorno.</p>',
                                 ],
                                 [
                                     'title' => 'Acceso a Proyectos Exclusivos',
-                                    'description' => 'Trabajamos con desarrolladores que ofrecen propiedades con alta demanda de arriendo y excelente proyección de valorización.',
+                                    'description' => '<p>Trabajamos con desarrolladores que ofrecen propiedades con alta demanda de arriendo y excelente proyección de valorización.</p>',
                                 ],
                                 [
                                     'title' => 'Simplicidad y Eficiencia',
-                                    'description' => 'Nos encargamos de todos los detalles para que tu experiencia sea fluida, desde la compra hasta la generación de ingresos pasivos.',
+                                    'description' => '<p>Nos encargamos de todos los detalles para que tu experiencia sea fluida, desde la compra hasta la generación de ingresos pasivos.</p>',
                                 ],
                             ],
                         ],
@@ -469,16 +464,14 @@ class InitialPagesSeeder extends Seeder
                     [
                         'section_key' => 'smart_banner',
                         'title' => 'Tu nuevo depto con<br /><span class="text-danger">SIN PIE y ARRIENDO<br />GARANTIZADO*</span>',
-                        'subtitle' => 'Invertir nunca fue tan fácil: deptos. con opción 0 pie y pago en 60 cuotas. Tú recibes el arriendo desde el primer día.',
+                        'subtitle' => null,
                         'eyebrow' => 'Tranquilidad Total',
                         'type' => 'banner_cta',
                         'sort_order' => 6,
                         'is_active' => true,
+                        'content' => '<p><small>* COMPRA SIN PIE ES SOLO PARA CRÉDITOS CON 90% DE APROBACIÓN. EXCLUSIVO PARA PROYECTOS EN LA REGIÓN METROPOLITANA.</small></p><p>Invertir nunca fue tan fácil: deptos. con opción 0 pie y pago en 60 cuotas. Tú recibes el arriendo desde el primer día.</p>',
                         'data' => [
-                            'texts' => [
-                                'disclaimer' => '* COMPRA SIN PIE ES SOLO PARA CRÉDITOS CON 90% DE APROBACIÓN. EXCLUSIVO PARA PROYECTOS EN LA REGIÓN METROPOLITANA.',
-                                'cta_text' => 'QUIERO ASESORARME AHORA',
-                            ],
+                            'cta_text' => 'QUIERO ASESORARME AHORA',
                         ],
                     ],
                     [
@@ -489,19 +482,20 @@ class InitialPagesSeeder extends Seeder
                         'type' => 'cards_grid',
                         'sort_order' => 7,
                         'is_active' => true,
+                        'content' => null,
                         'data' => [
                             'items' => [
                                 [
                                     'title' => 'Asesoría experta y personalizada',
-                                    'description' => 'Te acompañamos en cada etapa de tu inversión para que tomes decisiones informadas y estratégicas. Analizamos tu capacidad de ahorro y proyección financiera para definir cuánto capital necesitas y cuántas propiedades puedes adquirir según tus objetivos. Además, evaluamos indicadores clave de rentabilidad como el Cap Rate y te guiamos para optimizar aspectos tributarios fundamentales, incluyendo el IVA inmobiliario.',
+                                    'description' => '<p>Te acompañamos en cada etapa de tu inversión para que tomes decisiones informadas y estratégicas. Analizamos tu capacidad de ahorro y proyección financiera para definir cuánto capital necesitas y cuántas propiedades puedes adquirir según tus objetivos. Además, evaluamos indicadores clave de rentabilidad como el Cap Rate y te guiamos para optimizar aspectos tributarios fundamentales, incluyendo el IVA inmobiliario.</p>',
                                 ],
                                 [
                                     'title' => 'Acceso a proyectos exclusivos',
-                                    'description' => 'Ponemos a tu disposición una selección de propiedades pensadas para maximizar tu patrimonio y rentabilidad a largo plazo. Accede a alternativas que cumplen con las características de vivienda DFL-2, permitiéndote aprovechar importantes beneficios tributarios mientras construyes o haces crecer tu cartera de inversión inmobiliaria con total respaldo.',
+                                    'description' => '<p>Ponemos a tu disposición una selección de propiedades pensadas para maximizar tu patrimonio y rentabilidad a largo plazo. Accede a alternativas que cumplen con las características de vivienda DFL-2, permitiéndote aprovechar importantes beneficios tributarios mientras construyes o haces crecer tu cartera de inversión inmobiliaria con total respaldo.</p>',
                                 ],
                                 [
                                     'title' => 'Gestión de crédito hipotecario',
-                                    'description' => 'Simplificamos el proceso de financiamiento para que inviertas con claridad y seguridad. Te orientamos desde el inicio, explicándote qué implica asumir un crédito hipotecario, cómo incide la tasa de interés y cuáles son los requisitos para calificar. Además, te ayudamos a estructurar tu financiamiento para aprovechar beneficios tributarios clave como el artículo 55 bis, optimizando así el costo real de tu inversión.',
+                                    'description' => '<p>Simplificamos el proceso de financiamiento para que inviertas con claridad y seguridad. Te orientamos desde el inicio, explicándote qué implica asumir un crédito hipotecario, cómo incide la tasa de interés y cuáles son los requisitos para calificar. Además, te ayudamos a estructurar tu financiamiento para aprovechar beneficios tributarios clave como el artículo 55 bis, optimizando así el costo real de tu inversión.</p>',
                                 ],
                             ],
                         ],

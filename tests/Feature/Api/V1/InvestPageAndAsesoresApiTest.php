@@ -38,7 +38,9 @@ class InvestPageAndAsesoresApiTest extends TestCase
         $this->assertNotContains('benefits', $keys);
 
         $hero = collect($response->json('data.sections'))->firstWhere('key', 'hero');
-        $this->assertSame('depto de inversión sin pie*', $hero['data']['texts']['title_italic'] ?? null);
+        $this->assertSame('depto de inversión sin pie*', $hero['subtitle'] ?? null);
+        $this->assertStringContainsString('Compra sin pie', $hero['content'] ?? '');
+        $this->assertSame('Quiero invertir', $hero['data']['cta_text'] ?? null);
 
         $process = collect($response->json('data.sections'))->firstWhere('key', 'process');
         $this->assertCount(3, $process['data']['items'] ?? []);

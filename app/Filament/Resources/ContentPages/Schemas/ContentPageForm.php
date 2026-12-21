@@ -3,7 +3,6 @@
 namespace App\Filament\Resources\ContentPages\Schemas;
 
 use Awcodes\Curator\Components\Forms\CuratorPicker;
-use Filament\Forms\Components\KeyValue;
 use Filament\Forms\Components\Repeater;
 use Filament\Forms\Components\RichEditor;
 use Filament\Forms\Components\Select;
@@ -119,12 +118,14 @@ class ContentPageForm
                                             ->helperText('Redacta y formatea el contenido visualmente (negritas, cursivas, listas, enlaces).')
                                             ->columnSpanFull(),
 
-                                        KeyValue::make('data.texts')
-                                            ->label('Textos adicionales (CTA, subtítulos, avisos)')
-                                            ->keyLabel('Clave')
-                                            ->valueLabel('Texto')
-                                            ->addActionLabel('Agregar texto')
-                                            ->columnSpanFull(),
+                                        TextInput::make('data.cta_text')
+                                            ->label('Texto del Botón (CTA)')
+                                            ->nullable(),
+
+                                        TextInput::make('data.cta_href')
+                                            ->label('Enlace del Botón (CTA)')
+                                            ->placeholder('#formulario')
+                                            ->nullable(),
 
                                         Repeater::make('data.items')
                                             ->label('Ítems de la Sección (tarjetas, bullets, pasos)')
@@ -139,9 +140,8 @@ class ContentPageForm
                                                 TextInput::make('title')
                                                     ->label('Título')
                                                     ->nullable(),
-                                                Textarea::make('description')
-                                                    ->label('Descripción / Texto')
-                                                    ->rows(2)
+                                                RichEditor::make('description')
+                                                    ->label('Descripción / Texto (WYSIWYG)')
                                                     ->nullable()
                                                     ->columnSpanFull(),
                                                 TextInput::make('footnote')
