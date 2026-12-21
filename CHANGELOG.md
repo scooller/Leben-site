@@ -2,6 +2,14 @@
 
 Todos los cambios relevantes de este proyecto serán documentados en este archivo.
 
+## [1.17.0] - 2026-12-21
+
+### Added
+- `database/migrations/2026_12_21_114631_add_custom_css_and_js_to_pages_table.php`, `app/Models/Page.php`, `app/Filament/Resources/ContentPages/Schemas/ContentPageForm.php`, `app/Http/Resources/Api/PageResource.php`:
+  - Agregado tab **CSS & JS** en `/admin/content-pages` con campos `custom_css` y `custom_js` (longText nullable), expuestos en `GET /api/v1/pages/{slug}` para inyección por página en el frontend.
+- `tests/Feature/Api/V1/InvestPageAndAsesoresApiTest.php`:
+  - Agregada prueba para verificar exposición de `custom_css` y `custom_js` en `/api/v1/pages/{slug}`.
+
 ## [1.16.2] - 2026-12-21
 
 ### Changed

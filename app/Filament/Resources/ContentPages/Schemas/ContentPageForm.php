@@ -176,6 +176,30 @@ class ContentPageForm
                                             ->nullable(),
                                     ]),
                             ]),
+
+                        Tab::make('CSS & JS')
+                            ->icon('heroicon-o-code-bracket')
+                            ->schema([
+                                Section::make('Estilos y Scripts de la Página')
+                                    ->description('Se inyectan automáticamente en el frontend solo mientras esta página está activa y se limpian al salir.')
+                                    ->schema([
+                                        Textarea::make('custom_css')
+                                            ->label('CSS Personalizado')
+                                            ->rows(10)
+                                            ->placeholder('.mi-clase { color: #d1193e; }')
+                                            ->helperText('CSS puro (sin etiquetas <style>).')
+                                            ->extraInputAttributes(['class' => 'font-mono text-sm'])
+                                            ->nullable(),
+
+                                        Textarea::make('custom_js')
+                                            ->label('JavaScript Personalizado')
+                                            ->rows(10)
+                                            ->placeholder("console.log('Página cargada');")
+                                            ->helperText('JavaScript puro (sin etiquetas <script>).')
+                                            ->extraInputAttributes(['class' => 'font-mono text-sm'])
+                                            ->nullable(),
+                                    ]),
+                            ]),
                     ])->columnSpanFull(),
             ]);
     }

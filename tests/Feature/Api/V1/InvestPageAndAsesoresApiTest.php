@@ -46,6 +46,25 @@ class InvestPageAndAsesoresApiTest extends TestCase
         $this->assertCount(3, $process['data']['items'] ?? []);
     }
 
+    public function test_page_endpoint_exposes_custom_css_and_custom_js(): void
+    {
+        $this->seed(InitialPagesSeeder::class);
+
+        \App\Models\Page::query()
+            ->where('slug', 'invest')
+            ->update([
+                'custom_css' => '.lb-invest-hero { background: #111; }',
+                'custom_js' => 'window.__investLoaded = true;',
+            ]);
+
+        \Illuminate\Support\Facades\Cache::forget('page_invest');
+
+        $this->getJson('/api/v1/pages/invest')
+            ->assertOk()
+            ->assertJsonPath('data.custom_css', '.lb-invest-hero { background: #111; }')
+            ->assertJsonPath('data.custom_js', 'window.__investLoaded = true;');
+    }
+
     public function test_asesores_endpoint_filters_active_advisors_linked_to_invest_projects(): void
     {
         $investProject = Proyecto::factory()->create([

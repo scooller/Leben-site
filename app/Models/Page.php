@@ -25,6 +25,8 @@ class Page extends Model
         'seo_description',
         'seo_og_image_id',
         'seo_og_image_url',
+        'custom_css',
+        'custom_js',
         'is_published',
     ];
 

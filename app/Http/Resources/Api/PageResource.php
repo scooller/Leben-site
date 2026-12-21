@@ -32,6 +32,8 @@ class PageResource extends JsonResource
                 'description' => $this->seo_description,
                 'og_image' => $this->resolved_seo_og_image_url,
             ],
+            'custom_css' => $this->custom_css,
+            'custom_js' => $this->custom_js,
             'sections' => $this->sections->map(function (PageSection $section): array {
                 $data = $section->data ?? [];
                 $title = $section->title;
