@@ -127,6 +127,11 @@ class ContentPageForm
                                             ->placeholder('#formulario')
                                             ->nullable(),
 
+                                        CuratorPicker::make('data.image_id')
+                                            ->label('Imagen de la Sección (Curator)')
+                                            ->nullable()
+                                            ->columnSpanFull(),
+
                                         Repeater::make('data.items')
                                             ->label('Ítems de la Sección (tarjetas, bullets, pasos)')
                                             ->collapsible()
@@ -146,6 +151,10 @@ class ContentPageForm
                                                     ->columnSpanFull(),
                                                 TextInput::make('footnote')
                                                     ->label('Nota al pie / Subtexto')
+                                                    ->nullable()
+                                                    ->columnSpanFull(),
+                                                CuratorPicker::make('image_id')
+                                                    ->label('Imagen del Ítem (Curator)')
                                                     ->nullable()
                                                     ->columnSpanFull(),
                                             ])

@@ -4,6 +4,7 @@ namespace App\Http\Resources\Api;
 
 use App\Models\PageSection;
 use App\Models\SiteSetting;
+use Awcodes\Curator\Models\Media;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
@@ -16,6 +17,29 @@ class PageResource extends JsonResource
      */
     public function toArray(Request $request): array
     {
+        $mediaIds = $this->sections->flatMap(function (PageSection $section): array {
+            $data = is_array($section->data) ? $section->data : [];
+            $ids = [];
+
+            if (! empty($data['image_id'])) {
+                $ids[] = (int) $data['image_id'];
+            }
+
+            if (is_array($data['items'] ?? null)) {
+                foreach ($data['items'] as $item) {
+                    if (is_array($item) && ! empty($item['image_id'])) {
+                        $ids[] = (int) $item['image_id'];
+                    }
+                }
+            }
+
+            return $ids;
+        })->unique()->values()->all();
+
+        $mediaMap = $mediaIds !== []
+            ? Media::query()->whereIn('id', $mediaIds)->get()->keyBy('id')
+            : collect();
+
         return [
             'slug' => $this->slug,
             'title' => $this->title,
@@ -34,10 +58,24 @@ class PageResource extends JsonResource
             ],
             'custom_css' => $this->custom_css,
             'custom_js' => $this->custom_js,
-            'sections' => $this->sections->map(function (PageSection $section): array {
-                $data = $section->data ?? [];
+            'sections' => $this->sections->map(function (PageSection $section) use ($mediaMap): array {
+                $data = is_array($section->data) ? $section->data : [];
                 $title = $section->title;
                 $isActive = (bool) $section->is_active;
+
+                if (! empty($data['image_id']) && ($media = $mediaMap->get((int) $data['image_id']))) {
+                    $data['image_url'] = $media->url;
+                }
+
+                if (is_array($data['items'] ?? null)) {
+                    $data['items'] = array_map(function ($item) use ($mediaMap) {
+                        if (is_array($item) && ! empty($item['image_id']) && ($media = $mediaMap->get((int) $item['image_id']))) {
+                            $item['image_url'] = $media->url;
+                        }
+
+                        return $item;
+                    }, $data['items']);
+                }
 
                 if ($section->section_key === 'project_of_month') {
                     $siteConfig = SiteSetting::forFrontend();
@@ -61,7 +99,10 @@ class PageResource extends JsonResource
                     }
                 }
 
-                $content = $section->content ?: ($data['content'] ?? $data['description'] ?? $data['text'] ?? null);
+                $rawContent = $section->content ?: ($data['content'] ?? $data['description'] ?? $data['text'] ?? null);
+                $content = is_string($rawContent) && trim(str_replace('&nbsp;', ' ', strip_tags($rawContent))) !== ''
+                    ? $rawContent
+                    : null;
 
                 return [
                     'key' => $section->section_key,

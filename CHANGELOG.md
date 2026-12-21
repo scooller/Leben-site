@@ -2,6 +2,13 @@
 
 Todos los cambios relevantes de este proyecto serán documentados en este archivo.
 
+## [1.17.1] - 2026-12-21
+
+### Fixed
+- `app/Filament/Resources/ContentPages/Schemas/ContentPageForm.php`, `app/Http/Resources/Api/PageResource.php`:
+  - Agregados selectores Curator (`data.image_id` en sección e `image_id` en ítems) con resolución por lote a `image_url` en `GET /api/v1/pages/{slug}` para que imágenes de secciones y pasos vengan desde la API.
+  - Normalizado HTML vacío de TipTap (`<p></p>`) a `null` en `PageResource` para evitar pisar textos/subtítulos en el frontend.
+
 ## [1.17.0] - 2026-12-21
 
 ### Added
