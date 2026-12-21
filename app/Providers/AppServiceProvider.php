@@ -11,6 +11,7 @@ use App\Observers\PlantReservationObserver;
 use App\Services\FinMail\FinMailNotificationService;
 use App\Services\Payment\PaymentGatewayManager;
 use App\Services\PlantReservationService;
+use Awcodes\Curator\Components\Forms\CuratorPicker;
 use Awcodes\Curator\Facades\Curator;
 use Illuminate\Support\ServiceProvider;
 use Laravel\Sanctum\Sanctum;
@@ -62,6 +63,14 @@ class AppServiceProvider extends ServiceProvider
             ->maxSize(512000) // KB (~500 MB) para permitir videos
             ->disk((string) config('curator.default_disk', 'curator'))
             ->visibility('public');
+
+        CuratorPicker::configureUsing(function (CuratorPicker $component): void {
+            $component
+                ->maxSize((int) Curator::getMaxSize())
+                ->acceptedFileTypes(Curator::getAcceptedFileTypes());
+        });
+
+        config(['livewire.temporary_file_upload.rules' => ['required', 'file', 'max:512000']]);
 
         Payment::observe(PaymentObserver::class);
         PlantReservation::observe(PlantReservationObserver::class);

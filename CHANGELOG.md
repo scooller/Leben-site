@@ -2,6 +2,12 @@
 
 Todos los cambios relevantes de este proyecto serán documentados en este archivo.
 
+## [1.18.1] - 2026-12-21
+
+### Fixed
+- `app/Providers/AppServiceProvider.php`:
+  - Configurado `CuratorPicker::configureUsing()` para heredar `Curator::getMaxSize()` (512 MB) y `acceptedFileTypes()` en vez del límite por defecto de `5000` KB (`CanUploadFiles`), y elevado `livewire.temporary_file_upload.rules` a `max:512000` para permitir subida de videos de 15 MB+.
+
 ## [1.18.0] - 2026-12-21
 
 ### Added
