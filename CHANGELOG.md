@@ -2,6 +2,12 @@
 
 Todos los cambios relevantes de este proyecto serán documentados en este archivo.
 
+## [1.16.2] - 2026-12-21
+
+### Changed
+- `AGENTS.md`:
+  - Agregada directiva obligatoria #10 **API-First & CMS-First** (todo contenido/imagen/dato editable debe venir desde API/CMS siempre que sea posible y preferir WYSIWYG en Filament).
+
 ## [1.16.1] - 2026-12-21
 
 ### Changed

@@ -49,6 +49,9 @@ The application supports:
    - Official geographic scope is strictly **"el sur de Chile y Santiago"** (specifically Puerto Varas, Frutillar / Llanquihue en el sur, y Santiago / Región Metropolitana).
    - In all copy, SEO, Open Graph, Twitter cards, LLM manifests, API schemas, and marketing texts, always summarize coverage strictly as **"el sur de Chile y Santiago"**.
    - Specific project names and locations MUST ONLY come directly from live database / API queries (`/api/v1/proyectos`). Assuming unconfirmed cities is a severe violation.
+10. **API-First & CMS-First (Critical Architecture Rule)** — ALL editable content, hero images, texts, menus, projects, prices, and advisors MUST always come from the backend API / CMS (`/api/v1/pages/{slug}`, `/api/v1/proyectos`, `/api/v1/asesores`, etc.) whenever possible.
+    - NEVER ignore or overwrite live API/CMS fields (such as `hero.image_url`, section `title`/`subtitle`/`content`, or `data.items`) with hardcoded static values in the frontend. Static data is allowed ONLY as an initial fallback when the API field is absent/null.
+    - In Filament CMS (`/admin/content-pages`), always prefer **WYSIWYG (`RichEditor`)** and plain human-labeled inputs over raw key-value tables so non-technical editors can update content visually.
 
 ***
 
