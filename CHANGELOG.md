@@ -2,6 +2,20 @@
 
 Todos los cambios relevantes de este proyecto serán documentados en este archivo.
 
+## [1.16.0] - 2026-12-21
+
+### Added
+- `app/Http/Controllers/Api/AsesorController.php` y ruta pública `GET /api/v1/asesores`:
+  - Lista asesores activos con soporte de filtro `?tipo=invest` vía relación `asesor_proyecto` y `Proyecto.tipo` (JSON array), incluyendo proyectos coincidentes y enlace de redirección WhatsApp.
+- `app/Filament/Resources/ContentPages/Schemas/ContentPageForm.php`:
+  - Agregados campos opcionales `KeyValue` (`data.texts`) y `Repeater` (`data.items`) dentro de cada sección de `/admin/content-pages` para gestionar múltiples textos, CTAs e ítems repetibles por sección.
+- `tests/Feature/Api/V1/InvestPageAndAsesoresApiTest.php`:
+  - Pruebas de integración para `GET /api/v1/pages/invest` y `GET /api/v1/asesores?tipo=invest`.
+
+### Changed
+- `database/seeders/InitialPagesSeeder.php`:
+  - Actualizada página `invest` con las 7 secciones del diseño Figma `2448:4` (`hero`, `stats`, `value_prop`, `lead_form`, `advisory`, `smart_banner`, `process`) y limpieza de secciones obsoletas (`benefits`, `faq`).
+
 ## [1.15.2] - 2026-12-21
 
 ### Fixed

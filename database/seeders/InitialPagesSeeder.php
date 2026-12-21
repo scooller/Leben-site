@@ -326,47 +326,183 @@ class InitialPagesSeeder extends Seeder
             ],
             [
                 'slug' => 'invest',
-                'title' => 'Inversión Inmobiliaria Inteligente',
-                'subtitle' => 'Rentabiliza tu patrimonio con asesoría experta y beneficios únicos',
-                'badge' => 'Sin Pie',
-                'hero_image_url' => '/storage/invest/hero-invest.jpg',
+                'title' => 'Compra sin iva',
+                'subtitle' => 'Compra sin pie es solo para créditos con 90% de aprobación. En Leben Invest tu inversión es segura.',
+                'badge' => 'depto de inversión sin pie*',
+                'hero_image_url' => '/images/invest/hero-bg.png',
                 'hero_video_url' => null,
-                'seo_title' => 'Invest | Inversión Inmobiliaria Sin Pie con Leben',
-                'seo_description' => 'Opciones de inversión inmobiliaria con pie en cuotas, arriendo garantizado y beneficios tributarios.',
+                'seo_title' => 'Inversión Inmobiliaria y Departamentos con Rentabilidad | Inmobiliaria Leben',
+                'seo_description' => 'Asesoría especializada para inversionistas. Rentabiliza tu patrimonio con departamentos de alta demanda y plusvalía en el sur de Chile y Santiago.',
                 'seo_og_image_url' => '/storage/brand/og-image.jpg',
                 'is_published' => true,
+                'prune_obsolete_sections' => true,
                 'sections' => [
                     [
-                        'section_key' => 'benefits',
-                        'title' => 'Beneficios de Invertir en Leben',
-                        'subtitle' => 'Modelo pensado para el inversionista',
-                        'eyebrow' => 'Rentabilidad',
-                        'type' => 'features_list',
+                        'section_key' => 'hero',
+                        'title' => 'Compra sin iva',
+                        'subtitle' => "Compra sin pie es solo para créditos con 90% de aprobación.\nEn Leben Invest tu inversión es segura.",
+                        'eyebrow' => null,
+                        'type' => 'custom',
                         'sort_order' => 1,
                         'is_active' => true,
                         'data' => [
-                            'items' => [
-                                ['title' => 'Pago de Pie en Cuotas', 'description' => 'Hasta 48 cuotas con tarjeta de crédito sin interés.'],
-                                ['title' => 'Arriendo Garantizado', 'description' => 'Opciones de hasta 36 meses de arriendo asegurado.'],
-                                ['title' => 'Gestión Integral', 'description' => 'Administración de tu propiedad con partners certificados.'],
+                            'texts' => [
+                                'title_italic' => 'depto de inversión sin pie*',
+                                'cta_text' => 'Quiero invertir',
+                                'cta_href' => '#formulario',
+                                'secondary_cta_text' => 'Contáctenos para revisar los proyectos.',
+                                'secondary_cta_href' => '#formulario',
                             ],
                         ],
                     ],
                     [
-                        'section_key' => 'faq',
-                        'title' => 'Preguntas Frecuentes de Inversión',
-                        'subtitle' => 'Todo lo que necesitas saber antes de invertir',
-                        'eyebrow' => 'FAQ Inmobiliario',
-                        'type' => 'faq_accordion',
+                        'section_key' => 'stats',
+                        'title' => 'Beneficios Destacados',
+                        'subtitle' => null,
+                        'eyebrow' => null,
+                        'type' => 'cards_grid',
                         'sort_order' => 2,
                         'is_active' => true,
                         'data' => [
-                            'faqs' => [
-                                ['q' => '¿Qué es el Cap Rate y cómo se calcula?', 'a' => 'El Cap Rate es la tasa de capitalización que mide la rentabilidad anual de un inmueble respecto a su valor de compra.'],
-                                ['q' => '¿En qué consiste el beneficio tributario del Art. 55 bis?', 'a' => 'Permite deducir de la renta bruta imponible los intereses pagados por créditos hipotecarios destinados a adquirir una vivienda.'],
-                                ['q' => '¿Cómo opera la devolución de IVA en compra de departamentos?', 'a' => 'Bajo la modalidad de inversión con arriendo amoblado o afecto a IVA, es posible recuperar el crédito fiscal del IVA de compra según normativa del SII.'],
-                                ['q' => '¿Cuáles son las ventajas del DFL-2?', 'a' => 'Exención del 50% en contribuciones por periodos determinados, exención de impuesto de timbres y estampillas preferencial y libre de impuesto a la herencia.'],
-                                ['q' => '¿Puedo invertir sin tener todo el pie disponible hoy?', 'a' => 'Sí, contamos con planes de financiamiento de pie flexible en verde y pre-venta.'],
+                            'items' => [
+                                [
+                                    'eyebrow' => 'OPCIONES DE INVERSIÓN',
+                                    'title' => 'Te ayudamos con el Pie',
+                                    'description' => null,
+                                    'footnote' => null,
+                                ],
+                                [
+                                    'eyebrow' => 'UNIDADES DISPONIBLES',
+                                    'title' => 'Proyectos entrega inmediata y futura',
+                                    'description' => null,
+                                    'footnote' => null,
+                                ],
+                                [
+                                    'eyebrow' => 'SELLO LEBEN',
+                                    'title' => 'Asesoría personalizada',
+                                    'description' => null,
+                                    'footnote' => null,
+                                ],
+                                [
+                                    'eyebrow' => 'FINANCIAMIENTO',
+                                    'title' => '60 Cuotas',
+                                    'description' => null,
+                                    'footnote' => 'Sin interés directo con Leben',
+                                ],
+                            ],
+                        ],
+                    ],
+                    [
+                        'section_key' => 'value_prop',
+                        'title' => 'Las <span class="text-danger fw-bold">mejores promociones</span> para hacer la inversión de tu vida',
+                        'subtitle' => 'Leben Invest es el área de Inversiones de Leben, con condiciones y beneficios exclusivos para inversionistas como tú.',
+                        'eyebrow' => 'OPORTUNIDAD ÚNICA',
+                        'type' => 'features_list',
+                        'sort_order' => 3,
+                        'is_active' => true,
+                        'data' => [
+                            'texts' => [
+                                'prompt' => '¿Por qué invertir con Leben Invest?',
+                            ],
+                            'items' => [
+                                [
+                                    'title' => 'Te ayudamos con el 10% de tu Pie.',
+                                    'description' => null,
+                                    'footnote' => null,
+                                ],
+                                [
+                                    'title' => 'El resto págalo hasta 60 cuotas sin interés.',
+                                    'description' => null,
+                                    'footnote' => null,
+                                ],
+                                [
+                                    'title' => 'Arriendo garantizado* hasta 36 meses.',
+                                    'description' => null,
+                                    'footnote' => '*Exclusivo para proyectos en la región metropolitana.',
+                                ],
+                            ],
+                        ],
+                    ],
+                    [
+                        'section_key' => 'lead_form',
+                        'title' => '¿Listo para invertir en un depto sin pie?',
+                        'subtitle' => 'Completa tus datos para comenzar a explorar opciones',
+                        'eyebrow' => null,
+                        'type' => 'custom',
+                        'sort_order' => 4,
+                        'is_active' => true,
+                        'data' => [
+                            'texts' => [
+                                'submit_text' => 'Enviar',
+                            ],
+                        ],
+                    ],
+                    [
+                        'section_key' => 'advisory',
+                        'title' => 'Asesoría experta para decisiones inteligentes',
+                        'subtitle' => 'Invertir en propiedades no tiene que ser estresante. Nuestro equipo multidisciplinario evalúa constantemente las tendencias de mercado en Chile para entregarte alternativas sólidas y de bajo riesgo.',
+                        'eyebrow' => 'SOPORTE PROFESIONAL',
+                        'type' => 'features_list',
+                        'sort_order' => 5,
+                        'is_active' => true,
+                        'data' => [
+                            'items' => [
+                                [
+                                    'title' => 'Expertos en Análisis Financiero',
+                                    'description' => 'Nuestro equipo no solo evalúa proyectos, sino que también optimiza las decisiones de inversión en función de tus objetivos.',
+                                ],
+                                [
+                                    'title' => 'Asesoramiento Integral',
+                                    'description' => 'Desde la selección del inmueble hasta la administración del arriendo, ofrecemos un servicio llave en mano que reduce tu carga operativa y maximiza tu retorno.',
+                                ],
+                                [
+                                    'title' => 'Acceso a Proyectos Exclusivos',
+                                    'description' => 'Trabajamos con desarrolladores que ofrecen propiedades con alta demanda de arriendo y excelente proyección de valorización.',
+                                ],
+                                [
+                                    'title' => 'Simplicidad y Eficiencia',
+                                    'description' => 'Nos encargamos de todos los detalles para que tu experiencia sea fluida, desde la compra hasta la generación de ingresos pasivos.',
+                                ],
+                            ],
+                        ],
+                    ],
+                    [
+                        'section_key' => 'smart_banner',
+                        'title' => 'Tu nuevo depto con<br /><span class="text-danger">SIN PIE y ARRIENDO<br />GARANTIZADO*</span>',
+                        'subtitle' => 'Invertir nunca fue tan fácil: deptos. con opción 0 pie y pago en 60 cuotas. Tú recibes el arriendo desde el primer día.',
+                        'eyebrow' => 'Tranquilidad Total',
+                        'type' => 'banner_cta',
+                        'sort_order' => 6,
+                        'is_active' => true,
+                        'data' => [
+                            'texts' => [
+                                'disclaimer' => '* COMPRA SIN PIE ES SOLO PARA CRÉDITOS CON 90% DE APROBACIÓN. EXCLUSIVO PARA PROYECTOS EN LA REGIÓN METROPOLITANA.',
+                                'cta_text' => 'QUIERO ASESORARME AHORA',
+                            ],
+                        ],
+                    ],
+                    [
+                        'section_key' => 'process',
+                        'title' => 'Te ayudamos a invertir sin complicarte',
+                        'subtitle' => 'Nuestro proceso de inversión está diseñado para que cada paso sea eficiente y muy claro.',
+                        'eyebrow' => null,
+                        'type' => 'cards_grid',
+                        'sort_order' => 7,
+                        'is_active' => true,
+                        'data' => [
+                            'items' => [
+                                [
+                                    'title' => 'Asesoría experta y personalizada',
+                                    'description' => 'Te acompañamos en cada etapa de tu inversión para que tomes decisiones informadas y estratégicas. Analizamos tu capacidad de ahorro y proyección financiera para definir cuánto capital necesitas y cuántas propiedades puedes adquirir según tus objetivos. Además, evaluamos indicadores clave de rentabilidad como el Cap Rate y te guiamos para optimizar aspectos tributarios fundamentales, incluyendo el IVA inmobiliario.',
+                                ],
+                                [
+                                    'title' => 'Acceso a proyectos exclusivos',
+                                    'description' => 'Ponemos a tu disposición una selección de propiedades pensadas para maximizar tu patrimonio y rentabilidad a largo plazo. Accede a alternativas que cumplen con las características de vivienda DFL-2, permitiéndote aprovechar importantes beneficios tributarios mientras construyes o haces crecer tu cartera de inversión inmobiliaria con total respaldo.',
+                                ],
+                                [
+                                    'title' => 'Gestión de crédito hipotecario',
+                                    'description' => 'Simplificamos el proceso de financiamiento para que inviertas con claridad y seguridad. Te orientamos desde el inicio, explicándote qué implica asumir un crédito hipotecario, cómo incide la tasa de interés y cuáles son los requisitos para calificar. Además, te ayudamos a estructurar tu financiamiento para aprovechar beneficios tributarios clave como el artículo 55 bis, optimizando así el costo real de tu inversión.',
+                                ],
                             ],
                         ],
                     ],
@@ -408,9 +544,18 @@ class InitialPagesSeeder extends Seeder
 
         foreach ($pages as $pData) {
             $sections = $pData['sections'] ?? [];
-            unset($pData['sections']);
+            $pruneObsolete = (bool) ($pData['prune_obsolete_sections'] ?? false);
+            unset($pData['sections'], $pData['prune_obsolete_sections']);
 
             $page = Page::updateOrCreate(['slug' => $pData['slug']], $pData);
+
+            if ($pruneObsolete) {
+                $activeKeys = array_column($sections, 'section_key');
+                PageSection::query()
+                    ->where('page_id', $page->id)
+                    ->whereNotIn('section_key', $activeKeys)
+                    ->delete();
+            }
 
             // Sync sections
             foreach ($sections as $sData) {
@@ -419,13 +564,13 @@ class InitialPagesSeeder extends Seeder
                     if (! empty($d['content'])) {
                         $sData['content'] = (string) $d['content'];
                     } elseif (! empty($d['description'])) {
-                        $sData['content'] = '<p>' . nl2br(e($d['description'])) . '</p>';
+                        $sData['content'] = '<p>'.nl2br(e($d['description'])).'</p>';
                     } elseif (! empty($d['text'])) {
-                        $sData['content'] = '<p>' . nl2br(e($d['text'])) . '</p>';
+                        $sData['content'] = '<p>'.nl2br(e($d['text'])).'</p>';
                     } elseif (! empty($d['disclaimer'])) {
-                        $sData['content'] = '<p>' . nl2br(e($d['disclaimer'])) . '</p>';
+                        $sData['content'] = '<p>'.nl2br(e($d['disclaimer'])).'</p>';
                     } elseif (! empty($d['paragraphs']) && is_array($d['paragraphs'])) {
-                        $sData['content'] = implode("\n", array_map(fn ($p) => '<p>' . $p . '</p>', $d['paragraphs']));
+                        $sData['content'] = implode("\n", array_map(fn ($p) => '<p>'.$p.'</p>', $d['paragraphs']));
                     }
                 }
 

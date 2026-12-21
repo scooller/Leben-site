@@ -3,6 +3,7 @@
 namespace App\Filament\Resources\ContentPages\Schemas;
 
 use Awcodes\Curator\Components\Forms\CuratorPicker;
+use Filament\Forms\Components\KeyValue;
 use Filament\Forms\Components\Repeater;
 use Filament\Forms\Components\RichEditor;
 use Filament\Forms\Components\Select;
@@ -116,6 +117,39 @@ class ContentPageForm
                                         RichEditor::make('content')
                                             ->label('Contenido de la Sección (WYSIWYG)')
                                             ->helperText('Redacta y formatea el contenido visualmente (negritas, cursivas, listas, enlaces).')
+                                            ->columnSpanFull(),
+
+                                        KeyValue::make('data.texts')
+                                            ->label('Textos adicionales (CTA, subtítulos, avisos)')
+                                            ->keyLabel('Clave')
+                                            ->valueLabel('Texto')
+                                            ->addActionLabel('Agregar texto')
+                                            ->columnSpanFull(),
+
+                                        Repeater::make('data.items')
+                                            ->label('Ítems de la Sección (tarjetas, bullets, pasos)')
+                                            ->collapsible()
+                                            ->collapsed()
+                                            ->defaultItems(0)
+                                            ->itemLabel(fn (array $state): ?string => ($state['title'] ?? null) ?: ($state['eyebrow'] ?? null) ?: ($state['text'] ?? 'Ítem'))
+                                            ->schema([
+                                                TextInput::make('eyebrow')
+                                                    ->label('Eyebrow / Etiqueta')
+                                                    ->nullable(),
+                                                TextInput::make('title')
+                                                    ->label('Título')
+                                                    ->nullable(),
+                                                Textarea::make('description')
+                                                    ->label('Descripción / Texto')
+                                                    ->rows(2)
+                                                    ->nullable()
+                                                    ->columnSpanFull(),
+                                                TextInput::make('footnote')
+                                                    ->label('Nota al pie / Subtexto')
+                                                    ->nullable()
+                                                    ->columnSpanFull(),
+                                            ])
+                                            ->columns(2)
                                             ->columnSpanFull(),
                                     ])->columns(2),
                             ]),
