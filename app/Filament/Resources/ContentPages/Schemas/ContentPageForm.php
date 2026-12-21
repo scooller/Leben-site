@@ -154,7 +154,14 @@ class ContentPageForm
                                                     ->nullable()
                                                     ->columnSpanFull(),
                                                 CuratorPicker::make('image_id')
-                                                    ->label('Imagen del Ítem (Curator)')
+                                                    ->label('Imagen Desktop / Principal (Curator)')
+                                                    ->nullable(),
+                                                CuratorPicker::make('mobile_image_id')
+                                                    ->label('Imagen Mobile (Curator)')
+                                                    ->nullable(),
+                                                TextInput::make('url')
+                                                    ->label('Enlace / URL (opcional)')
+                                                    ->placeholder('https://... o /proyectos/...')
                                                     ->nullable()
                                                     ->columnSpanFull(),
                                             ])

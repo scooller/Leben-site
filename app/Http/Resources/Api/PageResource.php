@@ -27,8 +27,13 @@ class PageResource extends JsonResource
 
             if (is_array($data['items'] ?? null)) {
                 foreach ($data['items'] as $item) {
-                    if (is_array($item) && ! empty($item['image_id'])) {
-                        $ids[] = (int) $item['image_id'];
+                    if (is_array($item)) {
+                        if (! empty($item['image_id'])) {
+                            $ids[] = (int) $item['image_id'];
+                        }
+                        if (! empty($item['mobile_image_id'])) {
+                            $ids[] = (int) $item['mobile_image_id'];
+                        }
                     }
                 }
             }
@@ -69,8 +74,13 @@ class PageResource extends JsonResource
 
                 if (is_array($data['items'] ?? null)) {
                     $data['items'] = array_map(function ($item) use ($mediaMap) {
-                        if (is_array($item) && ! empty($item['image_id']) && ($media = $mediaMap->get((int) $item['image_id']))) {
-                            $item['image_url'] = $media->url;
+                        if (is_array($item)) {
+                            if (! empty($item['image_id']) && ($media = $mediaMap->get((int) $item['image_id']))) {
+                                $item['image_url'] = $media->url;
+                            }
+                            if (! empty($item['mobile_image_id']) && ($media = $mediaMap->get((int) $item['mobile_image_id']))) {
+                                $item['mobile_image_url'] = $media->url;
+                            }
                         }
 
                         return $item;

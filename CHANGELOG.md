@@ -2,6 +2,12 @@
 
 Todos los cambios relevantes de este proyecto serán documentados en este archivo.
 
+## [1.18.0] - 2026-12-21
+
+### Added
+- `app/Filament/Resources/ContentPages/Schemas/ContentPageForm.php`, `app/Http/Resources/Api/PageResource.php`:
+  - Agregados `mobile_image_id` (`CuratorPicker`) y `url` opcional en los ítems de secciones (`data.items`) de `/admin/content-pages`, resolviendo `mobile_image_url` por lote en `GET /api/v1/pages/{slug}` para carruseles responsive con enlace interno/externo opcional.
+
 ## [1.17.2] - 2026-12-21
 
 ### Added
