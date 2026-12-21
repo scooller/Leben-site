@@ -546,6 +546,7 @@ class SiteSetting extends Model
         ];
 
         $newsOfMonthPhoto = $resolveMediaUrl($extraSettings['news_of_month_photo_id'] ?? $extraSettings['project_of_month_photo_id'] ?? null);
+        $newsOfMonthVideo = $resolveMediaUrl($extraSettings['news_of_month_video_id'] ?? $extraSettings['project_of_month_video_id'] ?? null);
         $rawVideoUrl = $extraSettings['news_of_month_video_url'] ?? $extraSettings['project_of_month_video_url'] ?? null;
         if (is_string($rawVideoUrl) && (str_starts_with($rawVideoUrl, '/storage/') || str_starts_with($rawVideoUrl, 'storage/'))) {
             $rawVideoUrl = null;
@@ -558,7 +559,7 @@ class SiteSetting extends Model
             'description' => $extraSettings['news_of_month_description'] ?? $extraSettings['project_of_month_description'] ?? 'La creadora de contenido y conductora María Gracia Subercaseaux visitó junto a su marido Waldemar Méndez nuestro proyecto INN en Puerto Varas y quedó maravillada con sus espacios interiores, terminaciones, diseño y la calidez de los ambientes. Una visita muy especial que nos permite mostrar cómo este edificio no solo propone departamentos frente al lago, sino una nueva forma de disfrutar el sur con sofisticación.',
             'text' => $extraSettings['news_of_month_description'] ?? $extraSettings['project_of_month_description'] ?? 'La creadora de contenido y conductora María Gracia Subercaseaux visitó junto a su marido Waldemar Méndez nuestro proyecto INN en Puerto Varas y quedó maravillada con sus espacios interiores, terminaciones, diseño y la calidez de los ambientes. Una visita muy especial que nos permite mostrar cómo este edificio no solo propone departamentos frente al lago, sino una nueva forma de disfrutar el sur con sofisticación.',
             'photo_url' => $newsOfMonthPhoto,
-            'video_url' => $rawVideoUrl,
+            'video_url' => $newsOfMonthVideo ?: $rawVideoUrl,
             'button_text' => $extraSettings['news_of_month_button_text'] ?? $extraSettings['project_of_month_button_text'] ?? 'Ver proyecto INN',
             'button_link' => $extraSettings['news_of_month_button_link'] ?? $extraSettings['project_of_month_button_link'] ?? '/proyectos/inn',
         ];

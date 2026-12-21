@@ -574,10 +574,15 @@ class SiteSettings extends Page implements HasForms
                                             ->label('Foto Vertical (Curator)')
                                             ->helperText('Foto vertical. Si se omite, se usa el fallback local del front.'),
 
+                                        CuratorPicker::make('extra_settings.news_of_month_video_id')
+                                            ->label('Video Vertical (Curator)')
+                                            ->helperText('Video vertical MP4 desde Curator. Tiene prioridad sobre la URL manual.'),
+
                                         TextInput::make('extra_settings.news_of_month_video_url')
-                                            ->label('URL Video Vertical')
-                                            ->placeholder('https://... (dejar vacío para usar el video local del front)')
-                                            ->helperText('Video vertical de smartphone. Si se omite, se usa el video local del front.'),
+                                            ->label('URL Video Vertical (Fallback)')
+                                            ->placeholder('https://... (opcional si ya subiste video en Curator)')
+                                            ->helperText('URL directa de video vertical si no se elige desde Curator.')
+                                            ->columnSpanFull(),
 
                                         TextInput::make('extra_settings.news_of_month_button_text')
                                             ->label('Texto del Botón')

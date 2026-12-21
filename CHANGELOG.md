@@ -2,6 +2,12 @@
 
 Todos los cambios relevantes de este proyecto serán documentados en este archivo.
 
+## [1.17.2] - 2026-12-21
+
+### Added
+- `app/Filament/Pages/SiteSettings.php`, `app/Models/SiteSetting.php`:
+  - Agregado `CuratorPicker` (`extra_settings.news_of_month_video_id`) en tab **Proyecto y Noticia Destacada** con prioridad sobre `news_of_month_video_url` en `/api/v1/site-config`.
+
 ## [1.17.1] - 2026-12-21
 
 ### Fixed
