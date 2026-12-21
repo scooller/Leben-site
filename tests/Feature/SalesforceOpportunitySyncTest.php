@@ -17,6 +17,7 @@ class SalesforceOpportunitySyncTest extends TestCase
 
     public function test_it_syncs_incremental_opportunities_into_local_snapshots(): void
     {
+        $this->travelTo('2026-05-12 12:00:00');
         SiteSetting::current();
         Broker::query()->create([
             'salesforce_id' => 'a0u123456789ABC',

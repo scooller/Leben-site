@@ -3,7 +3,9 @@
 namespace App\Services\Salesforce;
 
 use App\Exceptions\SalesforceTokenExpiredException;
+use App\Models\Broker;
 use App\Models\Proyecto;
+use App\Models\SalesforceOpportunity;
 use App\Models\SiteSetting;
 use Closure;
 use Exception;
@@ -77,6 +79,285 @@ class SalesforceService
             'done' => (bool) ($result['done'] ?? true),
             'limit' => $limitMatch,
         ];
+    }
+
+    /**
+     * Sincroniza snapshots de oportunidades desde Salesforce y actualiza métricas comerciales en brokers.
+     *
+     * @return array{success:bool,message:string,synced:int,created:int,updated:int,watermark:string|null}
+     */
+    public function syncOpportunitiesIncrementally(?Carbon $since = null, int $limit = 2000): array
+    {
+        $normalizedLimit = max(1, min($limit, 2000));
+        $watermark = $since?->copy()->utc();
+
+        if ($watermark === null) {
+            $storedWatermark = data_get(SiteSetting::current()->extra_settings, 'salesforce_sync.opportunities_last_system_modstamp');
+
+            if (is_string($storedWatermark) && trim($storedWatermark) !== '') {
+                try {
+                    $watermark = Carbon::parse($storedWatermark)->utc();
+                } catch (Throwable) {
+                    $watermark = null;
+                }
+            }
+        }
+
+        $select = [
+            'Id',
+            'Name',
+            'Broker__c',
+            'Broker__r.Name',
+            'Proyecto__c',
+            'Proyecto__r.Name',
+            'StageName',
+            'ForecastCategoryName',
+            'IsWon',
+            'IsClosed',
+            'IsDeleted',
+            'IsPrivate',
+            'CreatedDate',
+            'LastModifiedDate',
+            'SystemModstamp',
+            'CloseDate',
+            'Amount',
+            'CurrencyIsoCode',
+            'Probability',
+            'AccountId',
+            'ContactId',
+            'OwnerId',
+        ];
+
+        $filters = ['Id != null'];
+        if ($watermark instanceof Carbon) {
+            $filters[] = "SystemModstamp > {$watermark->format('Y-m-d\\TH:i:s\\Z')}";
+        }
+
+        $soql = sprintf(
+            'SELECT %s FROM Opportunity WHERE %s ORDER BY SystemModstamp ASC LIMIT %d',
+            implode(', ', $select),
+            implode(' AND ', $filters),
+            $normalizedLimit
+        );
+
+        try {
+            $response = Forrest::query($soql);
+        } catch (Throwable $exception) {
+            Log::warning('Salesforce: fallo inicial al sincronizar oportunidades, reautenticando.', [
+                'error' => $exception->getMessage(),
+                'soql_hash' => md5($soql),
+            ]);
+
+            $this->authenticate();
+            $response = Forrest::query($soql);
+        }
+
+        $records = is_array($response['records'] ?? null) ? $response['records'] : [];
+
+        $created = 0;
+        $updated = 0;
+        $lastSystemModstamp = $watermark;
+
+        foreach ($records as $record) {
+            if (! is_array($record)) {
+                continue;
+            }
+
+            $salesforceId = trim((string) ($record['Id'] ?? ''));
+            if ($salesforceId === '') {
+                continue;
+            }
+
+            $brokerSalesforceId = $this->normalizeSalesforceId($record['Broker__c'] ?? null);
+            $proyectoSalesforceId = $this->normalizeSalesforceId($record['Proyecto__c'] ?? null);
+
+            $brokerId = null;
+            if ($brokerSalesforceId !== null) {
+                $brokerId = Broker::query()
+                    ->where('salesforce_id', $brokerSalesforceId)
+                    ->value('id');
+            }
+
+            $proyectoId = null;
+            if ($proyectoSalesforceId !== null) {
+                $proyectoId = Proyecto::query()
+                    ->where('salesforce_id', $proyectoSalesforceId)
+                    ->value('id');
+            }
+
+            $snapshot = SalesforceOpportunity::query()->firstWhere('salesforce_id', $salesforceId);
+
+            $payload = [
+                'broker_id' => $brokerId,
+                'proyecto_id' => $proyectoId,
+                'broker_salesforce_id' => $brokerSalesforceId,
+                'proyecto_salesforce_id' => $proyectoSalesforceId,
+                'account_salesforce_id' => $this->normalizeSalesforceId($record['AccountId'] ?? null),
+                'contact_salesforce_id' => $this->normalizeSalesforceId($record['ContactId'] ?? null),
+                'owner_salesforce_id' => $this->normalizeSalesforceId($record['OwnerId'] ?? null),
+                'name' => (string) ($record['Name'] ?? ''),
+                'broker_name' => data_get($record, 'Broker__r.Name'),
+                'proyecto_name' => data_get($record, 'Proyecto__r.Name'),
+                'stage_name' => data_get($record, 'StageName'),
+                'forecast_category_name' => data_get($record, 'ForecastCategoryName'),
+                'currency_iso_code' => data_get($record, 'CurrencyIsoCode'),
+                'amount' => is_numeric($record['Amount'] ?? null) ? (float) $record['Amount'] : null,
+                'probability' => is_numeric($record['Probability'] ?? null) ? (float) $record['Probability'] : null,
+                'is_closed' => (bool) ($record['IsClosed'] ?? false),
+                'is_won' => (bool) ($record['IsWon'] ?? false),
+                'is_deleted' => (bool) ($record['IsDeleted'] ?? false),
+                'is_private' => (bool) ($record['IsPrivate'] ?? false),
+                'close_date' => $this->parseDateValue($record['CloseDate'] ?? null),
+                'salesforce_created_at' => $this->parseDateTimeValue($record['CreatedDate'] ?? null),
+                'salesforce_last_modified_at' => $this->parseDateTimeValue($record['LastModifiedDate'] ?? null),
+                'salesforce_system_modstamp' => $this->parseDateTimeValue($record['SystemModstamp'] ?? null),
+                'synced_at' => now(),
+                'payload' => $record,
+            ];
+
+            if ($snapshot instanceof SalesforceOpportunity) {
+                $snapshot->update($payload);
+                $updated++;
+            } else {
+                SalesforceOpportunity::query()->create([
+                    'salesforce_id' => $salesforceId,
+                    ...$payload,
+                ]);
+                $created++;
+            }
+
+            $recordModstamp = $this->parseDateTimeValue($record['SystemModstamp'] ?? null);
+            if ($recordModstamp instanceof Carbon && ($lastSystemModstamp === null || $recordModstamp->gt($lastSystemModstamp))) {
+                $lastSystemModstamp = $recordModstamp;
+            }
+        }
+
+        if ($lastSystemModstamp instanceof Carbon) {
+            $this->storeOpportunitySyncWatermark($lastSystemModstamp);
+        }
+
+        $this->syncBrokerCommercialMetricsFromSnapshots();
+
+        $synced = $created + $updated;
+
+        return [
+            'success' => true,
+            'message' => "Sincronizacion completada. Registros procesados: {$synced}.",
+            'synced' => $synced,
+            'created' => $created,
+            'updated' => $updated,
+            'watermark' => $lastSystemModstamp?->toIso8601String(),
+        ];
+    }
+
+    public function syncBrokerCommercialMetricsFromSnapshots(): void
+    {
+        $brokers = Broker::query()->get(['id', 'salesforce_id', 'display_name']);
+        $opportunities = SalesforceOpportunity::query()
+            ->where('is_deleted', false)
+            ->where('is_private', false)
+            ->get();
+
+        $windowStart = now()->subDays(30);
+
+        foreach ($brokers as $broker) {
+            $resolvedName = trim((string) ($broker->display_name ?? ''));
+            $query = $opportunities->filter(function (SalesforceOpportunity $opportunity) use ($broker, $resolvedName): bool {
+                $matchesBySalesforceId = filled($broker->salesforce_id)
+                    && $opportunity->broker_salesforce_id === $broker->salesforce_id;
+
+                $matchesByName = $resolvedName !== ''
+                    && strcasecmp((string) ($opportunity->broker_name ?? ''), $resolvedName) === 0;
+
+                return $matchesBySalesforceId || $matchesByName;
+            })->values();
+
+            $total = $query->count();
+            $open = $query->where('is_closed', false)->count();
+            $won = $query->where('is_won', true)->count();
+            $lost = $query->where('is_closed', true)->where('is_won', false)->count();
+
+            $windowed = $query->filter(function (SalesforceOpportunity $opportunity) use ($windowStart): bool {
+                return $opportunity->salesforce_created_at instanceof Carbon
+                    && $opportunity->salesforce_created_at->gte($windowStart);
+            })->values();
+
+            $total30 = $windowed->count();
+            $won30 = $windowed->where('is_won', true)->count();
+            $pipelineAmount30 = (float) $windowed->sum(fn (SalesforceOpportunity $opportunity): float => (float) ($opportunity->amount ?? 0));
+            $wonAmount30 = (float) $windowed->where('is_won', true)->sum(fn (SalesforceOpportunity $opportunity): float => (float) ($opportunity->amount ?? 0));
+
+            $lastOpportunity = $query
+                ->sortByDesc(fn (SalesforceOpportunity $opportunity) => $opportunity->salesforce_system_modstamp?->timestamp ?? 0)
+                ->first();
+
+            $projectsPortfolio = $query
+                ->pluck('proyecto_name')
+                ->filter(fn (mixed $name): bool => is_string($name) && trim($name) !== '')
+                ->map(fn (string $name): string => trim($name))
+                ->unique()
+                ->sort()
+                ->values()
+                ->all();
+
+            $broker->update([
+                'opportunities_total' => $total,
+                'opportunities_open' => $open,
+                'opportunities_won' => $won,
+                'opportunities_lost' => $lost,
+                'opportunities_total_30d' => $total30,
+                'opportunities_won_30d' => $won30,
+                'closure_rate_30d' => $total30 > 0 ? round(($won30 / $total30) * 100, 2) : null,
+                'pipeline_amount_30d' => round($pipelineAmount30, 2),
+                'won_amount_30d' => round($wonAmount30, 2),
+                'last_opportunity_at' => $lastOpportunity?->salesforce_system_modstamp,
+                'last_stage_name' => $lastOpportunity?->stage_name,
+                'projects_portfolio' => $projectsPortfolio,
+                'salesforce_synced_at' => now(),
+            ]);
+        }
+    }
+
+    private function parseDateValue(mixed $value): ?string
+    {
+        if (! is_string($value) || trim($value) === '') {
+            return null;
+        }
+
+        try {
+            return Carbon::parse($value)->toDateString();
+        } catch (Throwable) {
+            return null;
+        }
+    }
+
+    private function parseDateTimeValue(mixed $value): ?Carbon
+    {
+        if (! is_string($value) || trim($value) === '') {
+            return null;
+        }
+
+        try {
+            return Carbon::parse($value)->utc();
+        } catch (Throwable) {
+            return null;
+        }
+    }
+
+    private function storeOpportunitySyncWatermark(Carbon $watermark): void
+    {
+        $settings = SiteSetting::current();
+        $extraSettings = is_array($settings->extra_settings) ? $settings->extra_settings : [];
+
+        data_set(
+            $extraSettings,
+            'salesforce_sync.opportunities_last_system_modstamp',
+            $watermark->toIso8601String()
+        );
+
+        $settings->update([
+            'extra_settings' => $extraSettings,
+        ]);
     }
 
     /**

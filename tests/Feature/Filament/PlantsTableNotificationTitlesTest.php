@@ -44,7 +44,7 @@ class PlantsTableNotificationTitlesTest extends TestCase
         $this->assertNotNull($toggleSaleAction);
         $closureSale = (fn () => $this->successNotificationTitle)->call($toggleSaleAction);
         $this->assertSame('1 planta activada en Sale', $closureSale($salePlant));
-        $this->assertSame('1 planta fuera de Sale', $closureSale($nonSalePlant));
+        $this->assertSame('1 planta fuera de Sale (descuentos propios desactivados)', $closureSale($nonSalePlant));
     }
 
     public function test_bulk_actions_report_selected_record_counts(): void

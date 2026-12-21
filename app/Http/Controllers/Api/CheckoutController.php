@@ -78,6 +78,13 @@ class CheckoutController extends Controller
             $amount = $reservaDefectoPeso !== null
                 ? (float) $reservaDefectoPeso * $validated['quantity']
                 : (float) $plant->precio_base * $validated['quantity'];
+
+            if (! is_finite($amount) || $amount <= 0) {
+                return response()->json([
+                    'message' => 'La unidad no tiene un monto válido configurado para iniciar el checkout.',
+                ], Response::HTTP_UNPROCESSABLE_ENTITY);
+            }
+
             $description = "{$validated['quantity']}x {$plant->name}";
 
             if ($validated['gateway'] === 'manual') {
@@ -362,6 +369,12 @@ class CheckoutController extends Controller
      */
     private function simulateCheckout(string $gateway, Plant $plant, float $amount, string $description): JsonResponse
     {
+        if (app()->isProduction()) {
+            return response()->json([
+                'message' => "La pasarela {$gateway} no está configurada.",
+            ], Response::HTTP_SERVICE_UNAVAILABLE);
+        }
+
         if ($gateway === 'transbank') {
             $redirectUrl = route('payment.transbank.return');
         } else {

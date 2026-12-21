@@ -16,6 +16,12 @@ class SalesforceOAuthController extends Controller
      */
     public function connect(): RedirectResponse
     {
+        $redirectTo = $this->resolveSafeRedirectUrl(request('redirect_to'));
+
+        if ($redirectTo !== null) {
+            session()->put('salesforce_oauth_redirect_to', $redirectTo);
+        }
+
         Log::info('Salesforce OAuth: Iniciando flujo de conexión');
 
         // En WebServer flow, authenticate() retorna un RedirectResponse hacia Salesforce
@@ -31,13 +37,15 @@ class SalesforceOAuthController extends Controller
         $error = request('error');
         $errorDescription = request('error_description');
 
+        $redirectTarget = $this->resolveSafeRedirectUrl(session()->pull('salesforce_oauth_redirect_to')) ?? '/admin/site-settings';
+
         if ($error) {
             Log::warning('Salesforce OAuth: Error en callback', [
                 'error' => $error,
                 'error_description' => $errorDescription,
             ]);
 
-            return redirect('/admin/site-settings')
+            return redirect($redirectTarget)
                 ->withErrors(['salesforce' => "Salesforce: {$errorDescription}"]);
         }
 
@@ -93,14 +101,29 @@ class SalesforceOAuthController extends Controller
             // Guardar en cache por 5 minutos para que la notificación se muestre una sola vez
             \Illuminate\Support\Facades\Cache::put('salesforce_oauth_just_connected', true, now()->addMinutes(5));
 
-            return redirect('/admin/site-settings');
+            return redirect($redirectTarget);
         } catch (Throwable $e) {
             Log::error('Salesforce OAuth: Error en callback', [
                 'error' => $e->getMessage(),
             ]);
 
-            return redirect('/admin/site-settings')
+            return redirect($redirectTarget)
                 ->withErrors(['salesforce' => 'Error al procesar autorización: '.$e->getMessage()]);
         }
+    }
+
+    private function resolveSafeRedirectUrl(mixed $url): ?string
+    {
+        if (! is_string($url)) {
+            return null;
+        }
+
+        $trimmed = trim($url);
+
+        if ($trimmed === '' || ! str_starts_with($trimmed, '/') || str_starts_with($trimmed, '//')) {
+            return null;
+        }
+
+        return $trimmed;
     }
 }

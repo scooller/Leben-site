@@ -56,16 +56,16 @@ class SitemapXmlTest extends TestCase
 
         $this->assertIsString($content);
         $this->assertStringContainsString('<loc>https://sale.ileben.cl/</loc>', $content);
-        $this->assertStringContainsString('<loc>https://sale.ileben.cl/plantas</loc>', $content);
-        $this->assertStringContainsString('<loc>https://sale.ileben.cl/f</loc>', $content);
+        $this->assertStringContainsString('<loc>https://sale.ileben.cl/cotizador</loc>', $content);
+        $this->assertStringContainsString('<loc>https://sale.ileben.cl/brokers</loc>', $content);
+        $this->assertStringContainsString('<loc>https://sale.ileben.cl/proyectos/proyecto-activo</loc>', $content);
         $this->assertStringContainsString(
-            '<loc>https://sale.ileben.cl/p/proyecto-activo/'.rawurlencode((string) $indexablePlant->name).'</loc>',
+            '<loc>https://sale.ileben.cl/proyectos/proyecto-activo/planta/'.$indexablePlant->id.'</loc>',
             $content
         );
 
         $this->assertStringNotContainsString('<loc>https://sale.ileben.cl/contacto</loc>', $content);
         $this->assertStringNotContainsString('<loc>https://sale.ileben.cl/pago</loc>', $content);
-        $this->assertStringNotContainsString('<loc>https://sale.ileben.cl/p/proyecto-activo/A-102</loc>', $content);
-        $this->assertStringNotContainsString('<loc>https://sale.ileben.cl/p/proyecto-inactivo/B-201</loc>', $content);
+        $this->assertStringNotContainsString('<loc>https://sale.ileben.cl/proyectos/proyecto-inactivo</loc>', $content);
     }
 }

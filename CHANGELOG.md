@@ -2,6 +2,20 @@
 
 Todos los cambios relevantes de este proyecto serán documentados en este archivo.
 
+## [1.15.2] - 2026-12-21
+
+### Fixed
+- `app/Http/Controllers/Api/CheckoutController.php`:
+  - Rechaza con `422` intentos de checkout cuando el monto calculado en servidor no es positivo (`<= 0`) y bloquea `simulateCheckout()` en producción (`503`).
+- `app/Http/Controllers/Api/Concerns/EnrichesPlantPayload.php`:
+  - `resolveApiFinalPrice()` retorna `null` en lugar de `0` cuando la planta no tiene `precio_lista`/`precio_base` positivo.
+- `tests/Feature/Api/CheckoutPriceValidationTest.php`:
+  - Agregadas pruebas de validación de monto positivo en checkout y `precio_final: null` en plantas sin precio.
+- `app/Services/Salesforce/SalesforceService.php`, `app/Http/Controllers/SalesforceOAuthController.php`:
+  - Restaurados métodos perdidos en merge (`syncOpportunitiesIncrementally`, `syncBrokerCommercialMetricsFromSnapshots`) y persistencia segura de `redirect_to` en sesión OAuth (`salesforce_oauth_redirect_to`).
+- `tests/Feature/`:
+  - Actualizados tests desactualizados (`ProyectoApiFiltersTest`, `PlantsTableNotificationTitlesTest`, `ProyectoResourceTest`, `SalesforceOpportunitySyncTest`, `SalesforceServiceSoqlRunnerTest`, `SitemapXmlTest`).
+
 ## [1.15.1] - 2026-12-16
 
 ### Removed

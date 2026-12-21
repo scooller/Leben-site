@@ -94,7 +94,7 @@ trait EnrichesPlantPayload
         return (float) ($baseDiscount + $descuentoIva);
     }
 
-    private function resolveApiFinalPrice(Plant $plant, float $discountPercentage): float
+    private function resolveApiFinalPrice(Plant $plant, float $discountPercentage): ?float
     {
         $precioLista = (float) ($plant->precio_lista ?? 0);
         $precioBase = (float) ($plant->precio_base ?? 0);
@@ -102,10 +102,14 @@ trait EnrichesPlantPayload
         if ($precioLista > 0 && $discountPercentage > 0) {
             $precioConDescuento = $precioLista - (($precioLista * $discountPercentage) / 100);
 
-            return max(0, $precioConDescuento);
+            return $precioConDescuento > 0 ? $precioConDescuento : null;
         }
 
-        return max(0, $precioBase);
+        if ($precioBase > 0) {
+            return $precioBase;
+        }
+
+        return null;
     }
 
     /**

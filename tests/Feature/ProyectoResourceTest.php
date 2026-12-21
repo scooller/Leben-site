@@ -191,17 +191,18 @@ class ProyectoResourceTest extends TestCase
         $this->assertSame('aviso-edificio-los-aromos-2026', $defaults['announcement']['id']);
     }
 
-    public function test_proyecto_form_has_three_tabs_general_web_and_gallery(): void
+    public function test_proyecto_form_has_four_tabs_general_web_gallery_and_marketing(): void
     {
         $schema = $this->makeProyectoSchema();
         $tabs = collect($schema->getComponents())->first(fn ($c) => $c instanceof \Filament\Schemas\Components\Tabs);
 
         $this->assertNotNull($tabs);
         $tabList = $tabs->getChildComponents();
-        $this->assertCount(3, $tabList);
+        $this->assertCount(4, $tabList);
         $this->assertSame('Información General & Salesforce', $tabList[0]->getLabel());
         $this->assertSame('Información Web (Ficha Canónica)', $tabList[1]->getLabel());
         $this->assertSame('Galería de Imágenes', $tabList[2]->getLabel());
+        $this->assertSame('Recursos de Marketing', $tabList[3]->getLabel());
     }
 
     public function test_proyectos_table_has_comuna_filter(): void
