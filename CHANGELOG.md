@@ -2,6 +2,12 @@
 
 Todos los cambios relevantes de este proyecto serán documentados en este archivo.
 
+## [1.19.1] - 2026-12-22
+
+### Added
+- `app/Filament/Resources/Proyectos/Tables/ProyectosTable.php`:
+  - Habilitado reordenamiento drag & drop (`->reorderable('sort_order')`) en la tabla de Proyectos de Filament para ordenar proyectos libremente (expuesto por `/api/v1/proyectos`).
+
 ## [1.19.0] - 2026-12-22
 
 ### Added

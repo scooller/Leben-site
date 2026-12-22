@@ -56,6 +56,7 @@ class ProyectosTable
             })
             ->columns(self::getColumns())
             ->defaultSort('sort_order', 'asc')
+            ->reorderable('sort_order')
             ->filters(self::getFilters())
             ->recordActions([
                 EditAction::make(),
