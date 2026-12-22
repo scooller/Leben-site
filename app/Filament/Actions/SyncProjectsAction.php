@@ -42,7 +42,7 @@ class SyncProjectsAction
         'descuento_defecto_cotizacion_web' => 'Descuento por defecto cotizacion web',
         'descuento_maximo_unidad' => 'Descuento maximo unidad',
         'descuento_iva' => 'Descuento IVA',
-        'entrega_inmediata' => 'Entrega inmediata',
+        'entrega_inmediata' => 'Entrega Inmediata',
         'tipo' => 'Tipo',
         'salesforce_logo_url' => 'Logo Salesforce',
         'salesforce_portada_url' => 'Portada Salesforce',
@@ -192,7 +192,7 @@ class SyncProjectsAction
         } catch (Exception $e) {
             return [
                 'success' => false,
-                'message' => 'Error al sincronizar: '.$e->getMessage(),
+                'message' => 'Error al sincronizar: ' . $e->getMessage(),
                 'count' => 0,
             ];
         }
@@ -217,7 +217,7 @@ class SyncProjectsAction
 
         return array_values(array_intersect(
             $allowedKeys,
-            array_map(static fn ($value): string => trim((string) $value), $configured)
+            array_map(static fn($value): string => trim((string) $value), $configured)
         ));
     }
 
@@ -361,11 +361,11 @@ class SyncProjectsAction
             : explode(',', (string) $tipo);
 
         $normalized = array_values(array_unique(array_filter(array_map(
-            static fn ($value): string => strtolower(trim((string) $value)),
+            static fn($value): string => strtolower(trim((string) $value)),
             $values
         ))));
 
-        return array_values(array_filter($normalized, static fn (string $value): bool => in_array($value, $allowed, true)));
+        return array_values(array_filter($normalized, static fn(string $value): bool => in_array($value, $allowed, true)));
     }
 
     /**
@@ -378,8 +378,8 @@ class SyncProjectsAction
             ->pluck('asesor_responsable_ids')
             ->filter()
             ->flatten()
-            ->map(static fn ($value): string => trim((string) $value))
-            ->filter(static fn (string $value): bool => $value !== '')
+            ->map(static fn($value): string => trim((string) $value))
+            ->filter(static fn(string $value): bool => $value !== '')
             ->unique()
             ->values()
             ->all();
@@ -426,12 +426,12 @@ class SyncProjectsAction
     {
         $currentAsesorIds = $proyecto->asesores()
             ->pluck('asesores.id')
-            ->map(static fn ($id): int => (int) $id)
+            ->map(static fn($id): int => (int) $id)
             ->values();
 
         $salesforceAsesorIds = collect($proyectoData['asesor_responsable_ids'] ?? [])
-            ->map(static fn ($value): string => trim((string) $value))
-            ->filter(static fn (string $value): bool => $value !== '')
+            ->map(static fn($value): string => trim((string) $value))
+            ->filter(static fn(string $value): bool => $value !== '')
             ->unique();
 
         if ($salesforceAsesorIds->isEmpty()) {
@@ -439,7 +439,7 @@ class SyncProjectsAction
         }
 
         $localSalesforceAsesorIds = $salesforceAsesorIds
-            ->map(static fn (string $salesforceId): ?int => $asesoresBySalesforceId[$salesforceId] ?? null)
+            ->map(static fn(string $salesforceId): ?int => $asesoresBySalesforceId[$salesforceId] ?? null)
             ->filter()
             ->values();
 
@@ -461,13 +461,13 @@ class SyncProjectsAction
 
         $attachedAsesorIds = $finalAsesorIds
             ->diff($currentAsesorIds)
-            ->map(static fn ($id): int => (int) $id)
+            ->map(static fn($id): int => (int) $id)
             ->values()
             ->all();
 
         $detachedAsesorIds = $currentAsesorIds
             ->diff($finalAsesorIds)
-            ->map(static fn ($id): int => (int) $id)
+            ->map(static fn($id): int => (int) $id)
             ->values()
             ->all();
 
@@ -508,8 +508,8 @@ class SyncProjectsAction
 
                     $domainPattern = self::extractDomainPatternFromWebsite($project->pagina_web);
                     $currentPatterns = collect((array) ($channel->domain_patterns ?? []))
-                        ->map(static fn ($pattern): string => strtolower(trim((string) $pattern)))
-                        ->filter(static fn (string $pattern): bool => $pattern !== '')
+                        ->map(static fn($pattern): string => strtolower(trim((string) $pattern)))
+                        ->filter(static fn(string $pattern): bool => $pattern !== '')
                         ->values();
 
                     if ($domainPattern !== null && ! $currentPatterns->contains($domainPattern)) {
@@ -545,7 +545,7 @@ class SyncProjectsAction
         }
 
         if (! str_contains($value, '://')) {
-            $value = 'https://'.$value;
+            $value = 'https://' . $value;
         }
 
         $host = parse_url($value, PHP_URL_HOST);
