@@ -2,6 +2,13 @@
 
 Todos los cambios relevantes de este proyecto serán documentados en este archivo.
 
+## [1.19.0] - 2026-12-22
+
+### Added
+- `app/Models/SiteSetting.php`, `app/Filament/Pages/SiteSettings.php`:
+  - Agregada sección **UTM Tag & Marcajes** en tab **SEO** de `SiteSettings` con paridad completa respecto al plugin `utm-tag-leben` v1.7.1: limpiar URL, dominio de cookie, tipo de almacenamiento (`cookie`/`session`), duración de cookie, parámetros extra, reglas de estandarización (texto y `regex:` con opción case-sensitive), inyección en links/formularios y tabla de **Marcajes y Eventos Personalizados** precargada con los 24 eventos por defecto + botón "Agregar eventos por defecto".
+  - Expuesta configuración normalizada en `GET /api/v1/site-config` bajo `seo.utm_tag`, manteniendo intactos los 6 campos UTM por defecto y la sobreescritura de Evento Sale / Salesforce.
+
 ## [1.18.2] - 2026-12-21
 
 ### Fixed

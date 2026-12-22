@@ -13,6 +13,38 @@ class SiteSetting extends Model
 {
     use LogsModelActivity;
 
+    /**
+     * Eventos de marcaje por defecto (paridad con plugin utm-tag-leben v1.7.1).
+     *
+     * @var array<int, array{event_name: string, trigger: string, selector: string, enabled: bool}>
+     */
+    public const DEFAULT_UTM_EVENTS = [
+        ['event_name' => 'page_view',                'trigger' => 'pageview', 'selector' => '',                                                                                                                                      'enabled' => true],
+        ['event_name' => 'plant_click',              'trigger' => 'click',    'selector' => '[data-utm-event="plant_click"], .bs-plantas-slider-container:not(.bs-gallery-slider) a[data-fancybox], .bs-plantas-showcase a[data-fancybox]', 'enabled' => true],
+        ['event_name' => 'reserve_click',            'trigger' => 'click',    'selector' => '[data-utm-event="reserve_click"]',                                                                                                      'enabled' => true],
+        ['event_name' => 'reservation_attempt',      'trigger' => 'js',       'selector' => '',                                                                                                                                      'enabled' => true],
+        ['event_name' => 'reservation_success',      'trigger' => 'js',       'selector' => '',                                                                                                                                      'enabled' => true],
+        ['event_name' => 'reservation_error',        'trigger' => 'js',       'selector' => '',                                                                                                                                      'enabled' => true],
+        ['event_name' => 'checkout_start',           'trigger' => 'js',       'selector' => '',                                                                                                                                      'enabled' => true],
+        ['event_name' => 'checkout_success',         'trigger' => 'js',       'selector' => '',                                                                                                                                      'enabled' => true],
+        ['event_name' => 'checkout_error',           'trigger' => 'js',       'selector' => '',                                                                                                                                      'enabled' => true],
+        ['event_name' => 'form_submit',              'trigger' => 'submit',   'selector' => '',                                                                                                                                      'enabled' => true],
+        ['event_name' => 'form_error',               'trigger' => 'js',       'selector' => '',                                                                                                                                      'enabled' => true],
+        ['event_name' => 'wa_link',                  'trigger' => 'click',    'selector' => 'a[href*="wa.me"], .link_whatsapp',                                                                                                      'enabled' => true],
+        ['event_name' => 'click_email',              'trigger' => 'click',    'selector' => 'a[href^="mailto:"], .link_email',                                                                                                       'enabled' => true],
+        ['event_name' => 'click_phone',              'trigger' => 'click',    'selector' => 'a[href^="tel:"], .link_telefono',                                                                                                       'enabled' => true],
+        ['event_name' => 'brochure_download',        'trigger' => 'click',    'selector' => 'a[href$=".pdf"], .btn-brochure',                                                                                                        'enabled' => true],
+        ['event_name' => 'tour_virtual_click',       'trigger' => 'click',    'selector' => '[data-utm-event="tour_virtual_click"], .btn-tour-virtual',                                                                              'enabled' => true],
+        ['event_name' => 'cotizar_click',            'trigger' => 'click',    'selector' => '[data-utm-event="cotizar_click"], .btn-cotiza, .btn-cotizar',                                                                           'enabled' => true],
+        ['event_name' => 'schedule_visit',           'trigger' => 'click',    'selector' => '[data-utm-event="schedule_visit"], .btn-agendar-visita',                                                                                'enabled' => true],
+        ['event_name' => 'map_click',                'trigger' => 'click',    'selector' => '[data-utm-event="map_click"], .link_mapa',                                                                                              'enabled' => true],
+        ['event_name' => 'plant_filter',             'trigger' => 'click',    'selector' => '[data-utm-event="plant_filter"], .bs-plantas-showcase [data-action="filter"]',                                                          'enabled' => true],
+        ['event_name' => 'masterplan_hotspot_click', 'trigger' => 'click',    'selector' => '[data-utm-event="masterplan_hotspot_click"], .bs-hotspot-btn',                                                                          'enabled' => true],
+        ['event_name' => 'masterplan_cta_click',     'trigger' => 'click',    'selector' => '[data-utm-event="masterplan_cta_click"], .bs-hotspot-popover a',                                                                        'enabled' => true],
+        ['event_name' => 'entorno_category_click',   'trigger' => 'click',    'selector' => '[data-utm-event="entorno_category_click"], .bs-entorno-nav .nav-link',                                                                  'enabled' => true],
+        ['event_name' => 'video_play',               'trigger' => 'click',    'selector' => '[data-utm-event="video_play"], .bs-video, .video-mask, .bs-video-overlay',                                                              'enabled' => true],
+    ];
+
     protected $fillable = [
         'site_name',
         'site_description',
@@ -377,6 +409,94 @@ class SiteSetting extends Model
     }
 
     /**
+     * Normaliza la configuración de UTM Tag & Marcajes expuesta en /api/v1/site-config.
+     *
+     * @param  array<string, mixed>  $extraSettings
+     * @return array<string, mixed>
+     */
+    public static function buildUtmTagConfig(array $extraSettings): array
+    {
+        $extraParams = [];
+        if (is_array($extraSettings['utm_extra_params'] ?? null)) {
+            foreach ($extraSettings['utm_extra_params'] as $item) {
+                if (! is_array($item)) {
+                    continue;
+                }
+                $key = trim((string) ($item['key'] ?? ''));
+                if ($key === '') {
+                    continue;
+                }
+                $extraParams[] = [
+                    'key' => $key,
+                    'default' => trim((string) ($item['default'] ?? '')),
+                    'replace' => (bool) ($item['replace'] ?? true),
+                ];
+            }
+        }
+
+        $rules = [];
+        if (is_array($extraSettings['utm_rules'] ?? null)) {
+            foreach ($extraSettings['utm_rules'] as $rule) {
+                if (! is_array($rule)) {
+                    continue;
+                }
+                $contains = trim((string) ($rule['contains'] ?? ''));
+                if ($contains === '') {
+                    continue;
+                }
+                $rules[] = [
+                    'contains' => $contains,
+                    'replace' => (string) ($rule['replace'] ?? ''),
+                ];
+            }
+        }
+
+        $allowedTriggers = ['pageview', 'click', 'submit', 'js'];
+        $rawEvents = $extraSettings['utm_custom_events'] ?? null;
+        if (! is_array($rawEvents) || $rawEvents === []) {
+            $customEvents = self::DEFAULT_UTM_EVENTS;
+        } else {
+            $customEvents = [];
+            foreach ($rawEvents as $ev) {
+                if (! is_array($ev)) {
+                    continue;
+                }
+                $name = trim((string) ($ev['event_name'] ?? ''));
+                if ($name === '') {
+                    continue;
+                }
+                $trigger = (string) ($ev['trigger'] ?? 'click');
+                $customEvents[] = [
+                    'event_name' => $name,
+                    'trigger' => in_array($trigger, $allowedTriggers, true) ? $trigger : 'click',
+                    'selector' => trim((string) ($ev['selector'] ?? '')),
+                    'enabled' => array_key_exists('enabled', $ev) ? (bool) $ev['enabled'] : true,
+                ];
+            }
+        }
+
+        $storageType = ($extraSettings['utm_storage_type'] ?? 'cookie') === 'session' ? 'session' : 'cookie';
+        $cookieExpiry = max(1, min(3650, (int) ($extraSettings['utm_cookie_expiry'] ?? 1)));
+
+        return [
+            'clean_url' => array_key_exists('utm_clean_url', $extraSettings)
+                ? (bool) $extraSettings['utm_clean_url']
+                : true,
+            'cookie_domain' => trim((string) ($extraSettings['utm_cookie_domain'] ?? '')),
+            'storage_type' => $storageType,
+            'cookie_expiry' => $cookieExpiry,
+            'extra_params' => $extraParams,
+            'case_sensitive' => (bool) ($extraSettings['utm_case_sensitive'] ?? false),
+            'rules' => $rules,
+            'enable_links' => (bool) ($extraSettings['utm_enable_links'] ?? false),
+            'links_selector' => trim((string) ($extraSettings['utm_links_selector'] ?? '')),
+            'enable_forms' => (bool) ($extraSettings['utm_enable_forms'] ?? false),
+            'forms_selector' => trim((string) ($extraSettings['utm_forms_selector'] ?? '')),
+            'custom_events' => $customEvents,
+        ];
+    }
+
+    /**
      * @param  array<string, mixed>  $extraSettings
      * @return array<string, mixed>
      */
@@ -397,6 +517,18 @@ class SiteSetting extends Model
             'utm_term_default',
             'utm_content_default',
             'utm_site_default',
+            'utm_clean_url',
+            'utm_cookie_domain',
+            'utm_storage_type',
+            'utm_cookie_expiry',
+            'utm_extra_params',
+            'utm_case_sensitive',
+            'utm_rules',
+            'utm_enable_links',
+            'utm_links_selector',
+            'utm_enable_forms',
+            'utm_forms_selector',
+            'utm_custom_events',
             'sale_utm_campaign',
             'sale_utm_campaign_channels',
             'sale_event_name',
@@ -674,6 +806,7 @@ class SiteSetting extends Model
                 'utm_site_default' => is_string($extraSettings['utm_site_default'] ?? null)
                     ? trim((string) $extraSettings['utm_site_default'])
                     : '',
+                'utm_tag' => self::buildUtmTagConfig($extraSettings),
                 // og_image: during an active sale event, prefer the dedicated sale OG image
                 'og_image' => ($settings->evento_sale && $saleOgImageFromCurator)
                     ? $saleOgImageFromCurator

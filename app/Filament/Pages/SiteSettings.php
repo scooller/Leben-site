@@ -247,6 +247,34 @@ class SiteSettings extends Page implements HasForms
             }
         }
 
+        if (data_get($data, 'extra_settings.utm_clean_url') === null) {
+            data_set($data, 'extra_settings.utm_clean_url', true);
+        }
+
+        if (data_get($data, 'extra_settings.utm_storage_type') === null) {
+            data_set($data, 'extra_settings.utm_storage_type', 'cookie');
+        }
+
+        if (data_get($data, 'extra_settings.utm_cookie_expiry') === null) {
+            data_set($data, 'extra_settings.utm_cookie_expiry', 1);
+        }
+
+        if (data_get($data, 'extra_settings.utm_case_sensitive') === null) {
+            data_set($data, 'extra_settings.utm_case_sensitive', false);
+        }
+
+        if (data_get($data, 'extra_settings.utm_enable_links') === null) {
+            data_set($data, 'extra_settings.utm_enable_links', false);
+        }
+
+        if (data_get($data, 'extra_settings.utm_enable_forms') === null) {
+            data_set($data, 'extra_settings.utm_enable_forms', false);
+        }
+
+        if (empty(data_get($data, 'extra_settings.utm_custom_events'))) {
+            data_set($data, 'extra_settings.utm_custom_events', SiteSetting::DEFAULT_UTM_EVENTS);
+        }
+
         if (data_get($data, 'extra_settings.plants_default_order') === null) {
             data_set($data, 'extra_settings.plants_default_order', 'discounts');
         }
@@ -1073,6 +1101,171 @@ class SiteSettings extends Page implements HasForms
                                             ->default(fn (): array => array_values(array_filter([(string) ContactChannel::getDefault()?->id])))
                                             ->disabled(fn (Get $get): bool => ! (bool) $get('evento_sale'))
                                             ->helperText('Selecciona qué canales de contacto tendrán su UTM Campaign sobreescrito por la campaña Sale cuando el Evento Sale esté activo. Por defecto, solo el canal por defecto. Si no se selecciona ninguno, no se sobreescribe ningún canal.'),
+                                    ])
+                                    ->columns(2),
+
+                                Section::make('UTM Tag & Marcajes')
+                                    ->description('Captura UTM (limpieza de URL, cookies/sesión, estandarización), inyección en links/formularios y marcajes de eventos (paridad con utm-tag-leben).')
+                                    ->icon('heroicon-o-cursor-arrow-rays')
+                                    ->collapsible()
+                                    ->schema([
+                                        Toggle::make('extra_settings.utm_clean_url')
+                                            ->label('Limpiar URL')
+                                            ->default(true)
+                                            ->helperText('Elimina los parámetros capturados de la barra de direcciones usando history.replaceState sin recargar.'),
+
+                                        TextInput::make('extra_settings.utm_cookie_domain')
+                                            ->label('Dominio de Cookie')
+                                            ->placeholder('.ileben.cl')
+                                            ->maxLength(255)
+                                            ->helperText('Ejemplo: .ileben.cl (incluye punto inicial para compartir entre subdominios).'),
+
+                                        Select::make('extra_settings.utm_storage_type')
+                                            ->label('Tipo de Almacenamiento')
+                                            ->options([
+                                                'cookie' => 'Cookie (persiste según duración)',
+                                                'session' => 'Sesión (se pierde al cerrar el navegador)',
+                                            ])
+                                            ->default('cookie')
+                                            ->live()
+                                            ->helperText('Elige cómo almacenar los parámetros UTM capturados en el navegador.'),
+
+                                        TextInput::make('extra_settings.utm_cookie_expiry')
+                                            ->label('Duración de Cookie (días)')
+                                            ->numeric()
+                                            ->minValue(1)
+                                            ->maxValue(3650)
+                                            ->default(1)
+                                            ->visible(fn (Get $get): bool => ($get('extra_settings.utm_storage_type') ?? 'cookie') === 'cookie')
+                                            ->helperText('Días de vigencia de la cookie (1 a 3650). Por defecto: 1 día.'),
+
+                                        Repeater::make('extra_settings.utm_extra_params')
+                                            ->label('Parámetros adicionales a capturar')
+                                            ->helperText('Además de los 6 UTM base (source, medium, campaign, term, content, site), define parámetros extra como gclid o fbclid.')
+                                            ->schema([
+                                                TextInput::make('key')
+                                                    ->label('Parámetro URL (Key)')
+                                                    ->placeholder('Ej. gclid')
+                                                    ->required()
+                                                    ->maxLength(100),
+                                                TextInput::make('default')
+                                                    ->label('Valor por defecto')
+                                                    ->placeholder('Vacío si no aplica')
+                                                    ->maxLength(255),
+                                                Toggle::make('replace')
+                                                    ->label('Reemplazar en forms')
+                                                    ->default(true),
+                                            ])
+                                            ->columns(3)
+                                            ->defaultItems(0)
+                                            ->addActionLabel('Agregar Parámetro')
+                                            ->columnSpanFull(),
+
+                                        Toggle::make('extra_settings.utm_case_sensitive')
+                                            ->label('Reglas Case-Sensitive')
+                                            ->default(false)
+                                            ->helperText('Si se activa, las reglas de estandarización diferencian entre mayúsculas y minúsculas.')
+                                            ->columnSpanFull(),
+
+                                        Repeater::make('extra_settings.utm_rules')
+                                            ->label('Reglas de Estandarización')
+                                            ->helperText('Texto normal: si el valor contiene el texto, se reemplaza completo. Regex: inicia con "regex:" (ej. regex:^[0-9]{8}[_\\s], dejar reemplazo vacío para eliminar).')
+                                            ->schema([
+                                                TextInput::make('contains')
+                                                    ->label('Si el valor contiene (o regex:)')
+                                                    ->placeholder('Ej. google o regex:^[0-9]{8}[_\\s]')
+                                                    ->required()
+                                                    ->maxLength(255),
+                                                TextInput::make('replace')
+                                                    ->label('Reemplazar valor por')
+                                                    ->placeholder('Ej. Google (vacío para eliminar)')
+                                                    ->maxLength(255),
+                                            ])
+                                            ->columns(2)
+                                            ->defaultItems(0)
+                                            ->addActionLabel('Agregar Regla')
+                                            ->columnSpanFull(),
+
+                                        Toggle::make('extra_settings.utm_enable_links')
+                                            ->label('Agregar UTM a Links/Botones')
+                                            ->default(false)
+                                            ->live()
+                                            ->helperText('Inyecta automáticamente los parámetros UTM en la URL de los links/botones que coincidan con el selector CSS.'),
+
+                                        TextInput::make('extra_settings.utm_links_selector')
+                                            ->label('Selector CSS Links/Botones')
+                                            ->placeholder('Ej: .btn-primary, #mi-boton, a.link-cotizar')
+                                            ->maxLength(500)
+                                            ->visible(fn (Get $get): bool => (bool) $get('extra_settings.utm_enable_links'))
+                                            ->helperText('Múltiples selectores CSS separados por coma.'),
+
+                                        Toggle::make('extra_settings.utm_enable_forms')
+                                            ->label('Agregar UTM a Formularios')
+                                            ->default(false)
+                                            ->live()
+                                            ->helperText('Inyecta campos <input type="hidden"> con los parámetros UTM en formularios coincidentes.'),
+
+                                        TextInput::make('extra_settings.utm_forms_selector')
+                                            ->label('Selector CSS Formularios')
+                                            ->placeholder('Ej: .contact-form, #form-newsletter')
+                                            ->maxLength(500)
+                                            ->visible(fn (Get $get): bool => (bool) $get('extra_settings.utm_enable_forms'))
+                                            ->helperText('Selectores CSS de formularios separados por coma.'),
+
+                                        Repeater::make('extra_settings.utm_custom_events')
+                                            ->label('Marcajes y Eventos Personalizados')
+                                            ->helperText('Envía cada evento activo con todos los UTM a GA4 (gtag), GTM (dataLayer), Meta Pixel (fbq), TikTok (ttq), Clarity y evento DOM utm-tag-leben:event. También vía window.utmTagLeben.track() o data-utm-event.')
+                                            ->hintAction(
+                                                Action::make('add_default_utm_events')
+                                                    ->label('Agregar eventos por defecto')
+                                                    ->icon('heroicon-o-sparkles')
+                                                    ->action(function (Get $get, Set $set): void {
+                                                        $current = is_array($get('extra_settings.utm_custom_events'))
+                                                            ? array_values($get('extra_settings.utm_custom_events'))
+                                                            : [];
+                                                        $existing = [];
+                                                        foreach ($current as $ev) {
+                                                            $name = trim((string) ($ev['event_name'] ?? ''));
+                                                            if ($name !== '') {
+                                                                $existing[$name] = true;
+                                                            }
+                                                        }
+                                                        foreach (SiteSetting::DEFAULT_UTM_EVENTS as $defaultEvent) {
+                                                            if (! isset($existing[$defaultEvent['event_name']])) {
+                                                                $current[] = $defaultEvent;
+                                                            }
+                                                        }
+                                                        $set('extra_settings.utm_custom_events', $current);
+                                                    })
+                                            )
+                                            ->schema([
+                                                Toggle::make('enabled')
+                                                    ->label('Activo')
+                                                    ->default(true),
+                                                TextInput::make('event_name')
+                                                    ->label('Nombre del Evento')
+                                                    ->placeholder('Ej. wa_link')
+                                                    ->required()
+                                                    ->maxLength(100),
+                                                Select::make('trigger')
+                                                    ->label('Disparador')
+                                                    ->options([
+                                                        'click' => 'Click (Selector CSS)',
+                                                        'pageview' => 'Vista de página (URL)',
+                                                        'submit' => 'Envío de formulario',
+                                                        'js' => 'JS / Automático',
+                                                    ])
+                                                    ->default('click')
+                                                    ->required(),
+                                                TextInput::make('selector')
+                                                    ->label('Selector CSS o Ruta URL')
+                                                    ->placeholder('Ej. .btn-whats o /planta/')
+                                                    ->maxLength(500),
+                                            ])
+                                            ->columns(4)
+                                            ->defaultItems(0)
+                                            ->addActionLabel('Agregar Evento')
+                                            ->columnSpanFull(),
                                     ])
                                     ->columns(2),
 
