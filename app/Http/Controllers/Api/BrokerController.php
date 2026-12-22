@@ -58,19 +58,23 @@ class BrokerController extends Controller
 
     public function portal(Request $request): JsonResponse
     {
-        $broker = Broker::query()
+        $requestedBrokerId = $request->filled('broker_id') ? $request->integer('broker_id') : null;
+
+        $brokerQuery = Broker::query()
             ->with(['avatarImageMedia', 'category.benefits'])
-            ->where('is_active', true)
-            ->orderBy('sort_order')
-            ->first();
+            ->where('is_active', true);
+
+        $broker = $requestedBrokerId
+            ? $brokerQuery->where('id', $requestedBrokerId)->first()
+            : $brokerQuery->orderBy('sort_order')->first();
 
         $alliancesQuery = BrokerAlliance::query()
             ->with('imageMedia')
             ->where('is_active', true)
             ->orderBy('sort_order');
 
-        if ($broker) {
-            $alliancesQuery->where('broker_id', $broker->id);
+        if ($requestedBrokerId) {
+            $alliancesQuery->where('broker_id', $requestedBrokerId);
         }
 
         $alliances = $alliancesQuery->get()->map(fn ($alliance): array => [
@@ -85,8 +89,8 @@ class BrokerController extends Controller
             ->where('is_published', true)
             ->orderBy('starts_at');
 
-        if ($broker) {
-            $eventsQuery->where('broker_id', $broker->id);
+        if ($requestedBrokerId) {
+            $eventsQuery->where('broker_id', $requestedBrokerId);
         }
 
         $events = $eventsQuery->get()->map(fn ($event): array => [
@@ -106,8 +110,8 @@ class BrokerController extends Controller
             ->orderByDesc('month')
             ->orderBy('sort_order');
 
-        if ($broker) {
-            $galleriesQuery->where('broker_id', $broker->id);
+        if ($requestedBrokerId) {
+            $galleriesQuery->where('broker_id', $requestedBrokerId);
         }
 
         $galleries = $galleriesQuery->get()->map(fn ($gallery): array => [

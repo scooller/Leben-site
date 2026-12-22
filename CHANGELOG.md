@@ -2,6 +2,11 @@
 
 Todos los cambios relevantes de este proyecto serán documentados en este archivo.
 
+## [1.19.2] - 2026-12-22
+
+### Fixed
+- `app/Http/Controllers/Api/BrokerController.php`: en `GET /api/v1/brokers/portal`, filtrar `alliances`, `events` y `galleries` por `broker_id` solo cuando se envía `?broker_id=` explícito (antes filtraba siempre por el primer broker activo por `sort_order`, devolviendo listas vacías).
+
 ## [1.19.1] - 2026-12-22
 
 ### Added
