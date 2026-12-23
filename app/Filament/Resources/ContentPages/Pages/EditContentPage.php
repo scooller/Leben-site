@@ -3,6 +3,8 @@
 namespace App\Filament\Resources\ContentPages\Pages;
 
 use App\Filament\Resources\ContentPages\ContentPageResource;
+use App\Models\Page;
+use Filament\Actions\Action;
 use Filament\Actions\DeleteAction;
 use Filament\Resources\Pages\EditRecord;
 
@@ -13,6 +15,12 @@ class EditContentPage extends EditRecord
     protected function getHeaderActions(): array
     {
         return [
+            Action::make('viewPage')
+                ->label('Ver página')
+                ->icon('heroicon-m-arrow-top-right-on-square')
+                ->color('gray')
+                ->url(fn (Page $record): string => ContentPageResource::frontendUrl($record))
+                ->openUrlInNewTab(),
             DeleteAction::make(),
         ];
     }

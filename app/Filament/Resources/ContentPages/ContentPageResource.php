@@ -8,6 +8,7 @@ use App\Filament\Resources\ContentPages\Pages\ListContentPages;
 use App\Filament\Resources\ContentPages\Schemas\ContentPageForm;
 use App\Filament\Resources\ContentPages\Tables\ContentPagesTable;
 use App\Models\Page;
+use App\Models\SiteSetting;
 use BackedEnum;
 use Filament\Resources\Resource;
 use Filament\Schemas\Schema;
@@ -76,6 +77,23 @@ class ContentPageResource extends Resource
     public static function table(Table $table): Table
     {
         return ContentPagesTable::configure($table);
+    }
+
+    public static function frontendUrl(Page $record): string
+    {
+        $frontendUrl = config('app.frontend_url');
+
+        if (app()->isProduction()) {
+            $baseUrl = (filled($frontendUrl) && ! str_contains($frontendUrl, 'localhost'))
+                ? $frontendUrl
+                : (SiteSetting::first()?->site_url ?: 'https://ileben.cl');
+        } else {
+            $baseUrl = filled($frontendUrl) ? $frontendUrl : 'https://test.ileben.cl';
+        }
+
+        $slug = ltrim((string) $record->slug, '/');
+
+        return rtrim($baseUrl, '/').($slug === '' || $slug === 'home' ? '/' : '/'.$slug);
     }
 
     public static function getPages(): array

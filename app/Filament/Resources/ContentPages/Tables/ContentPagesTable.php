@@ -2,6 +2,9 @@
 
 namespace App\Filament\Resources\ContentPages\Tables;
 
+use App\Filament\Resources\ContentPages\ContentPageResource;
+use App\Models\Page;
+use Filament\Actions\Action;
 use Filament\Actions\BulkActionGroup;
 use Filament\Actions\DeleteAction;
 use Filament\Actions\DeleteBulkAction;
@@ -46,6 +49,12 @@ class ContentPagesTable
             ])
             ->recordActions([
                 EditAction::make(),
+                Action::make('viewPage')
+                    ->label('Ver página')
+                    ->icon('heroicon-m-arrow-top-right-on-square')
+                    ->color('gray')
+                    ->url(fn (Page $record): string => ContentPageResource::frontendUrl($record))
+                    ->openUrlInNewTab(),
                 DeleteAction::make(),
             ])
             ->toolbarActions([
