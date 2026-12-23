@@ -40,12 +40,15 @@ class ContentCacheObserver
             }
         } elseif ($model instanceof Menu) {
             Cache::forget("menu_location_{$model->location}");
+            Cache::forget('menus_all_by_location');
         } elseif ($model instanceof MenuItem) {
             if ($model->menu) {
                 Cache::forget("menu_location_{$model->menu->location}");
             }
+            Cache::forget('menus_all_by_location');
         } elseif ($model instanceof SiteSetting) {
             Cache::forget('site_settings_current');
+            Cache::forget('site_config_public');
         }
     }
 

@@ -10,6 +10,29 @@ use Illuminate\Support\Facades\Cache;
 
 class MenuController extends Controller
 {
+    public function index(): JsonResponse
+    {
+        $payload = Cache::remember('menus_all_by_location', now()->addMinutes(10), function (): array {
+            return Menu::query()
+                ->with(['items' => function ($q): void {
+                    $q->where('is_active', true)
+                        ->whereNull('parent_id')
+                        ->orderBy('sort_order')
+                        ->with(['children' => function ($cq): void {
+                            $cq->where('is_active', true)->orderBy('sort_order');
+                        }]);
+                }])
+                ->get()
+                ->mapWithKeys(fn (Menu $menu): array => [
+                    $menu->location => (new MenuResource($menu))->resolve(),
+                ])
+                ->all();
+        });
+
+        return response()->json(['data' => $payload])
+            ->header('Cache-Control', 'public, max-age=300, stale-while-revalidate=600');
+    }
+
     public function showByLocation(string $location): JsonResponse
     {
         $cacheKey = "menu_location_{$location}";

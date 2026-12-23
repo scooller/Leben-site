@@ -98,10 +98,24 @@ Route::prefix('v1')->group(function () {
 
     // Configuración del sitio
     Route::get('/site-config', function (Request $request) {
-        return response()->json(App\Models\SiteSetting::forFrontend($request))
-            ->header('Cache-Control', 'no-store, no-cache, must-revalidate, max-age=0')
-            ->header('Pragma', 'no-cache')
-            ->header('Expires', '0');
+        $isPrivate = filled($request->bearerToken())
+            || App\Models\FrontendPreviewLink::isAuthorizedForRequest($request);
+
+        if ($isPrivate) {
+            return response()->json(App\Models\SiteSetting::forFrontend($request))
+                ->header('Cache-Control', 'no-store, no-cache, must-revalidate, max-age=0')
+                ->header('Pragma', 'no-cache')
+                ->header('Expires', '0');
+        }
+
+        $payload = Illuminate\Support\Facades\Cache::remember(
+            'site_config_public',
+            now()->addMinutes(5),
+            static fn (): array => App\Models\SiteSetting::forFrontend()
+        );
+
+        return response()->json($payload)
+            ->header('Cache-Control', 'public, max-age=60, stale-while-revalidate=300');
     });
 
     // Contacto público
@@ -140,6 +154,7 @@ Route::prefix('v1')->group(function () {
 
     // Páginas y Menús (público)
     Route::get('/pages/{slug}', [App\Http\Controllers\Api\PageController::class, 'show']);
+    Route::get('/menus', [App\Http\Controllers\Api\MenuController::class, 'index']);
     Route::get('/menus/{location}', [App\Http\Controllers\Api\MenuController::class, 'showByLocation']);
     Route::get('/asesores', [App\Http\Controllers\Api\AsesorController::class, 'index']);
 
