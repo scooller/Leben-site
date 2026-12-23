@@ -136,6 +136,16 @@ class ContentPageForm
 
                                         CuratorPicker::make('data.image_id')
                                             ->label('Imagen de la Sección (Curator)')
+                                            ->nullable(),
+
+                                        TextInput::make('data.video_url')
+                                            ->label('URL de Video de la Sección (opcional)')
+                                            ->placeholder('https://... o /storage/...')
+                                            ->nullable(),
+
+                                        TextInput::make('data.map_embed_url')
+                                            ->label('URL Embed de Mapa (opcional)')
+                                            ->placeholder('https://maps.google.com/maps?...')
                                             ->nullable()
                                             ->columnSpanFull(),
 
