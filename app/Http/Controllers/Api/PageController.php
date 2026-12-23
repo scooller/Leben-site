@@ -18,7 +18,7 @@ class PageController extends Controller
             return Page::query()
                 ->where('slug', $slug)
                 ->where('is_published', true)
-                ->with(['heroMedia', 'seoOgImageMedia', 'sections' => function ($q): void {
+                ->with(['heroMedia', 'heroMobileMedia', 'seoOgImageMedia', 'sections' => function ($q): void {
                     $q->where('is_active', true)->orderBy('sort_order');
                 }])
                 ->first();

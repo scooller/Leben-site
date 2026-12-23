@@ -58,15 +58,23 @@ class ContentPageForm
                                 Section::make('Banner Hero')
                                     ->schema([
                                         CuratorPicker::make('hero_image_id')
-                                            ->label('Imagen Hero (Curator)'),
+                                            ->label('Imagen Hero Desktop (Curator)'),
 
                                         TextInput::make('hero_image_url')
-                                            ->label('URL directa de Imagen Hero (Fallback)')
+                                            ->label('URL directa Imagen Hero Desktop (Fallback)')
+                                            ->nullable(),
+
+                                        CuratorPicker::make('hero_mobile_image_id')
+                                            ->label('Imagen Hero Mobile (Curator)'),
+
+                                        TextInput::make('hero_mobile_image_url')
+                                            ->label('URL directa Imagen Hero Mobile (Fallback)')
                                             ->nullable(),
 
                                         TextInput::make('hero_video_url')
                                             ->label('URL Video Hero (MP4 / Stream)')
-                                            ->nullable(),
+                                            ->nullable()
+                                            ->columnSpanFull(),
                                     ])->columns(2),
                             ]),
 

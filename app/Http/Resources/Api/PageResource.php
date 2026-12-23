@@ -54,6 +54,7 @@ class PageResource extends JsonResource
                 'title' => $this->title,
                 'subtitle' => $this->subtitle,
                 'image_url' => $this->resolved_hero_image_url,
+                'mobile_image_url' => $this->resolved_hero_mobile_image_url,
                 'video_url' => $this->hero_video_url,
             ],
             'seo' => [

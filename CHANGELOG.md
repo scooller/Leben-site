@@ -2,6 +2,12 @@
 
 Todos los cambios relevantes de este proyecto serán documentados en este archivo.
 
+## [1.20.0] - 2026-12-23
+
+### Added
+- `database/migrations/2026_12_23_102000_add_hero_mobile_image_to_pages_table.php`, `app/Models/Page.php`, `app/Filament/Resources/ContentPages/Schemas/ContentPageForm.php`, `app/Http/Controllers/Api/PageController.php`, `app/Http/Resources/Api/PageResource.php`:
+  - Agregados `hero_mobile_image_id` (`CuratorPicker`) y `hero_mobile_image_url` en la sección **Banner Hero** de `/admin/content-pages`, expuestos en `GET /api/v1/pages/{slug}` como `hero.mobile_image_url`.
+
 ## [1.19.2] - 2026-12-22
 
 ### Fixed
