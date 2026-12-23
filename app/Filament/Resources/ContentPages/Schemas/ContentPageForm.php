@@ -224,6 +224,14 @@ class ContentPageForm
                                             ->extraInputAttributes(['class' => 'font-mono text-sm'])
                                             ->nullable(),
 
+                                        Textarea::make('custom_css_mobile')
+                                            ->label('CSS Personalizado Mobile')
+                                            ->rows(10)
+                                            ->placeholder('.mi-clase { font-size: 0.9rem; }')
+                                            ->helperText('CSS puro solo para mobile (max-width: 767.98px, sin etiquetas <style>).')
+                                            ->extraInputAttributes(['class' => 'font-mono text-sm'])
+                                            ->nullable(),
+
                                         Textarea::make('custom_js')
                                             ->label('JavaScript Personalizado')
                                             ->rows(10)

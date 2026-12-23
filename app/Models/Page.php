@@ -28,6 +28,7 @@ class Page extends Model
         'seo_og_image_id',
         'seo_og_image_url',
         'custom_css',
+        'custom_css_mobile',
         'custom_js',
         'is_published',
     ];

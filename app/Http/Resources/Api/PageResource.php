@@ -63,6 +63,7 @@ class PageResource extends JsonResource
                 'og_image' => $this->resolved_seo_og_image_url,
             ],
             'custom_css' => $this->custom_css,
+            'custom_css_mobile' => $this->custom_css_mobile,
             'custom_js' => $this->custom_js,
             'sections' => $this->sections->map(function (PageSection $section) use ($mediaMap): array {
                 $data = is_array($section->data) ? $section->data : [];
