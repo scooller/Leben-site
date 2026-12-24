@@ -32,7 +32,7 @@ class BackendIntegrationApiTest extends TestCase
 
         $response->assertOk()
             ->assertJsonPath('data.slug', 'home')
-            ->assertJsonPath('data.title', 'Inicio')
+            ->assertJsonPath('data.title', 'Creando espacios donde lo cotidiano se vuelve extraordinario')
             ->assertJsonStructure([
                 'data' => [
                     'slug',

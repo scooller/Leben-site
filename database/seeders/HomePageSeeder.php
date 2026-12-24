@@ -10,9 +10,9 @@ class HomePageSeeder extends Seeder
     {
         InitialPagesSeeder::seedPage([
             'slug' => 'home',
-            'title' => 'Inicio',
-            'subtitle' => 'Creando espacios donde lo cotidiano se vuelve extraordinario',
-            'badge' => 'Leben',
+            'title' => 'Creando espacios donde lo cotidiano se vuelve extraordinario',
+            'subtitle' => null,
+            'badge' => null,
             'hero_image_url' => '/storage/home/hero-bg.jpg',
             'hero_video_url' => '/storage/video/Banner-Hero-Desktop.mp4',
             'seo_title' => 'Inmobiliaria Leben | Espacios que Transforman',

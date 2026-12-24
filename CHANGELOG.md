@@ -2,6 +2,11 @@
 
 Todos los cambios relevantes de este proyecto serán documentados en este archivo.
 
+## [1.21.1] - 2026-12-24
+
+### Changed
+- `database/seeders/HomePageSeeder.php`: estandarizado `title` del Home con el titular del hero (`Creando espacios donde lo cotidiano se vuelve extraordinario`) y `subtitle`/`badge` en `null`, alineado con el resto de páginas CMS.
+
 ## [1.21.0] - 2026-12-24
 
 ### Added
