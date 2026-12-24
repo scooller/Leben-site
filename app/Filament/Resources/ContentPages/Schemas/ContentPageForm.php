@@ -93,7 +93,7 @@ class ContentPageForm
                                         TextInput::make('section_key')
                                             ->label('Clave de Sección (key)')
                                             ->required()
-                                            ->helperText('ej: diferenciadores, faq, project_of_month, tiers, banner_cta'),
+                                            ->helperText('ej: diferenciadores, testimonials, banner_cta, project_of_month, project_content, faq, tiers. En el home el orden de esta lista define el orden en la web.'),
 
                                         Select::make('type')
                                             ->label('Tipo de Componente')

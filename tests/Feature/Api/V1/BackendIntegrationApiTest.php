@@ -59,7 +59,12 @@ class BackendIntegrationApiTest extends TestCase
         $sections = collect($response->json('data.sections'));
         $this->assertTrue($sections->contains('key', 'diferenciadores'));
         $this->assertTrue($sections->contains('key', 'project_of_month'));
-        $this->assertTrue($sections->contains('key', 'videos_obras'));
+        $this->assertTrue($sections->contains('key', 'testimonials'));
+        $this->assertTrue($sections->contains('key', 'project_content'));
+        $this->assertSame(
+            ['diferenciadores', 'testimonials', 'banner_cta', 'project_of_month', 'project_content'],
+            $sections->sortBy('sort_order')->pluck('key')->values()->all()
+        );
         $this->assertTrue($sections->contains('key', 'banner_cta'));
     }
 

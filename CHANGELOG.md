@@ -2,6 +2,13 @@
 
 Todos los cambios relevantes de este proyecto serán documentados en este archivo.
 
+## [1.22.0] - 2026-12-24
+
+### Changed
+- `database/seeders/HomePageSeeder.php`, `database/migrations/2026_12_24_180000_reorder_home_sections_project_content_and_testimonials.php`, `app/Filament/Resources/ContentPages/Schemas/ContentPageForm.php`:
+  - Sección `videos_obras` (y `proyects_content`) renombrada a `project_content` con `title` y `data.cta_text`/`data.cta_href` editables.
+  - Agregada sección `testimonials` al home para que sea reordenable; el orden del Repeater `sort_order` define el orden en la web.
+
 ## [1.21.2] - 2026-12-24
 
 ### Changed

@@ -46,12 +46,19 @@ class HomePageSeeder extends Seeder
                     ],
                 ],
                 [
+                    'section_key' => 'testimonials',
+                    'title' => 'Testimonios',
+                    'type' => 'custom',
+                    'sort_order' => 2,
+                    'is_active' => true,
+                ],
+                [
                     'section_key' => 'project_of_month',
                     'title' => 'María Gracia en',
                     'subtitle' => 'Visita exclusiva a Edificio INN Puerto Varas',
                     'eyebrow' => 'Proyecto Destacado',
                     'type' => 'custom',
-                    'sort_order' => 2,
+                    'sort_order' => 4,
                     'is_active' => true,
                     'data' => [
                         'title_highlight' => 'Leben',
@@ -68,16 +75,14 @@ class HomePageSeeder extends Seeder
                     ],
                 ],
                 [
-                    'section_key' => 'videos_obras',
-                    'title' => '06 Obras seleccionadas',
-                    'subtitle' => 'Proyectos terminados y en desarrollo con altos estándares de diseño y sustentabilidad.',
-                    'eyebrow' => 'Obras & Arquitectura',
+                    'section_key' => 'project_content',
+                    'title' => 'Proyectos destacados del mes',
                     'type' => 'custom',
-                    'sort_order' => 3,
+                    'sort_order' => 5,
                     'is_active' => true,
                     'data' => [
-                        'counter' => '06',
-                        'highlight_image' => '/storage/inn/inn-overview-1.jpg',
+                        'cta_text' => 'Ver todos los proyectos',
+                        'cta_href' => '/cotizador#proyectos',
                     ],
                 ],
                 [
@@ -86,7 +91,7 @@ class HomePageSeeder extends Seeder
                     'subtitle' => 'Asesoría experta y financiamiento a tu medida',
                     'eyebrow' => 'Tu Nuevo Espacio',
                     'type' => 'banner_cta',
-                    'sort_order' => 4,
+                    'sort_order' => 3,
                     'is_active' => true,
                     'data' => [
                         'button_label' => 'Cotizar ahora',
