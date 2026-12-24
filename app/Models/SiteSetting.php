@@ -19,30 +19,30 @@ class SiteSetting extends Model
      * @var array<int, array{event_name: string, trigger: string, selector: string, enabled: bool}>
      */
     public const DEFAULT_UTM_EVENTS = [
-        ['event_name' => 'page_view',                'trigger' => 'pageview', 'selector' => '',                                                                                                                                      'enabled' => true],
-        ['event_name' => 'plant_click',              'trigger' => 'click',    'selector' => '[data-utm-event="plant_click"], .bs-plantas-slider-container:not(.bs-gallery-slider) a[data-fancybox], .bs-plantas-showcase a[data-fancybox]', 'enabled' => true],
-        ['event_name' => 'reserve_click',            'trigger' => 'click',    'selector' => '[data-utm-event="reserve_click"]',                                                                                                      'enabled' => true],
-        ['event_name' => 'reservation_attempt',      'trigger' => 'js',       'selector' => '',                                                                                                                                      'enabled' => true],
-        ['event_name' => 'reservation_success',      'trigger' => 'js',       'selector' => '',                                                                                                                                      'enabled' => true],
-        ['event_name' => 'reservation_error',        'trigger' => 'js',       'selector' => '',                                                                                                                                      'enabled' => true],
-        ['event_name' => 'checkout_start',           'trigger' => 'js',       'selector' => '',                                                                                                                                      'enabled' => true],
-        ['event_name' => 'checkout_success',         'trigger' => 'js',       'selector' => '',                                                                                                                                      'enabled' => true],
-        ['event_name' => 'checkout_error',           'trigger' => 'js',       'selector' => '',                                                                                                                                      'enabled' => true],
-        ['event_name' => 'form_submit',              'trigger' => 'submit',   'selector' => '',                                                                                                                                      'enabled' => true],
-        ['event_name' => 'form_error',               'trigger' => 'js',       'selector' => '',                                                                                                                                      'enabled' => true],
-        ['event_name' => 'wa_link',                  'trigger' => 'click',    'selector' => 'a[href*="wa.me"], .link_whatsapp',                                                                                                      'enabled' => true],
-        ['event_name' => 'click_email',              'trigger' => 'click',    'selector' => 'a[href^="mailto:"], .link_email',                                                                                                       'enabled' => true],
-        ['event_name' => 'click_phone',              'trigger' => 'click',    'selector' => 'a[href^="tel:"], .link_telefono',                                                                                                       'enabled' => true],
-        ['event_name' => 'brochure_download',        'trigger' => 'click',    'selector' => 'a[href$=".pdf"], .btn-brochure',                                                                                                        'enabled' => true],
-        ['event_name' => 'tour_virtual_click',       'trigger' => 'click',    'selector' => '[data-utm-event="tour_virtual_click"], .btn-tour-virtual',                                                                              'enabled' => true],
-        ['event_name' => 'cotizar_click',            'trigger' => 'click',    'selector' => '[data-utm-event="cotizar_click"], .btn-cotiza, .btn-cotizar',                                                                           'enabled' => true],
-        ['event_name' => 'schedule_visit',           'trigger' => 'click',    'selector' => '[data-utm-event="schedule_visit"], .btn-agendar-visita',                                                                                'enabled' => true],
-        ['event_name' => 'map_click',                'trigger' => 'click',    'selector' => '[data-utm-event="map_click"], .link_mapa',                                                                                              'enabled' => true],
-        ['event_name' => 'plant_filter',             'trigger' => 'click',    'selector' => '[data-utm-event="plant_filter"], .bs-plantas-showcase [data-action="filter"]',                                                          'enabled' => true],
-        ['event_name' => 'masterplan_hotspot_click', 'trigger' => 'click',    'selector' => '[data-utm-event="masterplan_hotspot_click"], .bs-hotspot-btn',                                                                          'enabled' => true],
-        ['event_name' => 'masterplan_cta_click',     'trigger' => 'click',    'selector' => '[data-utm-event="masterplan_cta_click"], .bs-hotspot-popover a',                                                                        'enabled' => true],
-        ['event_name' => 'entorno_category_click',   'trigger' => 'click',    'selector' => '[data-utm-event="entorno_category_click"], .bs-entorno-nav .nav-link',                                                                  'enabled' => true],
-        ['event_name' => 'video_play',               'trigger' => 'click',    'selector' => '[data-utm-event="video_play"], .bs-video, .video-mask, .bs-video-overlay',                                                              'enabled' => true],
+        ['event_name' => 'page_view', 'trigger' => 'pageview', 'selector' => '', 'enabled' => true],
+        ['event_name' => 'plant_click', 'trigger' => 'click', 'selector' => '[data-utm-event="plant_click"], .bs-plantas-slider-container:not(.bs-gallery-slider) a[data-fancybox], .bs-plantas-showcase a[data-fancybox]', 'enabled' => true],
+        ['event_name' => 'reserve_click', 'trigger' => 'click', 'selector' => '[data-utm-event="reserve_click"]', 'enabled' => true],
+        ['event_name' => 'reservation_attempt', 'trigger' => 'js', 'selector' => '', 'enabled' => true],
+        ['event_name' => 'reservation_success', 'trigger' => 'js', 'selector' => '', 'enabled' => true],
+        ['event_name' => 'reservation_error', 'trigger' => 'js', 'selector' => '', 'enabled' => true],
+        ['event_name' => 'checkout_start', 'trigger' => 'js', 'selector' => '', 'enabled' => true],
+        ['event_name' => 'checkout_success', 'trigger' => 'js', 'selector' => '', 'enabled' => true],
+        ['event_name' => 'checkout_error', 'trigger' => 'js', 'selector' => '', 'enabled' => true],
+        ['event_name' => 'form_submit', 'trigger' => 'submit', 'selector' => '', 'enabled' => true],
+        ['event_name' => 'form_error', 'trigger' => 'js', 'selector' => '', 'enabled' => true],
+        ['event_name' => 'wa_link', 'trigger' => 'click', 'selector' => 'a[href*="wa.me"], .link_whatsapp', 'enabled' => true],
+        ['event_name' => 'click_email', 'trigger' => 'click', 'selector' => 'a[href^="mailto:"], .link_email', 'enabled' => true],
+        ['event_name' => 'click_phone', 'trigger' => 'click', 'selector' => 'a[href^="tel:"], .link_telefono', 'enabled' => true],
+        ['event_name' => 'brochure_download', 'trigger' => 'click', 'selector' => 'a[href$=".pdf"], .btn-brochure', 'enabled' => true],
+        ['event_name' => 'tour_virtual_click', 'trigger' => 'click', 'selector' => '[data-utm-event="tour_virtual_click"], .btn-tour-virtual', 'enabled' => true],
+        ['event_name' => 'cotizar_click', 'trigger' => 'click', 'selector' => '[data-utm-event="cotizar_click"], .btn-cotiza, .btn-cotizar', 'enabled' => true],
+        ['event_name' => 'schedule_visit', 'trigger' => 'click', 'selector' => '[data-utm-event="schedule_visit"], .btn-agendar-visita', 'enabled' => true],
+        ['event_name' => 'map_click', 'trigger' => 'click', 'selector' => '[data-utm-event="map_click"], .link_mapa', 'enabled' => true],
+        ['event_name' => 'plant_filter', 'trigger' => 'click', 'selector' => '[data-utm-event="plant_filter"], .bs-plantas-showcase [data-action="filter"]', 'enabled' => true],
+        ['event_name' => 'masterplan_hotspot_click', 'trigger' => 'click', 'selector' => '[data-utm-event="masterplan_hotspot_click"], .bs-hotspot-btn', 'enabled' => true],
+        ['event_name' => 'masterplan_cta_click', 'trigger' => 'click', 'selector' => '[data-utm-event="masterplan_cta_click"], .bs-hotspot-popover a', 'enabled' => true],
+        ['event_name' => 'entorno_category_click', 'trigger' => 'click', 'selector' => '[data-utm-event="entorno_category_click"], .bs-entorno-nav .nav-link', 'enabled' => true],
+        ['event_name' => 'video_play', 'trigger' => 'click', 'selector' => '[data-utm-event="video_play"], .bs-video, .video-mask, .bs-video-overlay', 'enabled' => true],
     ];
 
     protected $fillable = [
@@ -419,7 +419,7 @@ class SiteSetting extends Model
         $extraParams = [];
         if (is_array($extraSettings['utm_extra_params'] ?? null)) {
             foreach ($extraSettings['utm_extra_params'] as $item) {
-                if (! is_array($item)) {
+                if (!is_array($item)) {
                     continue;
                 }
                 $key = trim((string) ($item['key'] ?? ''));
@@ -437,7 +437,7 @@ class SiteSetting extends Model
         $rules = [];
         if (is_array($extraSettings['utm_rules'] ?? null)) {
             foreach ($extraSettings['utm_rules'] as $rule) {
-                if (! is_array($rule)) {
+                if (!is_array($rule)) {
                     continue;
                 }
                 $contains = trim((string) ($rule['contains'] ?? ''));
@@ -453,12 +453,12 @@ class SiteSetting extends Model
 
         $allowedTriggers = ['pageview', 'click', 'submit', 'js'];
         $rawEvents = $extraSettings['utm_custom_events'] ?? null;
-        if (! is_array($rawEvents) || $rawEvents === []) {
+        if (!is_array($rawEvents) || $rawEvents === []) {
             $customEvents = self::DEFAULT_UTM_EVENTS;
         } else {
             $customEvents = [];
             foreach ($rawEvents as $ev) {
-                if (! is_array($ev)) {
+                if (!is_array($ev)) {
                     continue;
                 }
                 $name = trim((string) ($ev['event_name'] ?? ''));
@@ -606,13 +606,13 @@ class SiteSetting extends Model
 
         $mostrarPlantas = (bool) ($settings->mostrar_plantas ?? true);
 
-        if (! $mostrarPlantas && $isPreviewAuthorized) {
+        if (!$mostrarPlantas && $isPreviewAuthorized) {
             $mostrarPlantas = true;
         }
 
         $extraSettings = is_array($settings->extra_settings) ? $settings->extra_settings : [];
         $resolveMedia = static function ($rawMediaId): ?Media {
-            if (! $rawMediaId) {
+            if (!$rawMediaId) {
                 return null;
             }
 
@@ -632,7 +632,7 @@ class SiteSetting extends Model
                 $rawMediaId = $rawMediaId->id ?? null;
             }
 
-            if (! $rawMediaId) {
+            if (!$rawMediaId) {
                 return null;
             }
 
@@ -658,7 +658,7 @@ class SiteSetting extends Model
                 $url = $resolveMedia($rawMediaId)?->url;
             }
 
-            if (! $url) {
+            if (!$url) {
                 return null;
             }
 
@@ -872,7 +872,7 @@ class SiteSetting extends Model
             ],
             'legal' => [
                 'disclaimer' => $settings->footer_legal_text ?? 'La promoción se encuentra adscrita en las Bases de promoción protocolizadas...',
-                'copyright' => $extraSettings['footer_copyright'] ?? '© 2026 Leben. Todos los derechos reservados.',
+                'copyright' => $extraSettings['footer_copyright'] ?? '© 2027 Leben. Todos los derechos reservados.',
             ],
             'announcement' => [
                 'enabled' => (bool) ($extraSettings['announcement_enabled'] ?? false),
@@ -896,7 +896,7 @@ class SiteSetting extends Model
             ],
             'plants_per_page' => (int) ($settings->plants_per_page ?? 12),
             'plants_default_order' => $extraSettings['plants_default_order'] ?? 'discounts',
-            'maintenance_mode' => $settings->maintenance_mode && ! $isPreviewAuthorized,
+            'maintenance_mode' => $settings->maintenance_mode && !$isPreviewAuthorized,
             'maintenance_message' => $settings->maintenance_message,
             'featured_project' => $featuredProject,
             'news_of_month' => $newsOfMonth,
@@ -956,7 +956,7 @@ class SiteSetting extends Model
 
     public function isChannelEligibleForSaleUtmCampaign(?ContactChannel $channel): bool
     {
-        if ($channel === null || ! (bool) $this->evento_sale) {
+        if ($channel === null || !(bool) $this->evento_sale) {
             return false;
         }
 
