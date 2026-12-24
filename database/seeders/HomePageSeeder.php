@@ -32,15 +32,15 @@ class HomePageSeeder extends Seeder
                         'items' => [
                             [
                                 'badge_image' => '/storage/brand/sello-5.svg',
-                                'text' => 'Certificados <b>6 años consecutivos</b> como una de las mejores inmobiliarias para vivir.',
+                                'title' => 'Certificados <b>6 años consecutivos</b> como una de las mejores inmobiliarias para vivir.',
                             ],
                             [
                                 'badge_image' => '/storage/brand/sello4.png',
-                                'text' => '<b>Top-4 Chile y Top-9 Latinoamérica</b> 2025 en satisfacción y acompañamiento al cliente.',
+                                'title' => '<b>Top-4 Chile y Top-9 Latinoamérica</b> 2025 en satisfacción y acompañamiento al cliente.',
                             ],
                             [
                                 'badge_image' => '/storage/brand/sello-best-place.svg',
-                                'text' => 'Más de <b>3.000 clientes felices</b> respaldan nuestro estándar de entrega.',
+                                'title' => 'Más de <b>3.000 clientes felices</b> respaldan nuestro estándar de entrega.',
                             ],
                         ],
                     ],

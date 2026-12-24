@@ -2,6 +2,11 @@
 
 Todos los cambios relevantes de este proyecto serán documentados en este archivo.
 
+## [1.21.2] - 2026-12-24
+
+### Changed
+- `database/seeders/HomePageSeeder.php`: alineados los ítems de la sección `diferenciadores` con la clave `title` del Repeater de Filament (`ContentPageForm`).
+
 ## [1.21.1] - 2026-12-24
 
 ### Changed
