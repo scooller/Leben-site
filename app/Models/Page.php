@@ -22,6 +22,7 @@ class Page extends Model
         'hero_image_url',
         'hero_mobile_image_id',
         'hero_mobile_image_url',
+        'hero_video_media_id',
         'hero_video_url',
         'seo_title',
         'seo_description',
@@ -50,6 +51,11 @@ class Page extends Model
         return $this->belongsTo(Media::class, 'hero_mobile_image_id');
     }
 
+    public function heroVideoMedia(): BelongsTo
+    {
+        return $this->belongsTo(Media::class, 'hero_video_media_id');
+    }
+
     public function seoOgImageMedia(): BelongsTo
     {
         return $this->belongsTo(Media::class, 'seo_og_image_id');
@@ -73,6 +79,11 @@ class Page extends Model
     public function getResolvedHeroMobileImageUrlAttribute(): ?string
     {
         return $this->heroMobileMedia?->url ?? $this->hero_mobile_image_url;
+    }
+
+    public function getResolvedHeroVideoUrlAttribute(): ?string
+    {
+        return $this->heroVideoMedia?->url ?? $this->hero_video_url;
     }
 
     public function getResolvedSeoOgImageUrlAttribute(): ?string

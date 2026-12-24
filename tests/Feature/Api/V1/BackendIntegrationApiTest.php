@@ -2,7 +2,9 @@
 
 namespace Tests\Feature\Api\V1;
 
+use App\Models\Page;
 use App\Models\User;
+use Awcodes\Curator\Models\Media;
 use Database\Seeders\InitialContentSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
@@ -59,6 +61,44 @@ class BackendIntegrationApiTest extends TestCase
         $this->assertTrue($sections->contains('key', 'project_of_month'));
         $this->assertTrue($sections->contains('key', 'videos_obras'));
         $this->assertTrue($sections->contains('key', 'banner_cta'));
+    }
+
+    public function test_page_hero_video_resolves_curator_media_and_invalidates_cache_on_update(): void
+    {
+        $page = Page::query()->where('slug', 'home')->firstOrFail();
+
+        $first = $this->withToken($this->token)->getJson('/api/v1/pages/home');
+        $first->assertOk();
+        $this->assertStringContainsString('no-store', (string) $first->headers->get('Cache-Control'));
+
+        $media = Media::query()->create([
+            'disk' => 'curator',
+            'directory' => 'media',
+            'visibility' => 'public',
+            'name' => 'hero-video',
+            'path' => 'media/hero-video.mp4',
+            'type' => 'video/mp4',
+            'ext' => 'mp4',
+        ]);
+
+        $page->update([
+            'hero_video_media_id' => $media->id,
+            'hero_video_url' => 'https://fallback.example.com/old.mp4',
+        ]);
+
+        $this->withToken($this->token)
+            ->getJson('/api/v1/pages/home')
+            ->assertOk()
+            ->assertJsonPath('data.hero.video_url', $media->url);
+
+        $page->update([
+            'hero_video_media_id' => null,
+        ]);
+
+        $this->withToken($this->token)
+            ->getJson('/api/v1/pages/home')
+            ->assertOk()
+            ->assertJsonPath('data.hero.video_url', 'https://fallback.example.com/old.mp4');
     }
 
     public function test_get_page_nosotros_returns_sections(): void

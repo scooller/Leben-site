@@ -28,6 +28,9 @@ class ContentCacheObserver
     {
         if ($model instanceof Page) {
             Cache::forget("page_{$model->slug}");
+            if ($model->wasChanged('slug')) {
+                Cache::forget("page_{$model->getOriginal('slug')}");
+            }
         } elseif ($model instanceof PageSection) {
             if ($model->page) {
                 Cache::forget("page_{$model->page->slug}");

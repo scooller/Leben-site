@@ -2,6 +2,16 @@
 
 Todos los cambios relevantes de este proyecto serán documentados en este archivo.
 
+## [1.21.0] - 2026-12-24
+
+### Added
+- `database/migrations/2026_12_24_120000_add_hero_video_media_id_to_pages_table.php`, `app/Models/Page.php`, `app/Filament/Resources/ContentPages/Schemas/ContentPageForm.php`, `app/Http/Resources/Api/PageResource.php`:
+  - Agregado `hero_video_media_id` (`CuratorPicker` para `video/*`) en **Banner Hero** de `/admin/content-pages` con fallback a `hero_video_url`, expuesto como `hero.video_url` en `GET /api/v1/pages/{slug}`.
+
+### Fixed
+- `app/Http/Controllers/Api/PageController.php`, `app/Observers/ContentCacheObserver.php`:
+  - Cambiado `Cache-Control` en `GET /api/v1/pages/{slug}` a `no-store, no-cache, must-revalidate, max-age=0` (antes `public, max-age=300, stale-while-revalidate=600` retenía cambios en navegador/CDN), agregado soporte de bypass en dev/`?fresh=1`, eager-loading de `heroVideoMedia` e invalidación del slug previo al renombrar.
+
 ## [1.20.0] - 2026-12-23
 
 ### Added

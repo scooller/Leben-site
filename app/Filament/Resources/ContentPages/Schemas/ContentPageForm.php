@@ -71,10 +71,13 @@ class ContentPageForm
                                             ->label('URL directa Imagen Hero Mobile (Fallback)')
                                             ->nullable(),
 
+                                        CuratorPicker::make('hero_video_media_id')
+                                            ->label('Video Hero (Curator)')
+                                            ->acceptedFileTypes(['video/*']),
+
                                         TextInput::make('hero_video_url')
-                                            ->label('URL Video Hero (MP4 / Stream)')
-                                            ->nullable()
-                                            ->columnSpanFull(),
+                                            ->label('URL directa Video Hero (Fallback)')
+                                            ->nullable(),
                                     ])->columns(2),
                             ]),
 
