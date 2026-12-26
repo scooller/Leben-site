@@ -63,7 +63,7 @@ app/
 ├── Filament/
 │   ├── Resources/          # CRUD Resources (Plants, Proyectos, Asesores, etc.)
 │   ├── Pages/              # Custom Pages (SiteSettings, ProductionSyncProgress)
-│   ├── Actions/            # Reusable Actions (SyncFromProductionAction, ResetSalePlantsAction)
+│   ├── Actions/            # Reusable Actions (SyncFromProductionAction, ResetSalePlantsAction, ClearApiCacheAction)
 │   └── Widgets/            # Dashboard Widgets
 ├── Services/
 │   ├── Salesforce/         # SalesforceService, SalesforceCaseMapper, OAuth Lifecycle
@@ -74,9 +74,9 @@ app/
 ├── Jobs/                   # Queue Jobs (SyncPlantsJob, RunProductionSyncJob, CreateSalesforceCaseJob)
 ├── Http/
 │   ├── Controllers/        # API, Webhooks, Redirects, OAuth
-│   ├── Middleware/         # EnsureTokenOriginIsAuthorized, MaintenancePreview
+│   ├── Middleware/         # EnsureTokenOriginIsAuthorized, AppendApiCacheVersionHeader, MaintenancePreview
 │   └── Resources/          # API Resources JSON
-├── Support/                # FlowLogMatrix, SalesforcePlantSyncSchedule
+├── Support/                # ApiCache, FlowLogMatrix, SalesforcePlantSyncSchedule
 ├── Enums/                  # PaymentGateway, PaymentStatus, ReservationStatus
 └── Contracts/              # Interfaces
 
@@ -137,6 +137,12 @@ frontend/
   - SEO, scripts header/footer, Google Tag Manager y Facebook Pixel con deduplicación de eventos.
   - Configuración de pasarelas de pago y credenciales.
   - Sincronización y estado en vivo de la conexión con Salesforce.
+- ✅ **CMS de Páginas, Menús y Fichas de Proyecto**:
+  - Gestión de páginas dinámicas en `/admin/content-pages` (hero, video/imagen, secciones WYSIWYG, `custom_css`/`custom_css_mobile`/`custom_js`), menús en `ManageSiteMenus` (`header_main`, `header_dropdown`, `footer_corporate`, `footer_legal`) y ficha web canónica de proyectos con Curator.
+- ✅ **Caché API Versionado e Invalidación Instantánea (`ApiCache`)**:
+  - Invalidación O(1) automática mediante `ContentCacheObserver` (páginas, secciones, proyectos, fichas, amenidades, POIs, galerías, plantas, asesores, menús, brokers, medios Curator, reservas y pagos) y tras sincronizaciones/acciones masivas.
+  - Header `X-Api-Cache-Version` expuesto por CORS en todas las respuestas `/api/*`, endpoint `GET /api/v1/cache-version` y campo `cache_version` en `GET /api/v1/site-config`.
+  - Botón global **Borrar caché** en la barra superior de Filament (`POST /admin/clear-api-cache`), acción `ClearApiCacheAction` en cabeceras de `SiteSettings`, `ManageSiteMenus`, `ContentPages` y `Proyectos`, y comando `php artisan api:clear-cache`.
 - ✅ **Herramientas de Auditoría y Seguridad**:
   - Historial detallado de actividad con Spatie Activity Log.
   - Log Viewer integrado y Command Runner para operaciones administrativas.
@@ -179,6 +185,9 @@ php artisan list
 
 # Limpiar todas las cachés (config, rutas, vistas, eventos)
 php artisan optimize:clear
+
+# Invalidar caché versionado de la API y forzar actualización inmediata en frontends React
+php artisan api:clear-cache
 ```
 
 ### Sincronización desde Producción
@@ -286,7 +295,13 @@ Base URL: `/api/v1`
   - `GET /api/feed.json` / `GET /api/feed`: Canónico permanente para Google, Meta y agregadores IA (exhibe estrictamente **precio de lista**, sin descuentos ni precios secundarios).
   - `GET /api/cyber/feed.json` / `GET /api/cyber/feed`: Alias de campaña para Cyber AI / CCS (exhibe unidades Sale con precio rebajado, precio de lista referencial y % de descuento).
 - **Descubrimiento OpenAPI**: `GET /api/v1`
-- **Configuración Pública**: `GET /api/v1/site-config` (oculta pasarelas sensibles si no proviene de un origen autorizado)
+- **Versión de Caché API**: `GET /api/v1/cache-version` (versión actual para sincronización de clientes React; también enviada en header `X-Api-Cache-Version`)
+- **Configuración Pública**: `GET /api/v1/site-config` (incluye `cache_version`; oculta pasarelas sensibles si no proviene de un origen autorizado)
+- **CMS y Contenido Público**:
+  - `GET /api/v1/pages/{slug}` (hero, secciones WYSIWYG, SEO y estilos/scripts por página)
+  - `GET /api/v1/menus` y `GET /api/v1/menus/{location}` (menús unificados de cabecera y footer)
+  - `GET /api/v1/proyectos/{slugOrId}/content` y `GET /api/v1/proyectos/{id}/gallery` (ficha canónica y galería de proyecto)
+  - `GET /api/v1/asesores` y `GET /api/v1/brokers/portal`
 - **Formulario de Contacto**: `POST /api/v1/contact-submissions` (con rate limiting)
 - **Proyectos**:
   - `GET /api/v1/proyectos` (incluye computados `precio_desde` y `tipologias`)
@@ -404,6 +419,6 @@ composer dev
 
 Todos los derechos reservados — iLeben © 2026
 
-**Última actualización:** 2026-10-19  
-**Versión:** 1.11.0  
+**Última actualización:** 2026-12-26  
+**Versión:** 1.23.0  
 **[Historial de cambios](CHANGELOG.md)**

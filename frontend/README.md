@@ -65,6 +65,8 @@ Si quieres revisar el build generado localmente, ejecuta primero `npm run build`
 - GSAP se usa para animaciones y efectos de scroll cuando aplica.
 - La disponibilidad del catálogo debe basarse en `is_paid` e `is_available` devueltos por `/api/v1/plantas`.
 - Una planta no disponible puede estar reservada, completada o asociada a un pago completado/autorizado en el backend.
+- **Invalidación automática de caché**: `src/lib/api.js` y `src/services/siteConfig.js` sincronizan la versión mediante el header `X-Api-Cache-Version` / `/api/v1/cache-version`, guardan `site-config` versionado en `sessionStorage` (`ileben_site_config_v1`) y limpian la caché al detectar cambios del backend. `Home.jsx` espera la configuración antes del primer fetch de `/plantas` para evitar dobles llamados.
+- **Limpieza manual de caché**: usa `?clear_cache=1` (o `?fresh=1`) en la URL o ejecuta `window.clearApiCache()` desde la consola.
 - El build de producción incluye prerender de rutas y validación SEO; `contacto` y `pago` no se prerenderizan.
 - `npm run preview` solo sirve correctamente después de generar `dist/` con `npm run build`.
 

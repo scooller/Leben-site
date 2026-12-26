@@ -1,4 +1,9 @@
-import api from '../lib/api';
+import api, {
+  SITE_CONFIG_STORAGE_KEY,
+  applyIncomingCacheVersion,
+  clearSaleApiCache,
+  getStoredCacheVersion,
+} from '../lib/api';
 import { getActivePreviewToken } from '../utils/previewToken';
 
 /**
@@ -8,6 +13,35 @@ class SiteConfigService {
   constructor() {
     this.config = null;
     this.loading = false;
+  }
+
+  readStoredConfig() {
+    if (typeof window === 'undefined') return null;
+    try {
+      const raw = window.sessionStorage.getItem(SITE_CONFIG_STORAGE_KEY);
+      if (!raw) return null;
+      const parsed = JSON.parse(raw);
+      const currentVersion = getStoredCacheVersion();
+      if (!parsed?.data || (currentVersion && parsed.v !== currentVersion)) {
+        window.sessionStorage.removeItem(SITE_CONFIG_STORAGE_KEY);
+        return null;
+      }
+      return parsed.data;
+    } catch {
+      return null;
+    }
+  }
+
+  writeStoredConfig(data) {
+    if (typeof window === 'undefined' || !data) return;
+    try {
+      window.sessionStorage.setItem(SITE_CONFIG_STORAGE_KEY, JSON.stringify({
+        v: data.cache_version || getStoredCacheVersion() || '',
+        data,
+      }));
+    } catch {
+      // ignore storage errors
+    }
   }
 
   getBootstrappedConfig() {
@@ -34,18 +68,35 @@ class SiteConfigService {
       return this.config;
     }
 
-    if (!forceRefresh) {
+    const previewToken = this.getPreviewToken();
+
+    if (!forceRefresh && !previewToken) {
       const cachedConfig = this.getBootstrappedConfig();
 
       if (cachedConfig) {
         this.config = cachedConfig;
         return this.config;
       }
+
+      const storedConfig = this.readStoredConfig();
+      if (storedConfig) {
+        this.config = storedConfig;
+        // Revalidate version silently in background so admin bumps take effect immediately
+        api.get('/cache-version', {
+          headers: { 'Cache-Control': 'no-cache' },
+        }).then((verRes) => {
+          const serverVer = verRes?.data?.cache_version || verRes?.headers?.['x-api-cache-version'];
+          if (serverVer && serverVer !== getStoredCacheVersion()) {
+            applyIncomingCacheVersion(serverVer);
+            this.config = null;
+          }
+        }).catch(() => {});
+        return this.config;
+      }
     }
 
     this.loading = true;
     try {
-      const previewToken = this.getPreviewToken();
       const params = forceRefresh ? { _t: Date.now() } : {};
 
       if (previewToken) {
@@ -64,6 +115,9 @@ class SiteConfigService {
       });
 
       this.config = response.data;
+      if (!previewToken) {
+        this.writeStoredConfig(this.config);
+      }
 
       return this.config;
     } catch (error) {
@@ -79,6 +133,7 @@ class SiteConfigService {
    */
   clearCache() {
     this.config = null;
+    clearSaleApiCache();
   }
 
   /**

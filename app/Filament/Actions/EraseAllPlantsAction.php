@@ -42,6 +42,8 @@ class EraseAllPlantsAction
 
             Plant::query()->delete();
 
+            \App\Support\ApiCache::flushAll();
+
             BusinessActivityLogger::logMassDeletion('plants', $count);
 
             return [

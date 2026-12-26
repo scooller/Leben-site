@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\Proyectos\Pages;
 
+use App\Filament\Actions\ClearApiCacheAction;
 use App\Filament\Actions\EraseAllProjectsAction;
 use App\Filament\Actions\SyncProjectsAction;
 use App\Filament\Resources\ProyectoResource;
@@ -18,6 +19,7 @@ class ListProyectos extends ListRecords
     protected function getHeaderActions(): array
     {
         return [
+            ClearApiCacheAction::make(),
             CreateAction::make(),
             SyncProjectsAction::make(),
             EraseAllProjectsAction::make(),

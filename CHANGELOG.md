@@ -2,6 +2,23 @@
 
 Todos los cambios relevantes de este proyecto serán documentados en este archivo.
 
+## [1.23.0] - 2026-12-26
+
+### Added
+- `app/Support/ApiCache.php`, `app/Http/Middleware/AppendApiCacheVersionHeader.php`, `app/Console/Commands/ClearApiCacheCommand.php`, `app/Filament/Actions/ClearApiCacheAction.php`:
+  - Caché versionado de API con invalidación O(1) (`ApiCache::version()`, `ApiCache::bump()`, `ApiCache::remember()`), header `X-Api-Cache-Version` (expuesto en CORS), endpoint `GET /api/v1/cache-version`, campo `cache_version` en `GET /api/v1/site-config` y comando `php artisan api:clear-cache`.
+  - Botón global **Borrar caché** en la barra superior de Filament (`POST /admin/clear-api-cache`) y acción `ClearApiCacheAction` en `SiteSettings`, `ManageSiteMenus`, `ContentPages` y `Proyectos`.
+- `README.md`, `frontend/README.md`: documentados sistema `ApiCache`, `X-Api-Cache-Version`, botón/comando de borrado de caché, endpoints CMS públicos y versión `1.23.0`.
+- `tests/Feature/Api/ApiCacheInvalidationTest.php`: pruebas de versión, header, auto-invalidación por observers, ruta admin y comando Artisan.
+
+### Changed
+- `app/Observers/ContentCacheObserver.php`, `app/Observers/PlantReservationObserver.php`, `app/Observers/PaymentObserver.php`, `app/Providers/AppServiceProvider.php`: invalidación automática al crear/editar/eliminar `Page`, `PageSection`, `Proyecto`, `ProjectDetail`, `ProjectAmenity`, `ProjectPoi`, `ProjectGallery`, `Plant`, `Asesor`, `Menu`, `MenuItem`, `SiteSetting`, modelos `Broker*`, `Media`, `PlantReservation` y `Payment`.
+- Acciones masivas (`SyncProjectsAction`, `SyncPlantsAction`, `ResetSalePlantsAction`, `EraseAllPlantsAction`, `EraseAllProjectsAction`, `ProductionSyncService`) y `ManageSiteMenus` invalidan caché mediante `ApiCache::flushAll()` (reemplazando `Cache::tags` inseguro en drivers sin tags).
+- `PageController`, `PageResource`, `ProjectDetailController`, `ProjectDetailResource`, `MenuController`, `ProyectoController`, `PlantController`, `AsesorController`, `BrokerController`, `CyberFeedController`:
+  - Eliminado bypass fijo de caché en entornos `local`/`dev` (mantiene `?fresh=1`), cacheo de arrays resueltos con `ApiCache::remember()`, `Cache-Control: no-cache, must-revalidate, max-age=0` y eager-loading/batch lookup de `Media` para eliminar N+1 en `ProjectDetailResource` y `PlantController::locationFilters()`.
+  - Agregados `slug` y `tipo` a `$defaultFields` en `ProyectoController::index`.
+- `frontend/src/lib/api.js`, `frontend/src/services/siteConfig.js`, `frontend/src/pages/Home.jsx`: sincronización con `X-Api-Cache-Version`, soporte `?clear_cache=1`/`window.clearApiCache`, persistencia versionada en `sessionStorage` para `site-config` y espera de `config` antes del primer fetch de `/plantas` para evitar doble llamado y tirón visual.
+
 ## [1.22.0] - 2026-12-24
 
 ### Changed

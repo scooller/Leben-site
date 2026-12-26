@@ -4,6 +4,7 @@ namespace App\Http\Resources\Api;
 
 use App\Models\PageSection;
 use App\Models\SiteSetting;
+use App\Support\ApiCache;
 use Awcodes\Curator\Models\Media;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
@@ -90,7 +91,11 @@ class PageResource extends JsonResource
                 }
 
                 if ($section->section_key === 'project_of_month') {
-                    $siteConfig = SiteSetting::forFrontend();
+                    $siteConfig = ApiCache::remember(
+                        'site_config_public',
+                        now()->addMinutes(15),
+                        static fn (): array => SiteSetting::forFrontend()
+                    );
                     if (! empty($siteConfig['project_of_month'])) {
                         $pom = $siteConfig['project_of_month'];
                         $title = ! empty($pom['title']) ? $pom['title'] : $title;

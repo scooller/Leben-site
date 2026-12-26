@@ -4,10 +4,10 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
 use App\Services\CyberFeed\CyberFeedService;
+use App\Support\ApiCache;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
-use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Log;
 
 class CyberFeedController extends Controller
@@ -37,7 +37,7 @@ class CyberFeedController extends Controller
             $cacheKey = ($isCyber ? 'cyber_feed_data_' : 'generic_feed_data_').md5(serialize($filters));
             $cacheTtl = (int) (config('app.cyber_feed_cache_ttl') ?: env('CYBER_FEED_CACHE_TTL', 300));
 
-            $feed = Cache::remember($cacheKey, $cacheTtl, function () use ($filters) {
+            $feed = ApiCache::remember($cacheKey, $cacheTtl, function () use ($filters) {
                 return $this->feedService->buildFeed($filters);
             });
 

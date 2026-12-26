@@ -53,6 +53,8 @@ class ResetSalePlantsAction
                     'priorizar_descuentos' => false,
                 ]);
 
+            \App\Support\ApiCache::flushAll();
+
             return [
                 'success' => true,
                 'message' => $count > 0

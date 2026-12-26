@@ -34,35 +34,153 @@ class ProjectDetailResource extends JsonResource
             'btn_shadow' => '0 8px 24px rgba(217, 188, 112, 0.35)',
         ];
 
-        $overviewImages = $detail?->overview_images ?? [];
-        $equipmentSlides = collect($detail?->equipment_slides ?? [])->map(function ($slide): array {
+        // Batch-load all Curator media IDs referenced inside detail JSON arrays to eliminate N+1 queries.
+        $pendingMediaIds = [];
+        $collectMediaId = static function (mixed $rawId) use (&$pendingMediaIds): void {
+            if (is_array($rawId)) {
+                $first = reset($rawId);
+                $rawId = is_array($first) ? ($first['id'] ?? null) : ($rawId['id'] ?? $first);
+            }
+            if (is_numeric($rawId)) {
+                $pendingMediaIds[(int) $rawId] = (int) $rawId;
+            }
+        };
+
+        foreach ((array) ($detail?->equipment_slides ?? []) as $slide) {
             $slide = (array) $slide;
             if (empty($slide['img']) && ! empty($slide['media_id'])) {
-                $slide['img'] = ProjectDetail::resolveMediaUrl($slide['media_id']);
+                $collectMediaId($slide['media_id']);
+            }
+        }
+        foreach ((array) ($detail?->equipment_brands ?? []) as $brand) {
+            $brand = (array) $brand;
+            if (empty($brand['src']) && ! empty($brand['media_id'])) {
+                $collectMediaId($brand['media_id']);
+            }
+        }
+        foreach ((array) ($detail?->equipment_spaces_modal ?? []) as $space) {
+            foreach ((array) (((array) $space)['images'] ?? []) as $image) {
+                $image = (array) $image;
+                if (empty($image['img']) && ! empty($image['media_id'])) {
+                    $collectMediaId($image['media_id']);
+                }
+                if (empty($image['thumb']) && ! empty($image['thumb_media_id'])) {
+                    $collectMediaId($image['thumb_media_id']);
+                }
+            }
+        }
+        foreach ((array) ($detail?->project_slides ?? []) as $slide) {
+            $slide = (array) $slide;
+            if (empty($slide['img']) && ! empty($slide['media_id'])) {
+                $collectMediaId($slide['media_id']);
+            }
+        }
+        foreach ((array) ($detail?->designers ?? []) as $designer) {
+            $designer = (array) $designer;
+            if (empty($designer['image']) && ! empty($designer['media_id'])) {
+                $collectMediaId($designer['media_id']);
+            }
+        }
+        foreach ((array) ($detail?->panoramas_categories ?? ($detail?->panoramas ?? [])) as $cat) {
+            foreach ((array) (((array) $cat)['slides'] ?? []) as $slide) {
+                $slide = (array) $slide;
+                if (empty($slide['image']) && ! empty($slide['media_id'])) {
+                    $collectMediaId($slide['media_id']);
+                }
+            }
+        }
+        foreach ((array) ($detail?->espacios_items ?? []) as $item) {
+            $item = (array) $item;
+            if (empty($item['img']) && ! empty($item['media_id'])) {
+                $collectMediaId($item['media_id']);
+            }
+        }
+        foreach ((array) ($detail?->map_pois ?? []) as $poi) {
+            $poi = (array) $poi;
+            if (empty($poi['img']) && ! empty($poi['media_id'])) {
+                $collectMediaId($poi['media_id']);
+            }
+        }
+        foreach ((array) ($detail?->virtual_tours_config ?? []) as $tour) {
+            $tour = (array) $tour;
+            if (empty($tour['src'])) {
+                $collectMediaId($tour['media_id'] ?? $tour['src_media_id'] ?? null);
+            }
+            foreach ((array) ($tour['interiores'] ?? $tour['images'] ?? []) as $interior) {
+                $interior = (array) $interior;
+                if (empty($interior['src'])) {
+                    $collectMediaId($interior['media_id'] ?? $interior['src_media_id'] ?? null);
+                }
+            }
+        }
+        foreach ((array) ($detail?->video_interstitials ?? []) as $item) {
+            $item = (array) $item;
+            if (empty($item['video_url']) && ! empty($item['video_media_id'])) {
+                $collectMediaId($item['video_media_id']);
+            }
+        }
+        if (! empty($detail?->espacios_video)) {
+            $espV = (array) $detail->espacios_video;
+            if (empty($espV['video_url']) && ! empty($espV['video_media_id'])) {
+                $collectMediaId($espV['video_media_id']);
+            }
+        }
+
+        $mediaUrlMap = $pendingMediaIds !== []
+            ? Media::query()->whereIn('id', array_values($pendingMediaIds))->get()->mapWithKeys(fn (Media $m): array => [$m->id => $m->url])->all()
+            : [];
+
+        $resolveMediaFromMap = static function (mixed $mediaId) use ($mediaUrlMap): ?string {
+            if (blank($mediaId)) {
+                return null;
+            }
+            if (is_array($mediaId)) {
+                $first = reset($mediaId);
+                if (is_array($first)) {
+                    if (! empty($first['url'])) {
+                        return $first['url'];
+                    }
+                    $mediaId = $first['id'] ?? null;
+                } else {
+                    if (! empty($mediaId['url'])) {
+                        return $mediaId['url'];
+                    }
+                    $mediaId = $mediaId['id'] ?? $first;
+                }
+            }
+
+            return is_numeric($mediaId) ? ($mediaUrlMap[(int) $mediaId] ?? null) : null;
+        };
+
+        $overviewImages = $detail?->overview_images ?? [];
+        $equipmentSlides = collect($detail?->equipment_slides ?? [])->map(function ($slide) use ($resolveMediaFromMap): array {
+            $slide = (array) $slide;
+            if (empty($slide['img']) && ! empty($slide['media_id'])) {
+                $slide['img'] = $resolveMediaFromMap($slide['media_id']);
             }
 
             return $slide;
         })->values()->all();
 
-        $equipmentBrands = collect($detail?->equipment_brands ?? [])->map(function ($brand): array {
+        $equipmentBrands = collect($detail?->equipment_brands ?? [])->map(function ($brand) use ($resolveMediaFromMap): array {
             $brand = (array) $brand;
             if (empty($brand['src']) && ! empty($brand['media_id'])) {
-                $brand['src'] = ProjectDetail::resolveMediaUrl($brand['media_id']);
+                $brand['src'] = $resolveMediaFromMap($brand['media_id']);
             }
 
             return $brand;
         })->values()->all();
 
-        $equipmentSpacesModal = collect($detail?->equipment_spaces_modal ?? [])->map(function ($space): array {
+        $equipmentSpacesModal = collect($detail?->equipment_spaces_modal ?? [])->map(function ($space) use ($resolveMediaFromMap): array {
             $space = (array) $space;
             if (! empty($space['images']) && is_array($space['images'])) {
-                $space['images'] = collect($space['images'])->map(function ($image): array {
+                $space['images'] = collect($space['images'])->map(function ($image) use ($resolveMediaFromMap): array {
                     $image = (array) $image;
                     if (empty($image['img']) && ! empty($image['media_id'])) {
-                        $image['img'] = ProjectDetail::resolveMediaUrl($image['media_id']);
+                        $image['img'] = $resolveMediaFromMap($image['media_id']);
                     }
                     if (empty($image['thumb']) && ! empty($image['thumb_media_id'])) {
-                        $image['thumb'] = ProjectDetail::resolveMediaUrl($image['thumb_media_id']);
+                        $image['thumb'] = $resolveMediaFromMap($image['thumb_media_id']);
                     }
 
                     return $image;
@@ -72,31 +190,31 @@ class ProjectDetailResource extends JsonResource
             return $space;
         })->values()->all();
 
-        $projectSlides = collect($detail?->project_slides ?? [])->map(function ($slide): array {
+        $projectSlides = collect($detail?->project_slides ?? [])->map(function ($slide) use ($resolveMediaFromMap): array {
             $slide = (array) $slide;
             if (empty($slide['img']) && ! empty($slide['media_id'])) {
-                $slide['img'] = ProjectDetail::resolveMediaUrl($slide['media_id']);
+                $slide['img'] = $resolveMediaFromMap($slide['media_id']);
             }
 
             return $slide;
         })->values()->all();
 
-        $designers = collect($detail?->designers ?? [])->map(function ($designer): array {
+        $designers = collect($detail?->designers ?? [])->map(function ($designer) use ($resolveMediaFromMap): array {
             $designer = (array) $designer;
             if (empty($designer['image']) && ! empty($designer['media_id'])) {
-                $designer['image'] = ProjectDetail::resolveMediaUrl($designer['media_id']);
+                $designer['image'] = $resolveMediaFromMap($designer['media_id']);
             }
 
             return $designer;
         })->values()->all();
 
-        $panoramasCategories = collect($detail?->panoramas_categories ?? ($detail?->panoramas ?? []))->map(function ($cat): array {
+        $panoramasCategories = collect($detail?->panoramas_categories ?? ($detail?->panoramas ?? []))->map(function ($cat) use ($resolveMediaFromMap): array {
             $cat = (array) $cat;
             if (! empty($cat['slides']) && is_array($cat['slides'])) {
-                $cat['slides'] = collect($cat['slides'])->map(function ($slide): array {
+                $cat['slides'] = collect($cat['slides'])->map(function ($slide) use ($resolveMediaFromMap): array {
                     $slide = (array) $slide;
                     if (empty($slide['image']) && ! empty($slide['media_id'])) {
-                        $slide['image'] = ProjectDetail::resolveMediaUrl($slide['media_id']);
+                        $slide['image'] = $resolveMediaFromMap($slide['media_id']);
                     }
 
                     return $slide;
@@ -121,10 +239,10 @@ class ProjectDetailResource extends JsonResource
         // Items de amenidades / espacios
         $espaciosItems = $detail?->espacios_items;
         if (! empty($espaciosItems) && is_array($espaciosItems)) {
-            $espaciosItems = collect($espaciosItems)->map(function ($item): array {
+            $espaciosItems = collect($espaciosItems)->map(function ($item) use ($resolveMediaFromMap): array {
                 $item = (array) $item;
                 if (empty($item['img']) && ! empty($item['media_id'])) {
-                    $item['img'] = ProjectDetail::resolveMediaUrl($item['media_id']);
+                    $item['img'] = $resolveMediaFromMap($item['media_id']);
                 }
 
                 return $item;
@@ -145,10 +263,10 @@ class ProjectDetailResource extends JsonResource
         // Puntos de interés (POIs) de mapa
         $mapPois = $detail?->map_pois;
         if (! empty($mapPois) && is_array($mapPois)) {
-            $mapPois = collect($mapPois)->map(function ($poi): array {
+            $mapPois = collect($mapPois)->map(function ($poi) use ($resolveMediaFromMap): array {
                 $poi = (array) $poi;
                 if (empty($poi['img']) && ! empty($poi['media_id'])) {
-                    $poi['img'] = ProjectDetail::resolveMediaUrl($poi['media_id']);
+                    $poi['img'] = $resolveMediaFromMap($poi['media_id']);
                 }
 
                 return $poi;
@@ -196,13 +314,13 @@ class ProjectDetailResource extends JsonResource
         }
 
         $rawTours = $detail?->virtual_tours_config ?? [];
-        $normalizedTours = collect($rawTours)->map(function (array $tour): array {
-            $interiores = collect($tour['interiores'] ?? $tour['images'] ?? [])->map(function ($interior): array {
+        $normalizedTours = collect($rawTours)->map(function (array $tour) use ($resolveMediaFromMap): array {
+            $interiores = collect($tour['interiores'] ?? $tour['images'] ?? [])->map(function ($interior) use ($resolveMediaFromMap): array {
                 $interior = (array) $interior;
                 $src = $interior['src'] ?? null;
                 $mediaId = $interior['media_id'] ?? $interior['src_media_id'] ?? null;
                 if (empty($src) && ! empty($mediaId)) {
-                    $src = Media::find($mediaId)?->url;
+                    $src = $resolveMediaFromMap($mediaId);
                 }
 
                 return [
@@ -215,7 +333,7 @@ class ProjectDetailResource extends JsonResource
             $src = $tour['src'] ?? null;
             $tourMediaId = $tour['media_id'] ?? $tour['src_media_id'] ?? null;
             if (empty($src) && ! empty($tourMediaId)) {
-                $src = Media::find($tourMediaId)?->url;
+                $src = $resolveMediaFromMap($tourMediaId);
             }
 
             return [
@@ -229,10 +347,10 @@ class ProjectDetailResource extends JsonResource
             ];
         })->values()->all();
 
-        $videoInterstitials = collect($detail?->video_interstitials ?? [])->map(function ($item): array {
+        $videoInterstitials = collect($detail?->video_interstitials ?? [])->map(function ($item) use ($resolveMediaFromMap): array {
             $item = (array) $item;
             if (empty($item['video_url']) && ! empty($item['video_media_id'])) {
-                $item['video_url'] = Media::find($item['video_media_id'])?->url;
+                $item['video_url'] = $resolveMediaFromMap($item['video_media_id']);
             }
 
             return $item;
@@ -241,7 +359,7 @@ class ProjectDetailResource extends JsonResource
         if (! empty($detail?->espacios_video)) {
             $espaciosVideo = (array) $detail->espacios_video;
             if (empty($espaciosVideo['video_url']) && ! empty($espaciosVideo['video_media_id'])) {
-                $espaciosVideo['video_url'] = Media::find($espaciosVideo['video_media_id'])?->url;
+                $espaciosVideo['video_url'] = $resolveMediaFromMap($espaciosVideo['video_media_id']);
             }
             $videoInterstitials[2] = array_merge($videoInterstitials[2] ?? [], $espaciosVideo);
         }

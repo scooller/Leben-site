@@ -198,6 +198,7 @@ class SyncPlantsAction
             }
 
             Log::info("Sincronización completada. {$synced} nuevas plantas, {$updated} actualizadas, {$skipped} sin proyecto o sin proyecto local");
+            \App\Support\ApiCache::flushAll();
 
             return [
                 'success' => true,

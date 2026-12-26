@@ -6,6 +6,7 @@ use App\Enums\PaymentStatus;
 use App\Jobs\SyncPlantsJob;
 use App\Models\Payment;
 use App\Services\FinMail\FinMailNotificationService;
+use App\Support\ApiCache;
 
 class PaymentObserver
 {
@@ -14,6 +15,8 @@ class PaymentObserver
         if (! $payment->wasChanged('status')) {
             return;
         }
+
+        ApiCache::bump();
 
         $currentStatus = $payment->status instanceof PaymentStatus
             ? $payment->status

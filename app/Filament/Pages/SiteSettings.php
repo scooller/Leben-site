@@ -2,6 +2,7 @@
 
 namespace App\Filament\Pages;
 
+use App\Filament\Actions\ClearApiCacheAction;
 use App\Filament\Actions\SyncFromProductionAction;
 use App\Filament\Actions\SyncPlantsAction;
 use App\Filament\Actions\SyncProjectsAction;
@@ -1897,6 +1898,7 @@ class SiteSettings extends Page implements HasForms
     protected function getHeaderActions(): array
     {
         return [
+            ClearApiCacheAction::make(),
             SyncFromProductionAction::make(),
             Action::make('connect_salesforce')
                 ->label('Conectar con Salesforce')

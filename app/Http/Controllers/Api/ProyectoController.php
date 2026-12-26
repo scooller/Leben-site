@@ -7,6 +7,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Asesor;
 use App\Models\Plant;
 use App\Models\Proyecto;
+use App\Support\ApiCache;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
@@ -29,6 +30,8 @@ class ProyectoController extends Controller
     private array $defaultFields = [
         'id',
         'name',
+        'slug',
+        'tipo',
         'direccion',
         'comuna',
         'region',
@@ -102,126 +105,139 @@ class ProyectoController extends Controller
      */
     public function index(Request $request): JsonResponse
     {
-        $query = Proyecto::query()->where('is_active', true);
+        $queryParams = $request->except(['_cv', 'fresh']);
+        ksort($queryParams);
+        $cacheKey = 'proyectos_index:'.md5(json_encode($queryParams));
 
-        // Filtros opcionales
-        if (filled($request->input('zona'))) {
-            $query->where('zona', strtolower(trim((string) $request->input('zona'))));
-        }
+        $fetchPayload = function () use ($request): array {
+            $query = Proyecto::query()->where('is_active', true);
 
-        if (filled($request->input('region'))) {
-            $query->where('region', $request->input('region'));
-        }
-
-        if (filled($request->input('comuna'))) {
-            $query->where('comuna', $request->input('comuna'));
-        }
-
-        if (filled($request->input('etapa'))) {
-            $etapa = Proyecto::normalizeEtapa($request->input('etapa'));
-
-            if ($etapa !== null) {
-                $query->where('etapa', $etapa);
+            // Filtros opcionales
+            if (filled($request->input('zona'))) {
+                $query->where('zona', strtolower(trim((string) $request->input('zona'))));
             }
-        }
 
-        if (filled($request->input('q'))) {
-            $term = trim((string) $request->input('q'));
+            if (filled($request->input('region'))) {
+                $query->where('region', $request->input('region'));
+            }
 
-            $query->where(function ($subQuery) use ($term): void {
-                $subQuery
-                    ->where('name', 'like', "%{$term}%")
-                    ->orWhere('comuna', 'like', "%{$term}%")
-                    ->orWhere('region', 'like', "%{$term}%")
-                    ->orWhere('direccion', 'like', "%{$term}%");
-            });
-        }
+            if (filled($request->input('comuna'))) {
+                $query->where('comuna', $request->input('comuna'));
+            }
 
-        $entregaInmediata = $this->normalizeBoolean($request->input('entrega_inmediata'));
-        if ($entregaInmediata !== null) {
-            $query->where('entrega_inmediata', $entregaInmediata);
-        }
+            if (filled($request->input('etapa'))) {
+                $etapa = Proyecto::normalizeEtapa($request->input('etapa'));
 
-        $isFeatured = $this->normalizeBoolean($request->input('is_featured') ?? $request->input('destacado'));
-        if ($isFeatured !== null) {
-            $query->where('is_featured', $isFeatured);
-        }
+                if ($etapa !== null) {
+                    $query->where('etapa', $etapa);
+                }
+            }
 
-        $tipoValues = $this->normalizeInputValues($request->input('tipo'));
-        if (count($tipoValues) > 0) {
-            $query->where(function ($subQuery) use ($tipoValues): void {
-                foreach ($tipoValues as $tipo) {
+            if (filled($request->input('q'))) {
+                $term = trim((string) $request->input('q'));
+
+                $query->where(function ($subQuery) use ($term): void {
                     $subQuery
-                        ->orWhereJsonContains('tipo', $tipo)
-                        ->orWhere('tipo', $tipo);
+                        ->where('name', 'like', "%{$term}%")
+                        ->orWhere('comuna', 'like', "%{$term}%")
+                        ->orWhere('region', 'like', "%{$term}%")
+                        ->orWhere('direccion', 'like', "%{$term}%");
+                });
+            }
+
+            $entregaInmediata = $this->normalizeBoolean($request->input('entrega_inmediata'));
+            if ($entregaInmediata !== null) {
+                $query->where('entrega_inmediata', $entregaInmediata);
+            }
+
+            $isFeatured = $this->normalizeBoolean($request->input('is_featured') ?? $request->input('destacado'));
+            if ($isFeatured !== null) {
+                $query->where('is_featured', $isFeatured);
+            }
+
+            $tipoValues = $this->normalizeInputValues($request->input('tipo'));
+            if (count($tipoValues) > 0) {
+                $query->where(function ($subQuery) use ($tipoValues): void {
+                    foreach ($tipoValues as $tipo) {
+                        $subQuery
+                            ->orWhereJsonContains('tipo', $tipo)
+                            ->orWhere('tipo', $tipo);
+                    }
+                });
+            }
+
+            $requestedFields = $this->resolveRequestedFields($request);
+            $computedFields = array_intersect(['project_image_id', 'precio_desde', 'tipologias'], $requestedFields);
+            $databaseFields = array_diff($requestedFields, $computedFields);
+
+            $needsPlantSummary = count(array_intersect(['precio_desde', 'tipologias'], $computedFields)) > 0;
+            $hideSalesforceId = false;
+            if ($needsPlantSummary && ! in_array('salesforce_id', $databaseFields, true)) {
+                $databaseFields[] = 'salesforce_id';
+                $hideSalesforceId = true;
+            }
+
+            if (count($databaseFields) > 0) {
+                $query->select($databaseFields);
+            }
+
+            if ($request->boolean('include_details')) {
+                $query->with(['detail.amenities', 'detail.pois', 'detail.galleries']);
+            }
+
+            $query->orderBy('sort_order', 'asc')->orderBy('id', 'asc');
+
+            $perPage = (int) $request->input('perPage', 15);
+            $proyectos = $query->paginate(max(1, min($perPage, 100)));
+
+            $discountFields = array_intersect(
+                ['descuento_defecto_cotizacion_web', 'descuento_maximo_unidad', 'descuento_iva'],
+                $requestedFields,
+            );
+
+            $plantSummaries = $needsPlantSummary
+                ? $this->batchPlantSummaries($proyectos->getCollection()->pluck('salesforce_id')->filter()->values()->all())
+                : [];
+
+            $proyectos->transform(function (Proyecto $proyecto) use ($computedFields, $discountFields, $plantSummaries, $hideSalesforceId): array {
+                $data = $proyecto->toArray();
+
+                if (! empty($data['entrega_inmediata'])) {
+                    $data['etapa'] = 'Entrega inmediata';
                 }
+
+                foreach ($computedFields as $field) {
+                    if ($field === 'project_image_id') {
+                        $data['project_image_id'] = $proyecto->project_image_id;
+                    } elseif ($field === 'precio_desde') {
+                        $data['precio_desde'] = $plantSummaries[$proyecto->salesforce_id]['precio_desde'] ?? null;
+                    } elseif ($field === 'tipologias') {
+                        $data['tipologias'] = $plantSummaries[$proyecto->salesforce_id]['tipologias'] ?? [];
+                    }
+                }
+
+                foreach ($discountFields as $field) {
+                    if (array_key_exists($field, $data) && $data[$field] === null) {
+                        $data[$field] = 0;
+                    }
+                }
+
+                if ($hideSalesforceId) {
+                    unset($data['salesforce_id']);
+                }
+
+                return $data;
             });
-        }
 
-        $requestedFields = $this->resolveRequestedFields($request);
-        $computedFields = array_intersect(['project_image_id', 'precio_desde', 'tipologias'], $requestedFields);
-        $databaseFields = array_diff($requestedFields, $computedFields);
+            return $proyectos->toArray();
+        };
 
-        $needsPlantSummary = count(array_intersect(['precio_desde', 'tipologias'], $computedFields)) > 0;
-        $hideSalesforceId = false;
-        if ($needsPlantSummary && ! in_array('salesforce_id', $databaseFields, true)) {
-            $databaseFields[] = 'salesforce_id';
-            $hideSalesforceId = true;
-        }
+        $payload = $request->boolean('fresh')
+            ? $fetchPayload()
+            : ApiCache::remember($cacheKey, now()->addMinutes(15), $fetchPayload);
 
-        if (count($databaseFields) > 0) {
-            $query->select($databaseFields);
-        }
-
-        if ($request->boolean('include_details')) {
-            $query->with(['detail.amenities', 'detail.pois', 'detail.galleries']);
-        }
-
-        $query->orderBy('sort_order', 'asc')->orderBy('id', 'asc');
-
-        $perPage = (int) $request->input('perPage', 15);
-        $proyectos = $query->paginate(max(1, min($perPage, 100)));
-
-        $discountFields = array_intersect(
-            ['descuento_defecto_cotizacion_web', 'descuento_maximo_unidad', 'descuento_iva'],
-            $requestedFields,
-        );
-
-        $plantSummaries = $needsPlantSummary
-            ? $this->batchPlantSummaries($proyectos->getCollection()->pluck('salesforce_id')->filter()->values()->all())
-            : [];
-
-        $proyectos->transform(function (Proyecto $proyecto) use ($computedFields, $discountFields, $plantSummaries, $hideSalesforceId): array {
-            $data = $proyecto->toArray();
-
-            if (! empty($data['entrega_inmediata'])) {
-                $data['etapa'] = 'Entrega inmediata';
-            }
-
-            foreach ($computedFields as $field) {
-                if ($field === 'project_image_id') {
-                    $data['project_image_id'] = $proyecto->project_image_id;
-                } elseif ($field === 'precio_desde') {
-                    $data['precio_desde'] = $plantSummaries[$proyecto->salesforce_id]['precio_desde'] ?? null;
-                } elseif ($field === 'tipologias') {
-                    $data['tipologias'] = $plantSummaries[$proyecto->salesforce_id]['tipologias'] ?? [];
-                }
-            }
-
-            foreach ($discountFields as $field) {
-                if (array_key_exists($field, $data) && $data[$field] === null) {
-                    $data[$field] = 0;
-                }
-            }
-
-            if ($hideSalesforceId) {
-                unset($data['salesforce_id']);
-            }
-
-            return $data;
-        });
-
-        return response()->json($proyectos);
+        return response()->json($payload)
+            ->header('Cache-Control', 'no-cache, must-revalidate, max-age=0');
     }
 
     /**

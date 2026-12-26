@@ -174,6 +174,8 @@ class ProductionSyncService
             $tracker->addLog($syncId, 'Sincronización de plantas omitida por selección.');
         }
 
+        \App\Support\ApiCache::flushAll();
+
         return [
             'site_settings' => $siteSettingsStatus,
             'advisors' => $advisorsResult,

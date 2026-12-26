@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\ContentPages\Pages;
 
+use App\Filament\Actions\ClearApiCacheAction;
 use App\Filament\Resources\ContentPages\ContentPageResource;
 use App\Models\Page;
 use Filament\Actions\Action;
@@ -15,6 +16,7 @@ class EditContentPage extends EditRecord
     protected function getHeaderActions(): array
     {
         return [
+            ClearApiCacheAction::make(),
             Action::make('viewPage')
                 ->label('Ver página')
                 ->icon('heroicon-m-arrow-top-right-on-square')

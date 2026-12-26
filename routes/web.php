@@ -679,7 +679,7 @@ Route::match(['GET', 'HEAD'], '/.well-known/poppy.json', function () {
         'auth' => [
             'issuer' => $baseUrl,
         ],
-        'web' => new \stdClass(),
+        'web' => new \stdClass,
         'apis' => [
             [
                 'name' => 'catalog-api',
@@ -947,3 +947,20 @@ Route::prefix('salesforce')->name('salesforce.')->group(function () {
     Route::get('callback', [\App\Http\Controllers\SalesforceOAuthController::class, 'callback'])
         ->name('callback');
 });
+
+// Acción rápida en barra superior de Filament para invalidar el caché API
+Route::post('/admin/clear-api-cache', function () {
+    $version = \App\Support\ApiCache::flushAll();
+
+    \Filament\Notifications\Notification::make()
+        ->success()
+        ->title('Caché invalidado')
+        ->body("Caché API actualizado (v{$version}). Los sitios React cargarán los datos nuevos de inmediato.")
+        ->send();
+
+    return back();
+})->middleware([
+    'web',
+    \Filament\Http\Middleware\Authenticate::class,
+    \App\Http\Middleware\EnsureMarketingPanelAccess::class,
+])->name('filament.admin.clear-api-cache');

@@ -96,6 +96,15 @@ Route::prefix('v1')->group(function () {
         ]);
     });
 
+    // Versión de caché API para invalidación instantánea en frontends React
+    Route::get('/cache-version', function () {
+        return response()->json([
+            'cache_version' => App\Support\ApiCache::version(),
+        ])->header('Cache-Control', 'no-store, no-cache, must-revalidate, max-age=0')
+            ->header('Pragma', 'no-cache')
+            ->header('Expires', '0');
+    });
+
     // Configuración del sitio
     Route::get('/site-config', function (Request $request) {
         $isPrivate = filled($request->bearerToken())
@@ -108,14 +117,19 @@ Route::prefix('v1')->group(function () {
                 ->header('Expires', '0');
         }
 
-        $payload = Illuminate\Support\Facades\Cache::remember(
-            'site_config_public',
-            now()->addMinutes(5),
-            static fn (): array => App\Models\SiteSetting::forFrontend()
-        );
+        if ($request->boolean('fresh')) {
+            Illuminate\Support\Facades\Cache::forget('site_config_public');
+            $payload = App\Models\SiteSetting::forFrontend();
+        } else {
+            $payload = App\Support\ApiCache::remember(
+                'site_config_public',
+                now()->addMinutes(15),
+                static fn (): array => App\Models\SiteSetting::forFrontend()
+            );
+        }
 
         return response()->json($payload)
-            ->header('Cache-Control', 'public, max-age=60, stale-while-revalidate=300');
+            ->header('Cache-Control', 'no-cache, must-revalidate, max-age=0');
     });
 
     // Contacto público

@@ -81,13 +81,28 @@ class AppServiceProvider extends ServiceProvider
 
         $sanctumTokenModel::observe(PersonalAccessTokenObserver::class);
 
-        \App\Models\Page::observe(\App\Observers\ContentCacheObserver::class);
-        \App\Models\PageSection::observe(\App\Observers\ContentCacheObserver::class);
-        \App\Models\Proyecto::observe(\App\Observers\ContentCacheObserver::class);
-        \App\Models\ProjectDetail::observe(\App\Observers\ContentCacheObserver::class);
-        \App\Models\Menu::observe(\App\Observers\ContentCacheObserver::class);
-        \App\Models\MenuItem::observe(\App\Observers\ContentCacheObserver::class);
-        \App\Models\SiteSetting::observe(\App\Observers\ContentCacheObserver::class);
+        $cacheObserver = \App\Observers\ContentCacheObserver::class;
+
+        \App\Models\Page::observe($cacheObserver);
+        \App\Models\PageSection::observe($cacheObserver);
+        \App\Models\Proyecto::observe($cacheObserver);
+        \App\Models\ProjectDetail::observe($cacheObserver);
+        \App\Models\ProjectAmenity::observe($cacheObserver);
+        \App\Models\ProjectPoi::observe($cacheObserver);
+        \App\Models\ProjectGallery::observe($cacheObserver);
+        \App\Models\Plant::observe($cacheObserver);
+        \App\Models\Asesor::observe($cacheObserver);
+        \App\Models\Menu::observe($cacheObserver);
+        \App\Models\MenuItem::observe($cacheObserver);
+        \App\Models\SiteSetting::observe($cacheObserver);
+        \App\Models\Broker::observe($cacheObserver);
+        \App\Models\BrokerCategory::observe($cacheObserver);
+        \App\Models\BrokerBenefit::observe($cacheObserver);
+        \App\Models\BrokerAlliance::observe($cacheObserver);
+        \App\Models\BrokerEvent::observe($cacheObserver);
+        \App\Models\BrokerGallery::observe($cacheObserver);
+        \App\Models\BrokerGalleryItem::observe($cacheObserver);
+        \Awcodes\Curator\Models\Media::observe($cacheObserver);
 
         if (class_exists(\BinaryBuilds\CommandRunner\Models\CommandRun::class)) {
             \BinaryBuilds\CommandRunner\Models\CommandRun::observe(CommandRunObserver::class);

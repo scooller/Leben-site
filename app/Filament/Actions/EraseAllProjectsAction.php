@@ -45,6 +45,8 @@ class EraseAllProjectsAction
                 Proyecto::query()->delete();
             });
 
+            \App\Support\ApiCache::flushAll();
+
             BusinessActivityLogger::logMassDeletion('proyectos', $count);
 
             return [

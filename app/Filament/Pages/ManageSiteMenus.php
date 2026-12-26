@@ -2,7 +2,9 @@
 
 namespace App\Filament\Pages;
 
+use App\Filament\Actions\ClearApiCacheAction;
 use App\Models\Menu;
+use App\Support\ApiCache;
 use BackedEnum;
 use Filament\Forms\Components\Repeater;
 use Filament\Forms\Components\Select;
@@ -18,7 +20,6 @@ use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Cache;
-use Throwable;
 use UnitEnum;
 
 class ManageSiteMenus extends Page implements HasForms
@@ -230,6 +231,13 @@ class ManageSiteMenus extends Page implements HasForms
         ];
     }
 
+    protected function getHeaderActions(): array
+    {
+        return [
+            ClearApiCacheAction::make(),
+        ];
+    }
+
     public function save(): void
     {
         $formData = $this->form->getState();
@@ -266,10 +274,7 @@ class ManageSiteMenus extends Page implements HasForms
             Cache::forget("menu_location_{$location}");
         }
 
-        try {
-            Cache::tags(['menus'])->flush();
-        } catch (Throwable) {
-        }
+        ApiCache::flushAll();
 
         Notification::make()
             ->title('Menús guardados exitosamente')

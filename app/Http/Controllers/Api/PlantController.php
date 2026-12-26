@@ -8,6 +8,7 @@ use App\Models\Asesor;
 use App\Models\Plant;
 use App\Models\Proyecto;
 use App\Models\SiteSetting;
+use App\Support\ApiCache;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
@@ -496,104 +497,110 @@ class PlantController extends Controller
 
     public function locationFilters(): JsonResponse
     {
-        $projects = Proyecto::query()
-            ->where('is_active', true)
-            ->whereHas('plantas', function ($plantsQuery) {
-                $plantsQuery->where('is_active', true);
-            })
-            ->get(['region', 'comuna', 'etapa', 'entrega_inmediata']);
+        $fetchPayload = static function (): array {
+            $projects = Proyecto::query()
+                ->where('is_active', true)
+                ->whereHas('plantas', function ($plantsQuery) {
+                    $plantsQuery->where('is_active', true);
+                })
+                ->get(['region', 'comuna', 'etapa', 'entrega_inmediata']);
 
-        $orientaciones = Plant::query()
-            ->where('is_active', true)
-            ->whereHas('proyecto', function ($projectQuery) {
-                $projectQuery->where('is_active', true);
-            })
-            ->pluck('orientacion')
-            ->map(static fn (mixed $orientacion): string => trim((string) $orientacion))
-            ->filter(static fn (string $orientacion): bool => $orientacion !== '')
-            ->unique()
-            ->sort(SORT_NATURAL | SORT_FLAG_CASE)
-            ->values();
+            $distinctAttributes = Plant::query()
+                ->where('is_active', true)
+                ->whereHas('proyecto', function ($projectQuery) {
+                    $projectQuery->where('is_active', true);
+                })
+                ->select(['orientacion', 'tipo_producto', 'piso'])
+                ->distinct()
+                ->get();
 
-        $tiposProducto = Plant::query()
-            ->where('is_active', true)
-            ->whereHas('proyecto', function ($projectQuery) {
-                $projectQuery->where('is_active', true);
-            })
-            ->pluck('tipo_producto')
-            ->map(static fn (mixed $tipoProducto): string => trim((string) $tipoProducto))
-            ->filter(static fn (string $tipoProducto): bool => $tipoProducto !== '')
-            ->unique()
-            ->sort(SORT_NATURAL | SORT_FLAG_CASE)
-            ->values();
+            $orientaciones = $distinctAttributes
+                ->pluck('orientacion')
+                ->map(static fn (mixed $orientacion): string => trim((string) $orientacion))
+                ->filter(static fn (string $orientacion): bool => $orientacion !== '')
+                ->unique()
+                ->sort(SORT_NATURAL | SORT_FLAG_CASE)
+                ->values();
 
-        $pisos = Plant::query()
-            ->where('is_active', true)
-            ->whereHas('proyecto', function ($projectQuery) {
-                $projectQuery->where('is_active', true);
-            })
-            ->pluck('piso')
-            ->map(static fn (mixed $piso): string => trim((string) $piso))
-            ->filter(static fn (string $piso): bool => $piso !== '')
-            ->unique()
-            ->sort(SORT_NATURAL | SORT_FLAG_CASE)
-            ->values();
+            $tiposProducto = $distinctAttributes
+                ->pluck('tipo_producto')
+                ->map(static fn (mixed $tipoProducto): string => trim((string) $tipoProducto))
+                ->filter(static fn (string $tipoProducto): bool => $tipoProducto !== '')
+                ->unique()
+                ->sort(SORT_NATURAL | SORT_FLAG_CASE)
+                ->values();
 
-        $regions = $projects
-            ->pluck('region')
-            ->map(static fn (mixed $region): string => trim((string) $region))
-            ->filter(static fn (string $region): bool => $region !== '')
-            ->unique()
-            ->sort(SORT_NATURAL | SORT_FLAG_CASE)
-            ->values();
+            $pisos = $distinctAttributes
+                ->pluck('piso')
+                ->map(static fn (mixed $piso): string => trim((string) $piso))
+                ->filter(static fn (string $piso): bool => $piso !== '')
+                ->unique()
+                ->sort(SORT_NATURAL | SORT_FLAG_CASE)
+                ->values();
 
-        $comunas = $projects
-            ->pluck('comuna')
-            ->map(static fn (mixed $comuna): string => trim((string) $comuna))
-            ->filter(static fn (string $comuna): bool => $comuna !== '')
-            ->unique()
-            ->sort(SORT_NATURAL | SORT_FLAG_CASE)
-            ->values();
+            $regions = $projects
+                ->pluck('region')
+                ->map(static fn (mixed $region): string => trim((string) $region))
+                ->filter(static fn (string $region): bool => $region !== '')
+                ->unique()
+                ->sort(SORT_NATURAL | SORT_FLAG_CASE)
+                ->values();
 
-        $comunasByRegion = $projects
-            ->map(function (Proyecto $proyecto): array {
-                return [
-                    'region' => trim((string) $proyecto->region),
-                    'comuna' => trim((string) $proyecto->comuna),
-                ];
-            })
-            ->filter(static fn (array $entry): bool => $entry['region'] !== '' && $entry['comuna'] !== '')
-            ->groupBy('region')
-            ->map(function ($entries) {
-                return collect($entries)
-                    ->pluck('comuna')
-                    ->unique()
-                    ->sort(SORT_NATURAL | SORT_FLAG_CASE)
-                    ->values();
-            });
+            $comunas = $projects
+                ->pluck('comuna')
+                ->map(static fn (mixed $comuna): string => trim((string) $comuna))
+                ->filter(static fn (string $comuna): bool => $comuna !== '')
+                ->unique()
+                ->sort(SORT_NATURAL | SORT_FLAG_CASE)
+                ->values();
 
-        $entregas = $projects
-            ->map(static function (Proyecto $project): string {
-                if ($project->entrega_inmediata) {
-                    return 'Entrega inmediata';
-                }
+            $comunasByRegion = $projects
+                ->map(function (Proyecto $proyecto): array {
+                    return [
+                        'region' => trim((string) $proyecto->region),
+                        'comuna' => trim((string) $proyecto->comuna),
+                    ];
+                })
+                ->filter(static fn (array $entry): bool => $entry['region'] !== '' && $entry['comuna'] !== '')
+                ->groupBy('region')
+                ->map(function ($entries) {
+                    return collect($entries)
+                        ->pluck('comuna')
+                        ->unique()
+                        ->sort(SORT_NATURAL | SORT_FLAG_CASE)
+                        ->values();
+                });
 
-                return trim((string) (Proyecto::etapaLabel($project->etapa) ?? ''));
-            })
-            ->filter(static fn (string $etapa): bool => $etapa !== '')
-            ->unique()
-            ->sort(SORT_NATURAL | SORT_FLAG_CASE)
-            ->values();
+            $entregas = $projects
+                ->map(static function (Proyecto $project): string {
+                    if ($project->entrega_inmediata) {
+                        return 'Entrega inmediata';
+                    }
 
-        return $this->noStoreJson([
-            'regions' => $regions,
-            'comunas' => $comunas,
-            'comunas_by_region' => $comunasByRegion,
-            'orientaciones' => $orientaciones,
-            'tipos_producto' => $tiposProducto,
-            'pisos' => $pisos,
-            'entregas' => $entregas,
-        ]);
+                    return trim((string) (Proyecto::etapaLabel($project->etapa) ?? ''));
+                })
+                ->filter(static fn (string $etapa): bool => $etapa !== '')
+                ->unique()
+                ->sort(SORT_NATURAL | SORT_FLAG_CASE)
+                ->values();
+
+            return [
+                'regions' => $regions->all(),
+                'comunas' => $comunas->all(),
+                'comunas_by_region' => $comunasByRegion->map(fn ($c) => $c->all())->all(),
+                'orientaciones' => $orientaciones->all(),
+                'tipos_producto' => $tiposProducto->all(),
+                'pisos' => $pisos->all(),
+                'entregas' => $entregas->all(),
+            ];
+        };
+
+        $payload = request()->boolean('fresh')
+            ? $fetchPayload()
+            : ApiCache::remember('plant_location_filters', now()->addMinutes(15), $fetchPayload);
+
+        return response()->json($payload)
+            ->header('Cache-Control', 'no-cache, must-revalidate, max-age=0');
     }
 
     private function noStoreJson(mixed $payload, int $status = 200): JsonResponse

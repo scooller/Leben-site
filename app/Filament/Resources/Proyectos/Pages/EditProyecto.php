@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\Proyectos\Pages;
 
+use App\Filament\Actions\ClearApiCacheAction;
 use App\Filament\Resources\ProyectoResource;
 use App\Models\ProjectDetail;
 use App\Models\Proyecto;
@@ -73,6 +74,7 @@ class EditProyecto extends EditRecord
     protected function getHeaderActions(): array
     {
         return [
+            ClearApiCacheAction::make(),
             Action::make('saveHeader')
                 ->label('Guardar')
                 ->icon('heroicon-m-check')

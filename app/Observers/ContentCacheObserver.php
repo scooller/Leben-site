@@ -6,9 +6,13 @@ use App\Models\Menu;
 use App\Models\MenuItem;
 use App\Models\Page;
 use App\Models\PageSection;
+use App\Models\ProjectAmenity;
 use App\Models\ProjectDetail;
+use App\Models\ProjectGallery;
+use App\Models\ProjectPoi;
 use App\Models\Proyecto;
 use App\Models\SiteSetting;
+use App\Support\ApiCache;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Cache;
 
@@ -41,6 +45,10 @@ class ContentCacheObserver
             if ($model->project) {
                 $this->clearProjectContentCache($model->project);
             }
+        } elseif ($model instanceof ProjectAmenity || $model instanceof ProjectPoi || $model instanceof ProjectGallery) {
+            if ($model->detail?->project) {
+                $this->clearProjectContentCache($model->detail->project);
+            }
         } elseif ($model instanceof Menu) {
             Cache::forget("menu_location_{$model->location}");
             Cache::forget('menus_all_by_location');
@@ -53,6 +61,8 @@ class ContentCacheObserver
             Cache::forget('site_settings_current');
             Cache::forget('site_config_public');
         }
+
+        ApiCache::bump();
     }
 
     private function clearProjectContentCache(Proyecto $proyecto): void

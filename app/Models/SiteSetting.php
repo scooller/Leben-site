@@ -419,7 +419,7 @@ class SiteSetting extends Model
         $extraParams = [];
         if (is_array($extraSettings['utm_extra_params'] ?? null)) {
             foreach ($extraSettings['utm_extra_params'] as $item) {
-                if (!is_array($item)) {
+                if (! is_array($item)) {
                     continue;
                 }
                 $key = trim((string) ($item['key'] ?? ''));
@@ -437,7 +437,7 @@ class SiteSetting extends Model
         $rules = [];
         if (is_array($extraSettings['utm_rules'] ?? null)) {
             foreach ($extraSettings['utm_rules'] as $rule) {
-                if (!is_array($rule)) {
+                if (! is_array($rule)) {
                     continue;
                 }
                 $contains = trim((string) ($rule['contains'] ?? ''));
@@ -453,12 +453,12 @@ class SiteSetting extends Model
 
         $allowedTriggers = ['pageview', 'click', 'submit', 'js'];
         $rawEvents = $extraSettings['utm_custom_events'] ?? null;
-        if (!is_array($rawEvents) || $rawEvents === []) {
+        if (! is_array($rawEvents) || $rawEvents === []) {
             $customEvents = self::DEFAULT_UTM_EVENTS;
         } else {
             $customEvents = [];
             foreach ($rawEvents as $ev) {
-                if (!is_array($ev)) {
+                if (! is_array($ev)) {
                     continue;
                 }
                 $name = trim((string) ($ev['event_name'] ?? ''));
@@ -606,13 +606,13 @@ class SiteSetting extends Model
 
         $mostrarPlantas = (bool) ($settings->mostrar_plantas ?? true);
 
-        if (!$mostrarPlantas && $isPreviewAuthorized) {
+        if (! $mostrarPlantas && $isPreviewAuthorized) {
             $mostrarPlantas = true;
         }
 
         $extraSettings = is_array($settings->extra_settings) ? $settings->extra_settings : [];
         $resolveMedia = static function ($rawMediaId): ?Media {
-            if (!$rawMediaId) {
+            if (! $rawMediaId) {
                 return null;
             }
 
@@ -632,7 +632,7 @@ class SiteSetting extends Model
                 $rawMediaId = $rawMediaId->id ?? null;
             }
 
-            if (!$rawMediaId) {
+            if (! $rawMediaId) {
                 return null;
             }
 
@@ -658,7 +658,7 @@ class SiteSetting extends Model
                 $url = $resolveMedia($rawMediaId)?->url;
             }
 
-            if (!$url) {
+            if (! $url) {
                 return null;
             }
 
@@ -712,6 +712,7 @@ class SiteSetting extends Model
         }
 
         return [
+            'cache_version' => \App\Support\ApiCache::version(),
             'site_name' => $settings->site_name,
             'site_description' => $settings->site_description,
             'site_url' => $settings->site_url,
@@ -896,7 +897,7 @@ class SiteSetting extends Model
             ],
             'plants_per_page' => (int) ($settings->plants_per_page ?? 12),
             'plants_default_order' => $extraSettings['plants_default_order'] ?? 'discounts',
-            'maintenance_mode' => $settings->maintenance_mode && !$isPreviewAuthorized,
+            'maintenance_mode' => $settings->maintenance_mode && ! $isPreviewAuthorized,
             'maintenance_message' => $settings->maintenance_message,
             'featured_project' => $featuredProject,
             'news_of_month' => $newsOfMonth,
@@ -956,7 +957,7 @@ class SiteSetting extends Model
 
     public function isChannelEligibleForSaleUtmCampaign(?ContactChannel $channel): bool
     {
-        if ($channel === null || !(bool) $this->evento_sale) {
+        if ($channel === null || ! (bool) $this->evento_sale) {
             return false;
         }
 

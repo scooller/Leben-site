@@ -1043,10 +1043,14 @@ function Home({ onNavigate, currentPath }) {
     mapPlant,
   ]);
 
-  // Cargar plantas cuando cambian los filtros
+  // Cargar plantas cuando cambian los filtros (espera config en cold load para evitar doble request con evento_sale)
   useEffect(() => {
+    if (configLoading && !config) {
+      return;
+    }
+
     loadPlants();
-  }, [loadPlants]);
+  }, [loadPlants, configLoading, config]);
 
   const handleSelectPlantDetail = useCallback((plant) => {
     if (!plant) {
