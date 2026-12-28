@@ -2,6 +2,11 @@
 
 Todos los cambios relevantes de este proyecto serán documentados en este archivo.
 
+## [1.25.4] - 2026-12-28
+
+### Changed
+- `database/seeders/BrokersPageSeeder.php`: sincronizado con los últimos textos y estructura de `GET /api/v1/pages/brokers` en `dev.ileben.cl` (`hero`, `benefits`, `tiers`, `kam` + ítem KAM, `registration`, `events`, `alliances`).
+
 ## [1.25.3] - 2026-12-28
 
 ### Changed

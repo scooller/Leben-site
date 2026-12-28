@@ -10,9 +10,9 @@ class BrokersPageSeeder extends Seeder
     {
         InitialPagesSeeder::seedPage([
             'slug' => 'brokers',
-            'title' => '<small>Si eres Broker inmobiliario</small>¡Transfórmate en un nuevo partner Leben!',
-            'subtitle' => 'Descubre las ventajas de vender departamentos con una marca que te respalda',
-            'badge' => 'Círculo Leben',
+            'title' => 'Si eres Broker inmobiliario',
+            'subtitle' => null,
+            'badge' => null,
             'hero_image_url' => '/images/brokers/hero-brokers.jpg',
             'hero_video_url' => null,
             'seo_title' => 'Red de Brokers Inmobiliarios | Inmobiliaria Leben',
@@ -23,13 +23,13 @@ class BrokersPageSeeder extends Seeder
             'sections' => [
                 [
                     'section_key' => 'hero',
-                    'title' => '<small>Si eres Broker inmobiliario</small>¡Transfórmate en un nuevo partner Leben!',
-                    'subtitle' => 'Descubre las ventajas de vender departamentos con una marca que te respalda',
+                    'title' => '<small>¿Eres broker o te gusta vender departamentos?</small>¡Transfórmate en nuestro nuevo partner!',
+                    'subtitle' => null,
                     'eyebrow' => null,
                     'type' => 'custom',
                     'sort_order' => 1,
                     'is_active' => true,
-                    'content' => null,
+                    'content' => '<p>Súmate al círculo de brokers de Leben y escala hacia ventajas cada vez más exclusivas en cada categoría.</p>',
                     'data' => [
                         'cta_text' => 'Postula ahora',
                         'cta_href' => '#registro',
@@ -39,9 +39,9 @@ class BrokersPageSeeder extends Seeder
                 ],
                 [
                     'section_key' => 'benefits',
-                    'title' => 'Beneficios del círculo de <span class="text-danger">Brokers Leben</span>',
+                    'title' => 'Beneficios iniciales del programa de <span class="text-danger">partners</span>',
                     'subtitle' => null,
-                    'eyebrow' => 'Círculo Leben',
+                    'eyebrow' => 'Brokers de Leben',
                     'type' => 'features_list',
                     'sort_order' => 2,
                     'is_active' => true,
@@ -50,32 +50,32 @@ class BrokersPageSeeder extends Seeder
                         'image_url' => '/images/brokers/brokers-manager.jpg',
                         'items' => [
                             [
-                                'title' => 'Comisiones altamente competitivas en el mercado de corretaje.',
+                                'title' => 'Comisiones altamente competitivas en el mercado inmobiliario',
                                 'description' => null,
                                 'footnote' => 'percent',
                             ],
                             [
-                                'title' => 'Proyectos únicos con ubicaciones premium en el sur de Chile y Santiago.',
+                                'title' => 'Cartera de proyectos atractivos en Santiago y Sur de Chile',
                                 'description' => null,
                                 'footnote' => 'building',
                             ],
                             [
-                                'title' => 'Invitación a preventas y lanzamientos exclusivos.',
+                                'title' => 'Invitaciones a preventas y eventos exclusivos',
                                 'description' => null,
                                 'footnote' => 'bell',
                             ],
                             [
-                                'title' => 'Apoyo en la gestión durante cada etapa del proceso de venta.',
+                                'title' => 'Apoyo en la gestión durante cada etapa de la venta',
                                 'description' => null,
                                 'footnote' => 'user-check',
                             ],
                             [
-                                'title' => 'Respaldo de una inmobiliaria certificada por Best Place to Live.',
+                                'title' => 'Respaldo de una inmobiliaria certificada por Best Place to Live',
                                 'description' => null,
                                 'footnote' => 'award',
                             ],
                             [
-                                'title' => 'Premios al Mejor Broker: viajes e incentivos exclusivos por metas.',
+                                'title' => 'Premio al mejor broker 2026: pasajes + hotel para 2 personas por 8 días en Hawai',
                                 'description' => null,
                                 'footnote' => 'gift',
                             ],
@@ -84,7 +84,7 @@ class BrokersPageSeeder extends Seeder
                 ],
                 [
                     'section_key' => 'tiers',
-                    'title' => 'Categorías de Brokers Partner',
+                    'title' => 'Descubre todas nuestras categorías',
                     'subtitle' => 'Categorías diseñadas para potenciar tu gestión',
                     'eyebrow' => 'Beneficios Exclusivos',
                     'type' => 'cards_grid',
@@ -92,40 +92,18 @@ class BrokersPageSeeder extends Seeder
                     'is_active' => true,
                     'content' => null,
                     'data' => [
-                        'tiers' => [
-                            [
-                                'name' => 'Silver Partner',
-                                'volume' => 'Hasta 10.000 UF',
-                                'commission' => '2.0% + IVA',
-                                'payment_term' => '30 días posterior a emisión de factura',
-                                'perks' => ['Brochures digitales', 'Asesor dedicado'],
-                            ],
-                            [
-                                'name' => 'Gold Partner',
-                                'volume' => '10.000 a 15.000 UF',
-                                'commission' => '2.5% + IVA',
-                                'payment_term' => '20 días posterior a emisión de factura',
-                                'perks' => ['Renders 4K y material exclusivo', 'Eventos de lanzamiento privados', 'Asesor preferencial'],
-                            ],
-                            [
-                                'name' => 'Black Partner',
-                                'volume' => 'Sobre 15.000 UF',
-                                'commission' => '3.0% + IVA',
-                                'payment_term' => '15 días posterior a emisión de factura',
-                                'perks' => ['Comisión máxima', 'Soporte legal directo', 'Pre-venta exclusiva', 'Incentivos por metas'],
-                            ],
-                        ],
+                        'items' => [],
                     ],
                 ],
                 [
                     'section_key' => 'kam',
-                    'title' => '¿Cómo mantenerme o subir de categoría? Asesórate con tu KAM',
-                    'subtitle' => 'Key Account Manager',
+                    'title' => '¿Cómo mantenerte o subir de categoría?',
+                    'subtitle' => 'Asesórate con tu KAM',
                     'eyebrow' => 'KAM',
                     'type' => 'custom',
                     'sort_order' => 4,
                     'is_active' => true,
-                    'content' => '<p>Un KAM (Key Account Manager) de brokers gestiona y hace crecer la relación comercial con corredores o agencias externas que actúan como canal de venta.</p>',
+                    'content' => '<p>El KAM (Key Account Manager) es tu contacto interno de Leben para ayudarte a gestionar todo lo que necesites para ayudarte a cerrar la venta de un departamento.</p>',
                     'data' => [
                         'items' => [
                             [
