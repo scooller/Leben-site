@@ -2,6 +2,11 @@
 
 Todos los cambios relevantes de este proyecto serán documentados en este archivo.
 
+## [1.25.0] - 2026-12-28
+
+### Added
+- `app/Filament/Resources/ContentPages/Schemas/ContentPageForm.php`: agregado tipo de componente `modal` ("Modal (activado por enlace #clave)") en secciones CMS para enlazar desde botones usando `#<section_key>` (ej. `#modal_ejecutivo`).
+
 ## [1.24.2] - 2026-12-28
 
 ### Fixed

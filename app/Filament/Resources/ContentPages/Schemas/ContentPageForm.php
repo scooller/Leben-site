@@ -94,7 +94,7 @@ class ContentPageForm
                                         TextInput::make('section_key')
                                             ->label('Clave de Sección (key)')
                                             ->required()
-                                            ->helperText('ej: diferenciadores, testimonials, banner_cta, project_of_month, project_content, faq, tiers. En el home el orden de esta lista define el orden en la web.'),
+                                            ->helperText('ej: diferenciadores, testimonials, banner_cta, project_of_month, project_content, faq, tiers, modal_ejecutivo. Para tipo Modal, enlaza desde cualquier botón usando #<clave> (ej: #modal_ejecutivo).'),
 
                                         Select::make('type')
                                             ->label('Tipo de Componente')
@@ -103,6 +103,7 @@ class ContentPageForm
                                                 'cards_grid' => 'Grilla de Tarjetas',
                                                 'faq_accordion' => 'Acordeón de Preguntas Frecuentes',
                                                 'banner_cta' => 'Banner de Llamado a la Acción',
+                                                'modal' => 'Modal (activado por enlace #clave)',
                                                 'custom' => 'Contenido Personalizado / Libre',
                                             ])
                                             ->default('custom')
