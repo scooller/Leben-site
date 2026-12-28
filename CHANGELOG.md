@@ -2,6 +2,14 @@
 
 Todos los cambios relevantes de este proyecto serán documentados en este archivo.
 
+## [1.24.0] - 2026-12-28
+
+### Added
+- `app/Filament/Resources/ContentPages/Schemas/ContentPageForm.php`: agregados campos opcionales `data.secondary_cta_text` ("Texto del Botón / Enlace Secundario") y `data.secondary_cta_href` ("Enlace Secundario") en el Repeater de secciones de páginas CMS, más `helperText` en `subtitle` aclarando su uso como línea en cursiva en el Hero de Invest.
+
+### Fixed
+- `tests/Feature/Api/ProyectoApiFiltersTest.php`: actualizada proyección de campos por defecto para incluir `slug` y `tipo`.
+
 ## [1.23.0] - 2026-12-26
 
 ### Added

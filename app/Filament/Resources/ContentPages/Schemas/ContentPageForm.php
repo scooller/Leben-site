@@ -44,6 +44,7 @@ class ContentPageForm
 
                                         TextInput::make('subtitle')
                                             ->label('Subtítulo')
+                                            ->helperText('Subtítulo de la sección (en el Hero de Invest se muestra en cursiva debajo del título).')
                                             ->nullable(),
 
                                         TextInput::make('badge')
@@ -113,6 +114,7 @@ class ContentPageForm
 
                                         TextInput::make('subtitle')
                                             ->label('Subtítulo')
+                                            ->helperText('Subtítulo de la sección (en el Hero de Invest se muestra en cursiva debajo del título).')
                                             ->nullable(),
 
                                         TextInput::make('eyebrow')
@@ -135,6 +137,15 @@ class ContentPageForm
                                         TextInput::make('data.cta_href')
                                             ->label('Enlace del Botón (CTA)')
                                             ->placeholder('#formulario')
+                                            ->nullable(),
+
+                                        TextInput::make('data.secondary_cta_text')
+                                            ->label('Texto del Botón / Enlace Secundario (opcional)')
+                                            ->nullable(),
+
+                                        TextInput::make('data.secondary_cta_href')
+                                            ->label('Enlace Secundario (opcional)')
+                                            ->placeholder('#proyectos-invest')
                                             ->nullable(),
 
                                         CuratorPicker::make('data.image_id')
