@@ -2,6 +2,11 @@
 
 Todos los cambios relevantes de este proyecto serán documentados en este archivo.
 
+## [1.24.2] - 2026-12-28
+
+### Fixed
+- `database/migrations/2026_12_28_111427_expand_subtitle_column_on_pages_and_page_sections_tables.php`: cambiadas las columnas `pages.subtitle` y `page_sections.subtitle` de `VARCHAR(255)` a `TEXT` nullable para evitar `SQLSTATE[22001]` (error 1406) al guardar subtítulos largos en Filament.
+
 ## [1.24.1] - 2026-12-28
 
 ### Added
