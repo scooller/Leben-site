@@ -2,6 +2,11 @@
 
 Todos los cambios relevantes de este proyecto serán documentados en este archivo.
 
+## [1.25.1] - 2026-12-28
+
+### Changed
+- `app/Filament/Resources/ContentPages/Schemas/ContentPageForm.php`: actualizado `helperText` de `section_key` indicando que el orden del Repeater gobierna todas las páginas CMS y documentando la clave `proyectos_invest`.
+
 ## [1.25.0] - 2026-12-28
 
 ### Added

@@ -94,7 +94,7 @@ class ContentPageForm
                                         TextInput::make('section_key')
                                             ->label('Clave de Sección (key)')
                                             ->required()
-                                            ->helperText('ej: diferenciadores, testimonials, banner_cta, project_of_month, project_content, faq, tiers, modal_ejecutivo. Para tipo Modal, enlaza desde cualquier botón usando #<clave> (ej: #modal_ejecutivo).'),
+                                            ->helperText('El orden de esta lista define el orden en la web. Claves especiales: proyectos_invest, diferenciadores, testimonials, banner_cta, project_of_month, project_content. Para tipo Modal, enlaza desde cualquier botón usando #<clave> (ej: #modal_ejecutivo).'),
 
                                         Select::make('type')
                                             ->label('Tipo de Componente')
