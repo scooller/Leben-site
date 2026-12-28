@@ -2,6 +2,11 @@
 
 Todos los cambios relevantes de este proyecto serán documentados en este archivo.
 
+## [1.24.1] - 2026-12-28
+
+### Added
+- `app/Filament/Resources/ContentPages/Pages/EditContentPage.php`: agregado botón `Guardar Cambios` con ícono `heroicon-m-document-check` junto a `Borrar caché` en las acciones de cabecera.
+
 ## [1.24.0] - 2026-12-28
 
 ### Added

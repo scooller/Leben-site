@@ -17,6 +17,11 @@ class EditContentPage extends EditRecord
     {
         return [
             ClearApiCacheAction::make(),
+            Action::make('saveHeader')
+                ->label('Guardar Cambios')
+                ->icon('heroicon-m-document-check')
+                ->color('primary')
+                ->action('save'),
             Action::make('viewPage')
                 ->label('Ver página')
                 ->icon('heroicon-m-arrow-top-right-on-square')
