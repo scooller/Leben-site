@@ -168,8 +168,13 @@ class ContentPageForm
                                             ->label('Imagen de la Sección (Curator)')
                                             ->nullable(),
 
+                                        CuratorPicker::make('data.video_media_id')
+                                            ->label('Video de la Sección (Curator)')
+                                            ->acceptedFileTypes(['video/*'])
+                                            ->nullable(),
+
                                         TextInput::make('data.video_url')
-                                            ->label('URL de Video de la Sección (opcional)')
+                                            ->label('URL directa de Video de la Sección (opcional / Fallback)')
                                             ->placeholder('https://... o /storage/...')
                                             ->nullable(),
 

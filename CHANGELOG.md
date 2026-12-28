@@ -2,6 +2,11 @@
 
 Todos los cambios relevantes de este proyecto serán documentados en este archivo.
 
+## [1.27.0] - 2026-12-28
+
+### Added
+- `app/Filament/Resources/ContentPages/Schemas/ContentPageForm.php`, `app/Http/Resources/Api/PageResource.php`: agregado `CuratorPicker` para video de sección (`data.video_media_id`, `acceptedFileTypes(['video/*'])`) manteniendo `data.video_url` como URL directa/fallback, con resolución batch en `$mediaMap` hacia `data.video_url` sin N+1.
+
 ## [1.26.0] - 2026-12-28
 
 ### Added
