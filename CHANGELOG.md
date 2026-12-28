@@ -2,6 +2,11 @@
 
 Todos los cambios relevantes de este proyecto serán documentados en este archivo.
 
+## [1.26.0] - 2026-12-28
+
+### Added
+- `app/Filament/Resources/ContentPages/Schemas/ContentPageForm.php`: selector condicional `data.modal_size` ("Tamaño del Modal": `sm`, `md`, `lg`, `xl`, `fullscreen`, `fullscreen-md-down`) visible cuando `Tipo de Componente` es `modal`.
+
 ## [1.25.4] - 2026-12-28
 
 ### Changed

@@ -12,6 +12,7 @@ use Filament\Forms\Components\Toggle;
 use Filament\Schemas\Components\Section;
 use Filament\Schemas\Components\Tabs;
 use Filament\Schemas\Components\Tabs\Tab;
+use Filament\Schemas\Components\Utilities\Get;
 use Filament\Schemas\Schema;
 
 class ContentPageForm
@@ -107,7 +108,21 @@ class ContentPageForm
                                                 'custom' => 'Contenido Personalizado / Libre',
                                             ])
                                             ->default('custom')
+                                            ->live()
                                             ->required(),
+
+                                        Select::make('data.modal_size')
+                                            ->label('Tamaño del Modal')
+                                            ->options([
+                                                'sm' => 'Pequeño (sm)',
+                                                'md' => 'Mediano (default)',
+                                                'lg' => 'Grande (lg)',
+                                                'xl' => 'Extra Grande (xl)',
+                                                'fullscreen' => 'Pantalla Completa (fullscreen)',
+                                                'fullscreen-md-down' => 'Pantalla Completa en Mobile/Tablet',
+                                            ])
+                                            ->default('lg')
+                                            ->visible(fn (Get $get): bool => $get('type') === 'modal'),
 
                                         TextInput::make('title')
                                             ->label('Título de la Sección')
