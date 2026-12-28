@@ -126,7 +126,17 @@ class BrokersPageSeeder extends Seeder
                     'sort_order' => 4,
                     'is_active' => true,
                     'content' => '<p>Un KAM (Key Account Manager) de brokers gestiona y hace crecer la relación comercial con corredores o agencias externas que actúan como canal de venta.</p>',
-                    'data' => [],
+                    'data' => [
+                        'items' => [
+                            [
+                                'eyebrow' => 'KAM a cargo',
+                                'title' => 'José Gonzales',
+                                'description' => '<p>jgonzalez@ileben.cl</p>',
+                                'footnote' => 'Jefe KAM Venta Externa',
+                                'url' => 'https://wa.me/56939113307',
+                            ],
+                        ],
+                    ],
                 ],
                 [
                     'section_key' => 'registration',

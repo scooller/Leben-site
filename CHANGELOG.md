@@ -2,6 +2,11 @@
 
 Todos los cambios relevantes de este proyecto serán documentados en este archivo.
 
+## [1.25.3] - 2026-12-28
+
+### Changed
+- `database/seeders/BrokersPageSeeder.php`: agregado ítem inicial de contacto KAM en `sections[kam].data.items` para edición directa desde Filament.
+
 ## [1.25.2] - 2026-12-28
 
 ### Changed
