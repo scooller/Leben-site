@@ -178,6 +178,11 @@ class ContentPageForm
                                             ->placeholder('https://... o /storage/...')
                                             ->nullable(),
 
+                                        Toggle::make('data.video_controls')
+                                            ->label('Mostrar controles de video')
+                                            ->helperText('Por defecto el video se reproduce en autoplay, loop y sin controles, usando la imagen como poster.')
+                                            ->default(false),
+
                                         TextInput::make('data.map_embed_url')
                                             ->label('URL Embed de Mapa (opcional)')
                                             ->placeholder('https://maps.google.com/maps?...')

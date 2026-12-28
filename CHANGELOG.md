@@ -2,6 +2,11 @@
 
 Todos los cambios relevantes de este proyecto serán documentados en este archivo.
 
+## [1.27.1] - 2026-12-28
+
+### Added
+- `app/Filament/Resources/ContentPages/Schemas/ContentPageForm.php`: agregado toggle opcional `data.video_controls` ("Mostrar controles de video", desactivado por defecto para reproducción ambiental en autoplay/loop/muted con imagen como poster).
+
 ## [1.27.0] - 2026-12-28
 
 ### Added
