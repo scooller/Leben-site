@@ -2,6 +2,11 @@
 
 Todos los cambios relevantes de este proyecto serán documentados en este archivo.
 
+## [1.25.2] - 2026-12-28
+
+### Changed
+- `database/seeders/BrokersPageSeeder.php`: actualizado seeder de la página `brokers` con todas las secciones CMS ordenadas (`hero`, `benefits` con `description` por ítem, `tiers`, `kam`, `registration`, `events`, `alliances`), CTAs primarios/secundarios y `prune_obsolete_sections`.
+
 ## [1.25.1] - 2026-12-28
 
 ### Changed
