@@ -2,6 +2,11 @@
 
 Todos los cambios relevantes de este proyecto serán documentados en este archivo.
 
+## [1.31.0] - 2026-12-29
+
+### Added
+- `app/Filament/Resources/ContentPages/Schemas/ContentPageForm.php`: selector condicional `data.banner_width` ("Ancho del Banner": `full` 100%/100dvh por defecto o `container` ancho del contenido con alto automático) visible cuando `type === 'banner_cta'`.
+
 ## [1.30.0] - 2026-12-29
 
 ### Added

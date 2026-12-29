@@ -227,13 +227,22 @@ class ContentPageForm
                                                     ->default(false)
                                                     ->inline(false),
 
+                                                Select::make('data.banner_width')
+                                                    ->label('Ancho del Banner')
+                                                    ->options([
+                                                        'full' => 'Ancho completo (100% / 100dvh)',
+                                                        'container' => 'Ancho del contenido (container / alto automático)',
+                                                    ])
+                                                    ->default('full')
+                                                    ->visible(fn (Get $get): bool => $get('type') === 'banner_cta')
+                                                    ->nullable(),
+
                                                 TextInput::make('data.banner_url')
                                                     ->label('URL al hacer clic en Banner (opcional)')
                                                     ->placeholder('https://..., /proyectos/... o #modal')
                                                     ->helperText('Al hacer clic en la imagen o video del banner redirige a esta URL (desactivado si el video muestra controles).')
                                                     ->visible(fn (Get $get): bool => $get('type') === 'banner_cta')
-                                                    ->nullable()
-                                                    ->columnSpanFull(),
+                                                    ->nullable(),
 
                                                 TextInput::make('data.map_embed_url')
                                                     ->label('URL Embed de Mapa (opcional)')
