@@ -2,6 +2,11 @@
 
 Todos los cambios relevantes de este proyecto serán documentados en este archivo.
 
+## [1.34.1] - 2026-12-29
+
+### Fixed
+- `config/livewire.php`: publicado config de Livewire subiendo `payload.max_nesting_depth` de `10` a `25` para evitar `MaxNestingDepthExceededException` al editar `RichEditor` (TipTap JSON) dentro de Repeaters anidados (`sections -> data.items -> description`) en Filament 5.
+
 ## [1.34.0] - 2026-12-29
 
 ### Changed
