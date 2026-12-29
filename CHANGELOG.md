@@ -2,6 +2,11 @@
 
 Todos los cambios relevantes de este proyecto serán documentados en este archivo.
 
+## [1.35.0] - 2026-12-29
+
+### Added
+- `app/Filament/Resources/ContentPages/Schemas/ContentPageForm.php`: agregado toggle opcional `data.items_divider` ("Mostrar separador entre ítems") en el Repeater de secciones.
+
 ## [1.34.1] - 2026-12-29
 
 ### Fixed

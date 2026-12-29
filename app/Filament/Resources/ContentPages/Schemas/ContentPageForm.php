@@ -255,6 +255,11 @@ class ContentPageForm
                                             ])
                                             ->columns(2),
 
+                                        Toggle::make('data.items_divider')
+                                            ->label('Mostrar separador entre ítems')
+                                            ->helperText('Agrega una línea vertical roja (::after) entre los ítems de la sección, estilo #stats de Quiénes Somos.')
+                                            ->default(false),
+
                                         Repeater::make('data.items')
                                             ->label('Ítems de la Sección (tarjetas, bullets, pasos)')
                                             ->collapsible()
