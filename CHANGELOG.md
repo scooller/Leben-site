@@ -2,6 +2,11 @@
 
 Todos los cambios relevantes de este proyecto serán documentados en este archivo.
 
+## [1.36.0] - 2026-12-29
+
+### Added
+- `app/Filament/Resources/ContentPages/Schemas/ContentPageForm.php`: botón `(i)` "Clases globales" en `Estilos y Scripts de la Página` con modal de referencia rápida (`.dvh-100`, `.lb-split-media`, `.lb-item-divider`, `.w-md-*`, Bootstrap 5.3), migrados `custom_css`, `custom_css_mobile` y `custom_js` a `CodeEditor` nativo de Filament 5 (auto-indentación y resaltado CSS/JS) con validación de sintaxis CSS al guardar (sin `<style>`, llaves y paréntesis balanceados).
+
 ## [1.35.0] - 2026-12-29
 
 ### Added

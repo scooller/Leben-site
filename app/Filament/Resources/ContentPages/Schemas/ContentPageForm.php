@@ -5,6 +5,9 @@ namespace App\Filament\Resources\ContentPages\Schemas;
 use App\Support\CssClassInput;
 use App\Support\LucideIconOptions;
 use Awcodes\Curator\Components\Forms\CuratorPicker;
+use Filament\Actions\Action;
+use Filament\Forms\Components\CodeEditor;
+use Filament\Forms\Components\CodeEditor\Enums\Language;
 use Filament\Forms\Components\Repeater;
 use Filament\Forms\Components\RichEditor;
 use Filament\Forms\Components\Select;
@@ -17,6 +20,7 @@ use Filament\Schemas\Components\Tabs;
 use Filament\Schemas\Components\Tabs\Tab;
 use Filament\Schemas\Components\Utilities\Get;
 use Filament\Schemas\Schema;
+use Illuminate\Support\HtmlString;
 
 class ContentPageForm
 {
@@ -327,33 +331,119 @@ class ContentPageForm
                             ->schema([
                                 Section::make('Estilos y Scripts de la Página')
                                     ->description('Se inyectan automáticamente en el frontend solo mientras esta página está activa y se limpian al salir.')
+                                    ->headerActions([
+                                        Action::make('global_classes_info')
+                                            ->label('Clases globales')
+                                            ->icon('heroicon-o-information-circle')
+                                            ->color('gray')
+                                            ->modalHeading('Clases CSS Globales Disponibles')
+                                            ->modalSubmitAction(false)
+                                            ->modalCancelActionLabel('Cerrar')
+                                            ->modalContent(fn (): HtmlString => new HtmlString(self::globalClassesHelpHtml())),
+                                    ])
                                     ->schema([
-                                        Textarea::make('custom_css')
+                                        CodeEditor::make('custom_css')
                                             ->label('CSS Personalizado')
-                                            ->rows(10)
-                                            ->placeholder('.mi-clase { color: #d1193e; }')
-                                            ->helperText('CSS puro (sin etiquetas <style>).')
-                                            ->extraInputAttributes(['class' => 'font-mono text-sm'])
+                                            ->language(Language::Css)
+                                            ->helperText('CSS puro (sin etiquetas <style>). Auto-indentación y resaltado incluidos.')
+                                            ->rule(self::cssValidationRule())
                                             ->nullable(),
 
-                                        Textarea::make('custom_css_mobile')
+                                        CodeEditor::make('custom_css_mobile')
                                             ->label('CSS Personalizado Mobile')
-                                            ->rows(10)
-                                            ->placeholder('.mi-clase { font-size: 0.9rem; }')
+                                            ->language(Language::Css)
                                             ->helperText('CSS puro solo para mobile (max-width: 767.98px, sin etiquetas <style>).')
-                                            ->extraInputAttributes(['class' => 'font-mono text-sm'])
+                                            ->rule(self::cssValidationRule())
                                             ->nullable(),
 
-                                        Textarea::make('custom_js')
+                                        CodeEditor::make('custom_js')
                                             ->label('JavaScript Personalizado')
-                                            ->rows(10)
-                                            ->placeholder("console.log('Página cargada');")
+                                            ->language(Language::JavaScript)
                                             ->helperText('JavaScript puro (sin etiquetas <script>).')
-                                            ->extraInputAttributes(['class' => 'font-mono text-sm'])
                                             ->nullable(),
                                     ]),
                             ]),
                     ])->columnSpanFull(),
             ]);
+    }
+
+    protected static function cssValidationRule(): \Closure
+    {
+        return static function (string $attribute, mixed $value, \Closure $fail): void {
+            if (! is_string($value) || trim($value) === '') {
+                return;
+            }
+
+            if (preg_match('/<\s*\/?\s*style\b/i', $value)) {
+                $fail('No incluyas etiquetas <style>; escribe solo reglas CSS puras.');
+
+                return;
+            }
+
+            // Strip comments and quoted strings before checking brace/paren balance
+            $cleaned = preg_replace('/\/\*.*?\*\//s', '', $value) ?? $value;
+            $cleaned = preg_replace('/"(?:\\\\.|[^"\\\\])*"|\'(?:\\\\.|[^\'\\\\])*\'/', '', $cleaned) ?? $cleaned;
+
+            $braces = 0;
+            $parens = 0;
+            $len = strlen($cleaned);
+            for ($i = 0; $i < $len; $i++) {
+                $ch = $cleaned[$i];
+                if ($ch === '{') {
+                    $braces++;
+                } elseif ($ch === '}') {
+                    $braces--;
+                    if ($braces < 0) {
+                        $fail('Error de sintaxis CSS: llave de cierre "}" sin apertura.');
+
+                        return;
+                    }
+                } elseif ($ch === '(') {
+                    $parens++;
+                } elseif ($ch === ')') {
+                    $parens--;
+                    if ($parens < 0) {
+                        $fail('Error de sintaxis CSS: paréntesis de cierre ")" sin apertura.');
+
+                        return;
+                    }
+                }
+            }
+
+            if ($braces !== 0) {
+                $fail('Error de sintaxis CSS: faltan cerrar '.$braces.' llave(s) "}".');
+            } elseif ($parens !== 0) {
+                $fail('Error de sintaxis CSS: faltan cerrar '.$parens.' paréntesis ")".');
+            }
+        };
+    }
+
+    protected static function globalClassesHelpHtml(): string
+    {
+        return <<<'HTML'
+<div class="space-y-4 text-sm">
+    <div>
+        <p class="font-semibold mb-1">Utilidades propias del proyecto (<code>_utilities.scss</code>)</p>
+        <ul class="list-disc pl-5 space-y-1">
+            <li><code>.dvh-100</code> / <code>.min-dvh-100</code> — Alto completo dinámico (<code>100dvh</code>).</li>
+            <li><code>.lb-split-media</code> — Columna media que sigue el alto del texto en desktop (mín. <code>45dvh</code>) y mantiene proporción <code>100% / auto</code> en mobile.</li>
+            <li><code>.lb-item-divider</code> — Separador rojo <code>::after</code> (vertical en desktop, horizontal 70% abajo en mobile).</li>
+            <li><code>.max-w-80</code> — <code>max-width: 80%</code>.</li>
+            <li><code>.w-md-5</code> … <code>.w-md-100</code> (de 5 en 5) y <code>.w-md-auto</code> — Ancho solo en desktop (<code>md+</code>).</li>
+            <li><code>.object-fit-none</code> — Mantiene tamaño natural en <code>img</code> / <code>video</code>.</li>
+            <li><code>.cursor-pointer</code>, <code>.min-w-0</code>, <code>.tracking-wider</code>.</li>
+        </ul>
+    </div>
+    <div>
+        <p class="font-semibold mb-1">Bootstrap 5.3 útiles</p>
+        <ul class="list-disc pl-5 space-y-1">
+            <li><strong>Espaciado:</strong> <code>py-5</code>, <code>my-4</code>, <code>px-3</code>, <code>gap-3</code>.</li>
+            <li><strong>Colores y fondos:</strong> <code>bg-dark</code>, <code>bg-light</code>, <code>bg-white</code>, <code>text-white</code>, <code>text-danger</code>, <code>text-secondary</code>.</li>
+            <li><strong>Imágenes y bordes:</strong> <code>object-fit-cover</code>, <code>object-fit-contain</code>, <code>rounded-4</code>, <code>shadow-sm</code>, <code>opacity-75</code>.</li>
+            <li><strong>Contenido WYSIWYG:</strong> <code>.lb-wysiwyg-content</code> (scope para estilizar párrafos/listas del editor).</li>
+        </ul>
+    </div>
+</div>
+HTML;
     }
 }
