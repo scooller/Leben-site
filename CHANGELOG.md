@@ -2,6 +2,16 @@
 
 Todos los cambios relevantes de este proyecto serán documentados en este archivo.
 
+## [1.32.0] - 2026-12-29
+
+### Added
+- `app/Filament/Pages/SaleSettings.php`: nueva página Filament dedicada al frontpage Sale (`Evento Sale y Catálogo`, `Banner`, `Colores`, `Tipografía`, `Pasarelas de Pago`) persistiendo sobre el singleton `SiteSetting` con merge seguro en `extra_settings` (0 migraciones DB).
+- `app/Filament/Pages/SiteSettings.php`, `app/Models/SiteSetting.php`: nuevo tab `Proyectos` con `Tipos de Proyecto` (`extra_settings.project_types`, precargado con `best`, `broker`, `home`, `icon`, `invest`) y `Alias de Etapas de Proyecto` (`extra_settings.project_stage_aliases`), expuestos en `/api/v1/site-config`.
+
+### Changed
+- `app/Filament/Pages/SiteSettings.php`: removidos los tabs/campos exclusivos de Sale; se mantienen generales (`General`, `Proyectos`, `Proyecto y Noticia Destacada`, `Branding`, `SEO` + UTMs, `QR`, `Contacto`, `Redes Sociales`, `Personalización`, `Salesforce`, `Mantenimiento`).
+- `app/Filament/Resources/Proyectos/Schemas/ProyectoForm.php`, `app/Models/Proyecto.php`, `app/Http/Controllers/Api/ProyectoController.php`, `app/Http/Resources/Api/ProjectDetailResource.php`: selector `tipo` dinámico desde `SiteSetting::projectTypeOptions()` y `etapaLabel()`/`etapaOptions()`/`etapa_label` resolviendo los alias configurados (aplica en tabla admin y API).
+
 ## [1.31.0] - 2026-12-29
 
 ### Added

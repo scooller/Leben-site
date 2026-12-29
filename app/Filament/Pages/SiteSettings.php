@@ -315,6 +315,10 @@ class SiteSettings extends Page implements HasForms
             data_set($data, 'extra_settings.news_of_month_button_link', data_get($data, 'extra_settings.project_of_month_button_link', '/proyectos/inn'));
         }
 
+        if (empty(data_get($data, 'extra_settings.project_types'))) {
+            data_set($data, 'extra_settings.project_types', SiteSetting::DEFAULT_PROJECT_TYPES);
+        }
+
         $this->form->fill($data);
         $this->rememberData();
 
@@ -367,94 +371,6 @@ class SiteSettings extends Page implements HasForms
                                             ->url()
                                             ->placeholder('https://ileben.cl'),
 
-                                        Toggle::make('evento_sale')
-                                            ->label('Evento Sale')
-                                            ->live()
-                                            ->helperText('Solo cambia la etiqueta visual a "Precio Sale" en el frontend. El porcentaje del precio final se define con el selector de Pasarelas de Pago.'),
-
-                                        Toggle::make('mostrar_plantas')
-                                            ->label('Mostrar plantas')
-                                            ->default(true)
-                                            ->helperText('Cuando está desactivado, el frontend mostrará un mensaje de "Próximamente" en lugar del catálogo.'),
-
-                                        TextInput::make('plants_per_page')
-                                            ->label('Cantidad de plantas por página')
-                                            ->numeric()
-                                            ->minValue(1)
-                                            ->maxValue(100)
-                                            ->step(1)
-                                            ->default(12)
-                                            ->required()
-                                            ->helperText('Define cuántas plantas se muestran por página por defecto en el catálogo (si no se envía perPage en la API).'),
-
-                                        Select::make('extra_settings.plants_default_order')
-                                            ->label('Orden predeterminado de plantas')
-                                            ->options([
-                                                'discounts' => 'Descuentos (IVA + Dcto, Solo IVA, otros)',
-                                                'project' => 'Proyecto y nombre de planta',
-                                                'plant_name' => 'Nombre de planta',
-                                                'random' => 'Al azar / Aleatorio',
-                                                'price_asc' => 'Menor precio',
-                                                'price_desc' => 'Mayor precio',
-                                            ])
-                                            ->default('discounts')
-                                            ->required()
-                                            ->helperText('Define el orden inicial del catálogo de plantas en el frontend cuando no hay un orden seleccionado por el usuario.'),
-
-                                        TextInput::make('extra_settings.catalogo_no_disponible_titulo')
-                                            ->label('Título cuando no se muestran plantas')
-                                            ->default('Próximamente')
-                                            ->maxLength(120)
-                                            ->helperText('Título que verá el usuario cuando "Mostrar plantas" esté desactivado.'),
-
-                                        RichEditor::make('extra_settings.catalogo_no_disponible_mensaje')
-                                            ->label('Mensaje cuando no se muestran plantas')
-                                            ->default('<p>El catálogo de plantas no está disponible por el momento.</p>')
-                                            ->toolbarButtons([
-                                                'bold',
-                                                'italic',
-                                                'underline',
-                                                'strike',
-                                                'blockquote',
-                                                'h2',
-                                                'h3',
-                                                'bulletList',
-                                                'orderedList',
-                                                'link',
-                                                'redo',
-                                                'undo',
-                                            ])
-                                            ->helperText('Texto visible en el frontend cuando "Mostrar plantas" esté desactivado (acepta formato).'),
-
-                                        CuratorPicker::make('logo_sale_id')
-                                            ->label('Logo Sale')
-                                            ->helperText('Logo usado en el grid y en el detalle de planta cuando Evento Sale está activo.')
-                                            ->visible(fn (Get $get): bool => (bool) $get('evento_sale')),
-
-                                        Repeater::make('footer_menu')
-                                            ->label('Menú del Footer - Sale')
-                                            ->schema([
-                                                TextInput::make('label')
-                                                    ->label('Texto')
-                                                    ->required()
-                                                    ->maxLength(100),
-
-                                                TextInput::make('url')
-                                                    ->label('URL')
-                                                    ->required()
-                                                    ->placeholder('https://... o /ruta-interna')
-                                                    ->maxLength(2048),
-
-                                                Toggle::make('new_tab')
-                                                    ->label('Abrir en nueva pestaña')
-                                                    ->default(false),
-                                            ])
-                                            ->defaultItems(0)
-                                            ->reorderable()
-                                            ->collapsible()
-                                            ->columns(2)
-                                            ->helperText('Este menú se muestra en el footer del frontend.'),
-
                                         RichEditor::make('footer_legal_text')
                                             ->label('Texto Legal del Footer')
                                             ->toolbarButtons([
@@ -477,102 +393,47 @@ class SiteSettings extends Page implements HasForms
                                     ->columns(1),
                             ]),
 
-                        Tabs\Tab::make('Banner')
-                            ->icon('heroicon-m-photo')
+                        Tabs\Tab::make('Proyectos')
+                            ->icon('heroicon-o-building-office-2')
                             ->schema([
-                                Section::make('Hero del Home')
-                                    ->description('Define el banner principal del home. Puede ser imagen o video, con versión desktop y mobile.')
+                                Section::make('Tipos de Proyecto')
+                                    ->description('Define los tipos disponibles en el selector "Tipo de Proyecto" (ej: best, invest, broker, home, icon).')
                                     ->schema([
-                                        Select::make('extra_settings.home_hero_type')
-                                            ->label('Tipo de banner del Home')
-                                            ->options([
-                                                'video' => 'Video',
-                                                'image' => 'Imagen',
+                                        Repeater::make('extra_settings.project_types')
+                                            ->label('Lista de Tipos')
+                                            ->schema([
+                                                TextInput::make('slug')
+                                                    ->label('Identificador (slug)')
+                                                    ->placeholder('ej: invest')
+                                                    ->required()
+                                                    ->maxLength(60),
+
+                                                TextInput::make('label')
+                                                    ->label('Nombre visible')
+                                                    ->placeholder('ej: Invest')
+                                                    ->required()
+                                                    ->maxLength(100),
                                             ])
-                                            ->default('video')
-                                            ->required()
-                                            ->live(),
+                                            ->columns(2)
+                                            ->reorderable()
+                                            ->collapsible()
+                                            ->itemLabel(fn (array $state): ?string => ($state['label'] ?? null) ?: ($state['slug'] ?? 'Tipo'))
+                                            ->default(SiteSetting::DEFAULT_PROJECT_TYPES),
+                                    ]),
 
-                                        CuratorPicker::make('extra_settings.home_hero_image_desktop_id')
-                                            ->label('Imagen Desktop Hero Home')
-                                            ->helperText('Se usará en pantallas grandes cuando el tipo sea Imagen.')
-                                            ->visible(fn (Get $get): bool => ($get('extra_settings.home_hero_type') ?? 'video') === 'image'),
-
-                                        CuratorPicker::make('extra_settings.home_hero_image_mobile_id')
-                                            ->label('Imagen Mobile Hero Home')
-                                            ->helperText('Se usará en pantallas pequeñas cuando el tipo sea Imagen.')
-                                            ->visible(fn (Get $get): bool => ($get('extra_settings.home_hero_type') ?? 'video') === 'image'),
-
-                                        TextInput::make('extra_settings.home_hero_video_desktop_url')
-                                            ->label('URL Video Desktop')
-                                            ->url()
-                                            ->placeholder('https://.../banner-desktop.mp4')
-                                            ->visible(fn (Get $get): bool => ($get('extra_settings.home_hero_type') ?? 'video') === 'video'),
-
-                                        TextInput::make('extra_settings.home_hero_video_mobile_url')
-                                            ->label('URL Video Mobile')
-                                            ->url()
-                                            ->placeholder('https://.../banner-mobile.mp4')
-                                            ->visible(fn (Get $get): bool => ($get('extra_settings.home_hero_type') ?? 'video') === 'video'),
-
-                                        CuratorPicker::make('extra_settings.home_hero_video_poster_id')
-                                            ->label('Poster del video Hero Home')
-                                            ->helperText('Imagen usada mientras carga el video o si no puede reproducirse.')
-                                            ->visible(fn (Get $get): bool => ($get('extra_settings.home_hero_type') ?? 'video') === 'video'),
-
-                                        TextInput::make('extra_settings.home_hero_link')
-                                            ->label('Enlace opcional del banner')
-                                            ->placeholder('https://... o /p/...')
-                                            ->maxLength(2048)
-                                            ->helperText('Si se define, el banner redirigirá a este enlace al hacer clic.'),
-
-                                        Toggle::make('extra_settings.home_hero_link_new_tab')
-                                            ->label('Abrir enlace en nueva pestaña')
-                                            ->default(false)
-                                            ->visible(fn (Get $get): bool => filled($get('extra_settings.home_hero_link'))),
-
-                                        Grid::make(2)
-                                            ->schema([
-                                                CssClassInput::make('extra_settings.home_hero_section_class', 'Clase CSS del Hero Home (opcional)', 'Ej: min-vh-100'),
-                                                CssClassInput::make('extra_settings.home_hero_image_class', 'Clase CSS Imagen/Video Hero Home (opcional)', 'Ej: object-pos-top'),
-                                            ]),
-                                    ])
-                                    ->columns(1),
-
-                                Section::make('Hero de Contacto')
-                                    ->description('Configura las imágenes del hero en la página de contacto para desktop y mobile.')
-                                    ->schema([
-                                        CuratorPicker::make('extra_settings.contact_hero_image_desktop_id')
-                                            ->label('Imagen Desktop Hero Contacto')
-                                            ->helperText('Tamaño recomendado: 1920x600px o proporcional.'),
-
-                                        CuratorPicker::make('extra_settings.contact_hero_image_mobile_id')
-                                            ->label('Imagen Mobile Hero Contacto')
-                                            ->helperText('Tamaño recomendado: 1080x1350px o proporcional.'),
-
-                                        TextInput::make('extra_settings.contact_hero_alt')
-                                            ->label('Texto disclaimer para hero de contacto')
-                                            ->placeholder('Ejemplo: "Porcentaje corresponde a la unidad X"')
-                                            ->maxLength(255),
-
-                                        TextInput::make('extra_settings.contact_hero_link')
-                                            ->label('Enlace opcional del banner')
-                                            ->placeholder('https://... o /')
-                                            ->maxLength(2048)
-                                            ->helperText('Si se define, el banner redirigirá a este enlace al hacer clic.'),
-
-                                        Toggle::make('extra_settings.contact_hero_link_new_tab')
-                                            ->label('Abrir enlace en nueva pestaña')
-                                            ->default(false)
-                                            ->visible(fn (Get $get): bool => filled($get('extra_settings.contact_hero_link'))),
-
-                                        Grid::make(2)
-                                            ->schema([
-                                                CssClassInput::make('extra_settings.contact_hero_section_class', 'Clase CSS del Hero Contacto (opcional)', 'Ej: py-5'),
-                                                CssClassInput::make('extra_settings.contact_hero_image_class', 'Clase CSS Imagen Hero Contacto (opcional)', 'Ej: object-pos-top'),
-                                            ]),
-                                    ])
-                                    ->columns(1),
+                                Section::make('Alias de Etapas de Proyecto')
+                                    ->description('Personaliza el texto visible de cada etapa en la tabla de Proyectos, la API y el frontend. Si se deja vacío, se usa el nombre original.')
+                                    ->schema(
+                                        collect(Proyecto::ETAPA_OPTIONS)
+                                            ->map(fn (string $defaultLabel, string $key): TextInput => TextInput::make("extra_settings.project_stage_aliases.{$key}")
+                                                ->label("{$defaultLabel} ({$key})")
+                                                ->placeholder("Por defecto: {$defaultLabel}")
+                                                ->maxLength(120)
+                                                ->nullable())
+                                            ->values()
+                                            ->all()
+                                    )
+                                    ->columns(2),
                             ]),
 
                         Tabs\Tab::make('Proyecto y Noticia Destacada')
@@ -679,226 +540,6 @@ class SiteSettings extends Page implements HasForms
                                     ->columns(2),
                             ]),
 
-                        Tabs\Tab::make('Colores')
-                            ->icon('heroicon-o-swatch')
-                            ->schema([
-                                Section::make('Configuración de Tema y Paleta')
-                                    ->description('Los temas y paletas definen el estilo base del sitio')
-                                    ->schema([
-                                        Select::make('webawesome_theme')
-                                            ->label('Tema Web Awesome')
-                                            ->options([
-                                                'Temas Gratuitos (Core)' => [
-                                                    'default' => 'Default (Estándar Web Awesome)',
-                                                    'awesome' => 'Awesome (Moderno y distintivo)',
-                                                    'shoelace' => 'Shoelace (Clásico y neutral)',
-                                                ],
-                                                'Temas Pro' => [
-                                                    'active' => 'Active (Dinámico y deportivo)',
-                                                    'brutalist' => 'Brutalist (Alto contraste y bordes marcados)',
-                                                    'glossy' => 'Glossy (Reflejos y estética glassmorphism)',
-                                                    'matter' => 'Matter (Inspirado en Material Design)',
-                                                    'mellow' => 'Mellow (Cálido y redondeado)',
-                                                    'playful' => 'Playful (Lúdico y amigable)',
-                                                    'premium' => 'Premium (Elegante y refinado)',
-                                                    'tailspin' => 'Tailspin (Inspirado en Tailwind)',
-                                                ],
-                                            ])
-                                            ->helperText('Define el estilo base, bordes, sombras y tipografía del sitio')
-                                            ->searchable()
-                                            ->required(),
-
-                                        Select::make('webawesome_palette')
-                                            ->label('Paleta de Colores')
-                                            ->options([
-                                                'Paletas Gratuitas (Core)' => [
-                                                    'default' => 'Default (Equilibrada estándar)',
-                                                    'bright' => 'Bright (Vibrante y saturada)',
-                                                    'shoelace' => 'Shoelace (Clásica neutral)',
-                                                ],
-                                                'Paletas Pro' => [
-                                                    'rudimentary' => 'Rudimentary (Tonos primarios y directos)',
-                                                    'elegant' => 'Elegant (Tonos sobrios y refinados)',
-                                                    'mild' => 'Mild (Tonos suaves y desaturados)',
-                                                    'natural' => 'Natural (Tonos orgánicos y tierra)',
-                                                    'anodized' => 'Anodized (Metálico e industrial)',
-                                                    'vogue' => 'Vogue (Alta costura y contraste editorial)',
-                                                ],
-                                            ])
-                                            ->helperText('Define los tonos y matices específicos de los colores de la interfaz')
-                                            ->searchable()
-                                            ->required(),
-
-                                        // agregar color principal de la marca para aplicar a botones, enlaces y elementos destacados
-                                        ColorPicker::make('brand_color')
-                                            ->label('Color Principal de la Marca')
-                                            ->default('#eb0029')
-                                            ->required()
-                                            ->helperText('Color principal de tu marca, aplicado a botones, enlaces y elementos destacados'),
-
-                                        Select::make('default_color_mode')
-                                            ->label('Modo de Color por Defecto')
-                                            ->options([
-                                                'system' => 'Sistema (detecta preferencia del dispositivo)',
-                                                'dark' => 'Oscuro',
-                                                'light' => 'Claro',
-                                            ])
-                                            ->default('system')
-                                            ->required()
-                                            ->helperText('Determina el modo visual inicial cuando el visitante no ha seleccionado una preferencia'),
-
-                                        Toggle::make('show_theme_toggle')
-                                            ->label('Mostrar Switch Modo Oscuro/Claro')
-                                            ->default(true)
-                                            ->helperText('Muestra u oculta el botón flotante de cambio de modo en todas las páginas del frontend'),
-                                    ])
-                                    ->columns(2),
-
-                                Section::make('Colores Semánticos')
-                                    ->description('Selecciona el color específico para cada grupo semántico. Esto aplicará clases CSS como wa-brand-blue, wa-success-green, etc.')
-                                    ->schema([
-                                        Select::make('semantic_brand_color')
-                                            ->label('Color Brand (Marca)')
-                                            ->options([
-                                                'brand_color' => 'Color principal',
-                                                'red' => 'Red',
-                                                'orange' => 'Orange',
-                                                'yellow' => 'Yellow',
-                                                'green' => 'Green',
-                                                'cyan' => 'Cyan',
-                                                'blue' => 'Blue',
-                                                'indigo' => 'Indigo',
-                                                'purple' => 'Purple',
-                                                'pink' => 'Pink',
-                                                'gray' => 'Gray',
-                                            ])
-                                            ->default('blue')
-                                            ->required()
-                                            ->helperText('Si eliges "Color principal", se usa el valor de "Color Principal de la Marca"'),
-
-                                        Select::make('semantic_neutral_color')
-                                            ->label('Color Neutral')
-                                            ->options([
-                                                'red' => 'Red',
-                                                'orange' => 'Orange',
-                                                'yellow' => 'Yellow',
-                                                'green' => 'Green',
-                                                'cyan' => 'Cyan',
-                                                'blue' => 'Blue',
-                                                'indigo' => 'Indigo',
-                                                'purple' => 'Purple',
-                                                'pink' => 'Pink',
-                                                'gray' => 'Gray',
-                                            ])
-                                            ->default('gray')
-                                            ->required()
-                                            ->helperText('Color para elementos neutrales'),
-
-                                        Select::make('semantic_success_color')
-                                            ->label('Color Success (Éxito)')
-                                            ->options([
-                                                'red' => 'Red',
-                                                'orange' => 'Orange',
-                                                'yellow' => 'Yellow',
-                                                'green' => 'Green',
-                                                'cyan' => 'Cyan',
-                                                'blue' => 'Blue',
-                                                'indigo' => 'Indigo',
-                                                'purple' => 'Purple',
-                                                'pink' => 'Pink',
-                                                'gray' => 'Gray',
-                                            ])
-                                            ->default('green')
-                                            ->required()
-                                            ->helperText('Color para mensajes de éxito'),
-
-                                        Select::make('semantic_warning_color')
-                                            ->label('Color Warning (Advertencia)')
-                                            ->options([
-                                                'red' => 'Red',
-                                                'orange' => 'Orange',
-                                                'yellow' => 'Yellow',
-                                                'green' => 'Green',
-                                                'cyan' => 'Cyan',
-                                                'blue' => 'Blue',
-                                                'indigo' => 'Indigo',
-                                                'purple' => 'Purple',
-                                                'pink' => 'Pink',
-                                                'gray' => 'Gray',
-                                            ])
-                                            ->default('yellow')
-                                            ->required()
-                                            ->helperText('Color para advertencias'),
-
-                                        Select::make('semantic_danger_color')
-                                            ->label('Color Danger (Peligro)')
-                                            ->options([
-                                                'red' => 'Red',
-                                                'orange' => 'Orange',
-                                                'yellow' => 'Yellow',
-                                                'green' => 'Green',
-                                                'cyan' => 'Cyan',
-                                                'blue' => 'Blue',
-                                                'indigo' => 'Indigo',
-                                                'purple' => 'Purple',
-                                                'pink' => 'Pink',
-                                                'gray' => 'Gray',
-                                            ])
-                                            ->default('red')
-                                            ->required()
-                                            ->helperText('Color para errores y peligros'),
-                                    ])
-                                    ->columns(2),
-
-                                Section::make('Familia de Iconos')
-                                    ->description('Selecciona el estilo de los iconos de Font Awesome / Web Awesome')
-                                    ->schema([
-                                        Select::make('icon_family')
-                                            ->label('Familia de Iconos')
-                                            ->options([
-                                                'classic' => 'Classic',
-                                                'sharp' => 'Sharp',
-                                                'duotone' => 'Duotone',
-                                                'sharp-duotone' => 'Sharp Duotone',
-                                            ])
-                                            ->default('classic')
-                                            ->required()
-                                            ->helperText('Define el estilo visual de los iconos (se aplica mediante data-font-family en el HTML)'),
-                                    ])
-                                    ->columns(1),
-                            ]),
-
-                        Tabs\Tab::make('Tipografía')
-                            ->icon('heroicon-o-document-text')
-                            ->schema([
-                                Section::make('Google Fonts')
-                                    ->description('Pega la URL del stylesheet de Google Fonts para cargar las fuentes automáticamente')
-                                    ->schema([
-                                        Textarea::make('google_fonts_stylesheet')
-                                            ->label('URL del Stylesheet de Google Fonts')
-                                            ->placeholder('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Poppins:wght@300;400;500;600;700&display=swap')
-                                            ->rows(3)
-                                            ->helperText('Copia la URL completa desde Google Fonts. Esto cargará las fuentes con todos sus pesos y variantes.')
-                                            ->columnSpanFull(),
-                                    ])
-                                    ->columns(1),
-
-                                Section::make('Configuración de Fuentes')
-                                    ->description('Especifica los nombres de las fuentes a usar en el sitio')
-                                    ->schema([
-                                        TextInput::make('font_family_body')
-                                            ->label('Fuente del Cuerpo')
-                                            ->placeholder('Ej: "Inter", sans-serif')
-                                            ->helperText('Fuente para el texto general. Mapea a --wa-font-family-body'),
-
-                                        TextInput::make('font_family_heading')
-                                            ->label('Fuente de Encabezados')
-                                            ->placeholder('Ej: "Poppins", sans-serif')
-                                            ->helperText('Fuente para títulos y encabezados. Mapea a --wa-font-family-heading'),
-                                    ])
-                                    ->columns(1),
-                            ]),
-
                         Tabs\Tab::make('SEO')
                             ->icon('heroicon-o-magnifying-glass')
                             ->schema([
@@ -915,7 +556,7 @@ class SiteSettings extends Page implements HasForms
                                                 'siteName' => $get('site_name') ?: 'iLeben',
                                                 'locale' => $get('extra_settings.site_locale') ?: 'es-CL',
                                                 'ogImage' => (function () use ($get): ?string {
-                                                    $isSale = (bool) $get('evento_sale');
+                                                    $isSale = (bool) SiteSetting::current()->evento_sale;
                                                     $rawMediaId = ($isSale && $get('extra_settings.sale_og_image_id'))
                                                         ? $get('extra_settings.sale_og_image_id')
                                                         : ($get('extra_settings.og_image_id') ?: null);
@@ -1112,8 +753,8 @@ class SiteSettings extends Page implements HasForms
                                             ->label('UTM Campaign Evento Sale')
                                             ->placeholder('ej: CyberMonday')
                                             ->maxLength(100)
-                                            ->disabled(fn (Get $get): bool => ! (bool) $get('evento_sale'))
-                                            ->helperText('Sobreescribe utm_campaign durante el Evento Sale. Solo editable cuando Evento Sale está activo.'),
+                                            ->disabled(fn (): bool => ! (bool) SiteSetting::current()->evento_sale)
+                                            ->helperText('Sobreescribe utm_campaign durante el Evento Sale. Solo editable cuando Evento Sale está activo en Configuración Sale.'),
 
                                         Select::make('extra_settings.sale_utm_campaign_channels')
                                             ->label('Canales a sobreescribir en Evento Sale')
@@ -1128,7 +769,7 @@ class SiteSettings extends Page implements HasForms
                                                 ])
                                                 ->all())
                                             ->default(fn (): array => array_values(array_filter([(string) ContactChannel::getDefault()?->id])))
-                                            ->disabled(fn (Get $get): bool => ! (bool) $get('evento_sale'))
+                                            ->disabled(fn (): bool => ! (bool) SiteSetting::current()->evento_sale)
                                             ->helperText('Selecciona qué canales de contacto tendrán su UTM Campaign sobreescrito por la campaña Sale cuando el Evento Sale esté activo. Por defecto, solo el canal por defecto. Si no se selecciona ninguno, no se sobreescribe ningún canal.'),
                                     ])
                                     ->columns(2),
@@ -1299,10 +940,10 @@ class SiteSettings extends Page implements HasForms
                                     ->columns(2),
 
                                 Section::make('Evento Sale — SEO')
-                                    ->description('Campos de SEO estructurado para Google durante eventos Cyber/Sale. Se activan automáticamente cuando "Evento Sale" está habilitado.')
+                                    ->description('Campos de SEO estructurado para Google durante eventos Cyber/Sale. Se activan automáticamente cuando "Evento Sale" está habilitado en Configuración Sale.')
                                     ->icon('heroicon-o-tag')
                                     ->collapsed()
-                                    ->visible(fn (Get $get): bool => (bool) $get('evento_sale'))
+                                    ->visible(fn (): bool => (bool) SiteSetting::current()->evento_sale)
                                     ->schema([
                                         TextInput::make('extra_settings.sale_event_name')
                                             ->label('Nombre del evento')
@@ -1596,82 +1237,6 @@ class SiteSettings extends Page implements HasForms
                                             ->rows(6)
                                             ->placeholder('<script>'."\n".'  if (typeof fbq === "function") {'."\n".'    fbq("track", "Purchase", { value: {amount}, currency: "CLP" });'."\n".'  }'."\n".'</script>')
                                             ->helperText('Se dispara tras iniciar un checkout, enviar comprobante o confirmar el pago con éxito. Tokens disponibles: {payment_id}, {order_id}, {amount}, {gateway}, {unit_id}, {project_id}, {customer_email}, {customer_name}, {customer_phone}, {customer_rut}.'),
-                                    ])
-                                    ->columns(1),
-                            ]),
-
-                        Tabs\Tab::make('Pasarelas de Pago')
-                            ->icon('heroicon-o-credit-card')
-                            ->schema([
-                                Section::make('Métodos de Pago Disponibles')
-                                    ->description('Activa o desactiva los métodos de pago disponibles para los clientes')
-                                    ->schema([
-                                        Toggle::make('gateway_transbank_enabled')
-                                            ->label('Transbank (Webpay)')
-                                            ->helperText('Tarjetas de débito y crédito chilenas')
-                                            ->default(true),
-
-                                        Toggle::make('gateway_mercadopago_enabled')
-                                            ->label('Mercado Pago')
-                                            ->helperText('Tarjetas y otros métodos latinoamericanos')
-                                            ->default(false),
-
-                                        Toggle::make('gateway_manual_enabled')
-                                            ->label('Pago Manual')
-                                            ->helperText('Transferencia bancaria, efectivo u otro método offline')
-                                            ->default(true),
-
-                                        TextInput::make('gateway_proof_contact_email')
-                                            ->label('Contacto comprobante')
-                                            ->helperText('Email que recibirá copia cuando se suba comprobante de pagos no manuales.')
-                                            ->email()
-                                            ->maxLength(255)
-                                            ->nullable(),
-
-                                        TextInput::make('gateway_manual_config.auto_expire_minutes')
-                                            ->label('Tiempo de reserva en Pago Manual (minutos)')
-                                            ->helperText('Cuánto tiempo se mantiene la reserva cuando se inicia un pago manual. Si está vacío se usa la configuración por defecto del gateway manual.')
-                                            ->numeric()
-                                            ->minValue(1)
-                                            ->maxValue(10080)
-                                            ->step(1)
-                                            ->nullable(),
-
-                                        TextInput::make('gateway_reservation_timeout_minutes')
-                                            ->label('Tiempo de espera de reserva (minutos)')
-                                            ->helperText('Tiempo máximo que una planta queda reservada antes de liberarse automáticamente.')
-                                            ->numeric()
-                                            ->minValue(1)
-                                            ->maxValue(120)
-                                            ->step(1)
-                                            ->default(15)
-                                            ->required(),
-                                    ])
-                                    ->columns(2),
-
-                                Section::make('Fuente de precio del frontend')
-                                    ->description('Define qué precio se mostrará como valor principal en el catálogo. El precio lista siempre se mantiene como referencia fija.')
-                                    ->schema([
-                                        Select::make('extra_settings.price_source')
-                                            ->label('Precio principal')
-                                            ->options([
-                                                'lista' => 'Precio lista',
-                                                'final' => 'Precio final',
-                                                'base' => 'Precio base',
-                                            ])
-                                            ->default('lista')
-                                            ->required()
-                                            ->helperText('El precio lista se mostrará siempre como referencia, independientemente del valor elegido aquí.'),
-
-                                        Select::make('extra_settings.price_percentage_source')
-                                            ->label('Fuente del porcentaje para precio final')
-                                            ->options([
-                                                'max_unit' => 'Porcentaje Máximo de Unidad',
-                                                'web_discount' => 'Descuento Web del proyecto',
-                                            ])
-                                            ->default('web_discount')
-                                            ->required()
-                                            ->helperText('Define de dónde se tomará el porcentaje aplicado al precio lista para calcular el precio final.'),
                                     ])
                                     ->columns(1),
                             ]),

@@ -4,6 +4,7 @@ namespace App\Filament\Resources\Proyectos\Schemas;
 
 use App\Models\ProjectDetail;
 use App\Models\Proyecto;
+use App\Models\SiteSetting;
 use App\Support\CssClassInput;
 use App\Support\LucideIconOptions;
 use Awcodes\Curator\Components\Forms\CuratorPicker;
@@ -95,13 +96,7 @@ class ProyectoForm
                                             ->label('Tipo de Proyecto')
                                             ->beforeLabel(Icon::make(Heroicon::BuildingOffice))
                                             ->multiple()
-                                            ->options([
-                                                'best' => 'Best',
-                                                'broker' => 'Broker',
-                                                'home' => 'Home',
-                                                'icon' => 'Icon',
-                                                'invest' => 'Invest',
-                                            ])
+                                            ->options(fn (): array => SiteSetting::projectTypeOptions())
                                             ->searchable()
                                             ->preload(),
 

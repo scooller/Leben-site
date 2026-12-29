@@ -204,6 +204,9 @@ class ProyectoController extends Controller
 
                 if (! empty($data['entrega_inmediata'])) {
                     $data['etapa'] = 'Entrega inmediata';
+                    $data['etapa_label'] = 'Entrega inmediata';
+                } else {
+                    $data['etapa_label'] = Proyecto::etapaLabel($proyecto->etapa) ?? $proyecto->etapa;
                 }
 
                 foreach ($computedFields as $field) {
@@ -319,6 +322,9 @@ class ProyectoController extends Controller
 
         if (! empty($payload['entrega_inmediata'])) {
             $payload['etapa'] = 'Entrega inmediata';
+            $payload['etapa_label'] = 'Entrega inmediata';
+        } else {
+            $payload['etapa_label'] = Proyecto::etapaLabel($proyecto->etapa) ?? $proyecto->etapa;
         }
 
         foreach (['descuento_defecto_cotizacion_web', 'descuento_maximo_unidad', 'descuento_iva'] as $discountField) {

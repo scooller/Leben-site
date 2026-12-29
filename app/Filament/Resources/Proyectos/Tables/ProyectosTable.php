@@ -3,6 +3,7 @@
 namespace App\Filament\Resources\Proyectos\Tables;
 
 use App\Models\Proyecto;
+use App\Models\SiteSetting;
 use Filament\Actions\Action;
 use Filament\Actions\BulkAction;
 use Filament\Actions\BulkActionGroup;
@@ -358,13 +359,7 @@ class ProyectosTable
             SelectFilter::make('tipo')
                 ->label('Tipo')
                 ->multiple()
-                ->options([
-                    'best' => 'Best',
-                    'broker' => 'Broker',
-                    'home' => 'Home',
-                    'icon' => 'Icon',
-                    'invest' => 'Invest',
-                ])
+                ->options(fn (): array => SiteSetting::projectTypeOptions())
                 ->searchable()
                 ->preload(),
 

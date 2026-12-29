@@ -590,6 +590,72 @@ class SiteSetting extends Model
     /**
      * Obtener configuraciones públicas para el frontend
      */
+    /**
+     * Default project type options when none are customized in extra_settings.project_types.
+     *
+     * @var list<array{slug: string, label: string}>
+     */
+    public const DEFAULT_PROJECT_TYPES = [
+        ['slug' => 'best', 'label' => 'Best'],
+        ['slug' => 'broker', 'label' => 'Broker'],
+        ['slug' => 'home', 'label' => 'Home'],
+        ['slug' => 'icon', 'label' => 'Icon'],
+        ['slug' => 'invest', 'label' => 'Invest'],
+    ];
+
+    /**
+     * @return array<string, string>
+     */
+    public static function projectTypeOptions(): array
+    {
+        $extra = is_array(self::current()->extra_settings) ? self::current()->extra_settings : [];
+        $items = $extra['project_types'] ?? null;
+
+        if (! is_array($items) || $items === []) {
+            $items = self::DEFAULT_PROJECT_TYPES;
+        }
+
+        $options = [];
+        foreach ($items as $item) {
+            if (! is_array($item)) {
+                continue;
+            }
+            $slug = trim((string) ($item['slug'] ?? ''));
+            $label = trim((string) ($item['label'] ?? ''));
+            if ($slug !== '' && $label !== '') {
+                $options[$slug] = $label;
+            }
+        }
+
+        return $options !== []
+            ? $options
+            : array_column(self::DEFAULT_PROJECT_TYPES, 'label', 'slug');
+    }
+
+    /**
+     * @return array<string, string>
+     */
+    public static function projectStageAliases(): array
+    {
+        $extra = is_array(self::current()->extra_settings) ? self::current()->extra_settings : [];
+        $raw = $extra['project_stage_aliases'] ?? null;
+
+        if (! is_array($raw)) {
+            return [];
+        }
+
+        $aliases = [];
+        foreach ($raw as $key => $value) {
+            $k = trim((string) $key);
+            $v = trim((string) $value);
+            if ($k !== '' && $v !== '') {
+                $aliases[$k] = $v;
+            }
+        }
+
+        return $aliases;
+    }
+
     public static function forFrontend(?Request $request = null): array
     {
         $settings = static::current();
@@ -905,6 +971,8 @@ class SiteSetting extends Model
             'featured_project' => $featuredProject,
             'news_of_month' => $newsOfMonth,
             'project_of_month' => $newsOfMonth,
+            'project_types' => self::projectTypeOptions(),
+            'project_stage_aliases' => self::projectStageAliases(),
             'hero' => [
                 'home' => [
                     'type' => $extraSettings['home_hero_type'] ?? 'video',

@@ -388,7 +388,7 @@ class ProjectDetailResource extends JsonResource
             'technical_info' => $detail?->technical_info ?? [
                 ['id' => 'direccion', 'label' => 'Dirección', 'value' => $proyecto->direccion ?? ''],
                 ['id' => 'comuna', 'label' => 'Comuna', 'value' => $proyecto->comuna ?? ''],
-                ['id' => 'estado', 'label' => 'Estado del proyecto', 'value' => $proyecto->etapa ?? ''],
+                ['id' => 'estado', 'label' => 'Estado del proyecto', 'value' => $proyecto->entrega_inmediata ? 'Entrega inmediata' : (Proyecto::etapaLabel($proyecto->etapa) ?? $proyecto->etapa ?? '')],
             ],
             'project_section' => [
                 'eyebrow' => $detail?->project_eyebrow ?? 'Proyecto',

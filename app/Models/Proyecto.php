@@ -145,7 +145,18 @@ class Proyecto extends Model
      */
     public static function etapaOptions(): array
     {
-        return self::ETAPA_OPTIONS;
+        $aliases = SiteSetting::projectStageAliases();
+
+        if ($aliases === []) {
+            return self::ETAPA_OPTIONS;
+        }
+
+        $options = [];
+        foreach (self::ETAPA_OPTIONS as $key => $defaultLabel) {
+            $options[$key] = $aliases[$key] ?? $defaultLabel;
+        }
+
+        return $options;
     }
 
     public static function normalizeEtapa(mixed $value): ?string
@@ -191,7 +202,9 @@ class Proyecto extends Model
             return null;
         }
 
-        return self::ETAPA_OPTIONS[$normalized] ?? null;
+        $aliases = SiteSetting::projectStageAliases();
+
+        return $aliases[$normalized] ?? self::ETAPA_OPTIONS[$normalized] ?? null;
     }
 
     /**
