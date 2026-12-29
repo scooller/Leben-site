@@ -2,6 +2,11 @@
 
 Todos los cambios relevantes de este proyecto serán documentados en este archivo.
 
+## [1.36.1] - 2026-12-29
+
+### Fixed
+- `app/Filament/Resources/ContentPages/Schemas/ContentPageForm.php`: envuelta la regla de validación CSS en `fn (): \Closure => self::cssValidationRule()` para que Filament evalúe la closure externa y pase la regla Laravel intacta al validador.
+
 ## [1.36.0] - 2026-12-29
 
 ### Added

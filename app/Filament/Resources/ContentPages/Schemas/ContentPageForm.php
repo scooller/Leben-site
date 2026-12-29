@@ -346,14 +346,14 @@ class ContentPageForm
                                             ->label('CSS Personalizado')
                                             ->language(Language::Css)
                                             ->helperText('CSS puro (sin etiquetas <style>). Auto-indentación y resaltado incluidos.')
-                                            ->rule(self::cssValidationRule())
+                                            ->rule(fn (): \Closure => self::cssValidationRule())
                                             ->nullable(),
 
                                         CodeEditor::make('custom_css_mobile')
                                             ->label('CSS Personalizado Mobile')
                                             ->language(Language::Css)
                                             ->helperText('CSS puro solo para mobile (max-width: 767.98px, sin etiquetas <style>).')
-                                            ->rule(self::cssValidationRule())
+                                            ->rule(fn (): \Closure => self::cssValidationRule())
                                             ->nullable(),
 
                                         CodeEditor::make('custom_js')
