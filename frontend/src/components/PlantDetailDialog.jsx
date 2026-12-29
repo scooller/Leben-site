@@ -1,6 +1,5 @@
 import { trackEvent } from '../utils/tagManager';
 import { useEffect, useRef, useState } from 'react';
-import { resolveStageAlias } from '../utils/stageAlias';
 import { getStoredUtmParams } from '../utils/utmSession';
 import { appendSessionUtmsToExternalUrl } from '../utils/externalLinks';
 import { appendPreviewTokenToUrl } from '../utils/previewToken';
@@ -334,7 +333,7 @@ function PlantDetailDialog({ plant, isSaleEventActive = false, saleLogoUrl = nul
                                         {(plant.proyectoEtapa || plant.proyectoEntregaInmediata) && (
                                             <div className="wa-split wa-align-items-center">
                                                 <strong>Etapa</strong>
-                                                <wa-badge variant="neutral">{resolveStageAlias(plant.proyectoEtapa, plant.proyectoSlug, plant.proyectoEntregaInmediata)}</wa-badge>
+                                                <wa-badge variant="neutral">{plant.proyectoEntregaInmediata ? 'Entrega inmediata' : plant.proyectoEtapa}</wa-badge>
                                             </div>
                                         )}
                                         {plant.proyectoDescripcion && (

@@ -235,14 +235,66 @@ class PlantController extends Controller
                 }
 
                 if (count($entregaValues) > 0) {
-                    $hasEntregaInmediata = in_array('entrega_inmediata', $entregaValues, true)
-                        || in_array('entrega', $entregaValues, true)
-                        || in_array('Entrega inmediata', $entregaValues, true);
+                    $normalizedTargets = array_values(array_unique(array_filter(array_map(
+                        static fn (string $v): string => mb_strtolower(trim($v)),
+                        $entregaValues
+                    ))));
 
-                    $projectQuery->where(function ($eq) use ($entregaValues, $hasEntregaInmediata): void {
-                        $eq->whereIn('etapa', $entregaValues);
-                        if ($hasEntregaInmediata) {
-                            $eq->orWhere('entrega_inmediata', true);
+                    $overrides = SiteSetting::projectStageOverrides();
+                    $stageOptions = Proyecto::etapaOptions();
+
+                    $matchingSlugs = [];
+                    $excludedOverriddenSlugs = [];
+                    foreach ($overrides as $slug => $label) {
+                        if (in_array(mb_strtolower(trim($label)), $normalizedTargets, true)) {
+                            $matchingSlugs[] = $slug;
+                        } else {
+                            $excludedOverriddenSlugs[] = $slug;
+                        }
+                    }
+
+                    $matchingStages = [];
+                    foreach ($stageOptions as $stageKey => $stageLabel) {
+                        if (
+                            in_array(mb_strtolower($stageKey), $normalizedTargets, true)
+                            || in_array(mb_strtolower(trim($stageLabel)), $normalizedTargets, true)
+                        ) {
+                            $matchingStages[] = $stageKey;
+                        }
+                    }
+
+                    foreach ($entregaValues as $rawVal) {
+                        $normalizedKey = Proyecto::normalizeEtapa($rawVal);
+                        if ($normalizedKey !== null && ! in_array($normalizedKey, $matchingStages, true)) {
+                            $matchingStages[] = $normalizedKey;
+                        }
+                    }
+
+                    $hasEntregaInmediata = in_array('entrega_inmediata', $normalizedTargets, true)
+                        || in_array('entrega inmediata', $normalizedTargets, true)
+                        || in_array('entrega', $normalizedTargets, true);
+
+                    $projectQuery->where(function ($eq) use ($matchingSlugs, $matchingStages, $excludedOverriddenSlugs, $hasEntregaInmediata, $entregaValues): void {
+                        if ($matchingSlugs !== []) {
+                            $eq->orWhereIn('slug', $matchingSlugs);
+                        }
+
+                        if ($matchingStages !== [] || $hasEntregaInmediata) {
+                            $eq->orWhere(function ($stageQ) use ($matchingStages, $excludedOverriddenSlugs, $hasEntregaInmediata): void {
+                                if ($excludedOverriddenSlugs !== []) {
+                                    $stageQ->whereNotIn('slug', $excludedOverriddenSlugs);
+                                }
+                                $stageQ->where(function ($inner) use ($matchingStages, $hasEntregaInmediata): void {
+                                    if ($matchingStages !== []) {
+                                        $inner->whereIn('etapa', $matchingStages);
+                                    }
+                                    if ($hasEntregaInmediata) {
+                                        $inner->orWhere('entrega_inmediata', true);
+                                    }
+                                });
+                            });
+                        } elseif ($matchingSlugs === []) {
+                            $eq->whereIn('etapa', $entregaValues);
                         }
                     });
                 }
@@ -503,7 +555,7 @@ class PlantController extends Controller
                 ->whereHas('plantas', function ($plantsQuery) {
                     $plantsQuery->where('is_active', true);
                 })
-                ->get(['region', 'comuna', 'etapa', 'entrega_inmediata']);
+                ->get(['slug', 'region', 'comuna', 'etapa', 'entrega_inmediata']);
 
             $distinctAttributes = Plant::query()
                 ->where('is_active', true)
@@ -577,7 +629,7 @@ class PlantController extends Controller
                         return 'Entrega inmediata';
                     }
 
-                    return trim((string) (Proyecto::etapaLabel($project->etapa) ?? ''));
+                    return trim((string) (Proyecto::etapaLabel($project->etapa, $project->slug) ?? ''));
                 })
                 ->filter(static fn (string $etapa): bool => $etapa !== '')
                 ->unique()
@@ -647,7 +699,7 @@ class PlantController extends Controller
             'cotiza_url' => $proyecto->cotiza_url,
             'custom_css' => $proyecto->detail?->custom_css,
             'custom_js' => $proyecto->detail?->custom_js,
-            'etapa' => $proyecto->entrega_inmediata ? 'Entrega inmediata' : Proyecto::etapaLabel($proyecto->etapa),
+            'etapa' => $proyecto->entrega_inmediata ? 'Entrega inmediata' : Proyecto::etapaLabel($proyecto->etapa, $proyecto->slug),
             'horario_atencion' => $proyecto->horario_atencion,
             'entrega_inmediata' => (bool) $proyecto->entrega_inmediata,
             'is_active' => $proyecto->is_active,

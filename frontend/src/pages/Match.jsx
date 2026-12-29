@@ -8,7 +8,6 @@ import { proyectosService } from '../services/proyectos';
 import CheckoutService from '../services/checkout';
 import { authService } from '../services/auth';
 import ErrorNotification from '../components/ErrorNotification';
-import { getConfiguredEntregaAliases, getProjectSlugsByAlias, getStageKeysByAlias } from '../utils/stageAlias';
 import '../styles/match.scss' with { type: 'css' };
 import '../styles/home.scss' with { type: 'css' };
 
@@ -541,7 +540,7 @@ function Match({ onNavigate, currentPath }) {
 
         setProjectCatalog(Array.isArray(projectsResponse?.data) ? projectsResponse.data : []);
         setOrientationOptions(Array.isArray(locationsResponse?.orientaciones) ? locationsResponse.orientaciones : []);
-        setEntregaOptions(getConfiguredEntregaAliases(locationsResponse?.entregas || []));
+        setEntregaOptions(Array.isArray(locationsResponse?.entregas) ? locationsResponse.entregas : []);
       } catch {
         if (!active) {
           return;
@@ -670,18 +669,7 @@ function Match({ onNavigate, currentPath }) {
     }
 
     if (answers.entrega) {
-      const aliasProjectSlugs = getProjectSlugsByAlias(answers.entrega);
-
-      if (aliasProjectSlugs.length > 0) {
-        if (Array.isArray(baseFilters.project_slug) && baseFilters.project_slug.length > 0) {
-          baseFilters.project_slug = baseFilters.project_slug.filter((slug) => aliasProjectSlugs.includes(slug));
-        } else {
-          baseFilters.project_slug = aliasProjectSlugs;
-        }
-      } else {
-        const groupedStageKeys = getStageKeysByAlias(answers.entrega);
-        baseFilters.entrega = groupedStageKeys.length > 0 ? groupedStageKeys : answers.entrega;
-      }
+      baseFilters.entrega = answers.entrega;
     }
 
     try {

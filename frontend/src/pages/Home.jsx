@@ -7,7 +7,6 @@ import { authService } from '../services/auth';
 import ErrorNotification from '../components/ErrorNotification';
 import SeoHead from '../components/SeoHead';
 import { isRetryableError } from '../utils/errorHandler';
-import { getConfiguredEntregaAliases, getProjectSlugsByAlias, getStageKeysByAlias } from '../utils/stageAlias';
 import { trackEvent, trackPageView } from '../utils/tagManager';
 import { triggerPaymentConversion } from '../utils/conversionTracker';
 import { resolveSeoPolicy } from '../utils/seoPolicy';
@@ -828,7 +827,7 @@ function Home({ onNavigate, currentPath }) {
       try {
         const data = await PlantsService.getLocationFilters();
         setOrientacionOptions(data.orientaciones || []);
-        setEntregaOptions(getConfiguredEntregaAliases(data.entregas || []));
+        setEntregaOptions(Array.isArray(data.entregas) ? data.entregas : []);
         setRegionOptions(data.regions || []);
         setComunaOptions(data.comunas || []);
         setComunasByRegion(data.comunas_by_region || {});
@@ -946,19 +945,7 @@ function Home({ onNavigate, currentPath }) {
       }
 
       if (selectedEntrega) {
-        const aliasProjectSlugs = getProjectSlugsByAlias(selectedEntrega);
-
-        if (aliasProjectSlugs.length > 0) {
-          if (Array.isArray(filters.project_slug) && filters.project_slug.length > 0) {
-            const intersection = filters.project_slug.filter((slug) => aliasProjectSlugs.includes(slug));
-            filters.project_slug = intersection;
-          } else {
-            filters.project_slug = aliasProjectSlugs;
-          }
-        } else {
-          const groupedStageKeys = getStageKeysByAlias(selectedEntrega);
-          filters.entrega = groupedStageKeys.length > 0 ? groupedStageKeys : selectedEntrega;
-        }
+        filters.entrega = selectedEntrega;
       }
 
       if (routeComunaSlugs.length > 0) {

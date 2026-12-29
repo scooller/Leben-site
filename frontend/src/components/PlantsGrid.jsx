@@ -1,6 +1,5 @@
 import { Suspense, lazy, useState, useRef, useEffect, useCallback } from 'react';
 import PlantsService from '../services/plants';
-import { resolveStageAlias } from '../utils/stageAlias';
 
 const PlantDetailDialog = lazy(() => import('./PlantDetailDialog'));
 
@@ -418,7 +417,7 @@ function PlantsGrid({
                 )}
                 {(plant.proyectoEtapa || plant.proyectoEntregaInmediata) && (
                   <wa-badge variant="neutral" style={{ fontSize: 'var(--wa-font-size-xs)' }}>
-                    {resolveStageAlias(plant.proyectoEtapa, plant.proyectoSlug, plant.proyectoEntregaInmediata)}
+                    {plant.proyectoEntregaInmediata ? 'Entrega inmediata' : plant.proyectoEtapa}
                   </wa-badge>
                 )}
                 {plant.isPaid && (

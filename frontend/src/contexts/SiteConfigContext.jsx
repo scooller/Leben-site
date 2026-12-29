@@ -3,7 +3,6 @@ import siteConfigService from '../services/siteConfig';
 import WebAwesomeService from '../services/webAwesome';
 import { initializeFacebookPixel, initializeTagManager } from '../utils/tagManager';
 import { setUtmDefaultOverrides } from '../utils/utmSession';
-import { setStageAliasConfig } from '../utils/stageAlias';
 
 export const SiteConfigContext = createContext(null);
 
@@ -98,11 +97,6 @@ export const SiteConfigProvider = ({ children }) => {
       }
 
       const data = await siteConfigService.getConfig(forceRefresh);
-      setStageAliasConfig({
-        stageAliases: data?.project_stage_aliases,
-        stageKeyAliases: data?.project_stage_key_aliases,
-        projectOverrides: data?.project_stage_overrides,
-      });
       setConfig(data);
 
       const storedUserMode = typeof window !== 'undefined' ? window.localStorage.getItem(COLOR_MODE_STORAGE_KEY) : null;

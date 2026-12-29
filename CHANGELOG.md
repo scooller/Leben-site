@@ -2,6 +2,15 @@
 
 Todos los cambios relevantes de este proyecto serán documentados en este archivo.
 
+## [1.34.0] - 2026-12-29
+
+### Changed
+- `app/Http/Controllers/Api/PlantController.php`: centralizado el filtro inverso `?entrega=` (resolviendo alias de etapa y overrides por proyecto desde `SiteSetting`) y la etiqueta resuelta con `$proyecto->slug` en `locations()` y `proyectoPayload()`.
+- `frontend/src/pages/Home.jsx`, `frontend/src/pages/Match.jsx`, `frontend/src/components/PlantsGrid.jsx`, `frontend/src/components/PlantDetailDialog.jsx`, `frontend/src/contexts/SiteConfigContext.jsx`: consumen directamente las etapas y filtros resueltos por el backend.
+
+### Removed
+- `frontend/src/utils/stageAlias.js`: eliminado mapeo frontend de alias de etapas (ahora 100% administrado en el backend).
+
 ## [1.33.0] - 2026-12-29
 
 ### Added
