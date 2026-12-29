@@ -8,6 +8,7 @@ use Awcodes\Curator\Components\Forms\CuratorPicker;
 use Filament\Actions\Action;
 use Filament\Forms\Components\CodeEditor;
 use Filament\Forms\Components\CodeEditor\Enums\Language;
+use Filament\Forms\Components\Placeholder;
 use Filament\Forms\Components\Repeater;
 use Filament\Forms\Components\RichEditor;
 use Filament\Forms\Components\Select;
@@ -144,6 +145,11 @@ class ContentPageForm
                                             ->visible(fn (Get $get): bool => $get('type') === 'modal'),
 
                                         CssClassInput::make('data.section_class', 'Clase CSS de la Sección (opcional)', 'Ej: bg-dark text-white py-5'),
+
+                                        Placeholder::make('contacto_info_notice')
+                                            ->label('Origen de datos de Contacto')
+                                            ->content('La dirección, ciudad/comuna, email, teléfono/WhatsApp y horarios de esta sección se editan de forma global en Configuración del Sitio → Contacto (se comparten con el Footer). Aquí solo editas el título de la sección y, opcionalmente, la URL embed del mapa en "Media y Mapa".')
+                                            ->visible(fn (Get $get): bool => $get('section_key') === 'contacto'),
 
                                         Section::make('Textos y Contenido')
                                             ->compact()

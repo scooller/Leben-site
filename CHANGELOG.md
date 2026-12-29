@@ -2,6 +2,11 @@
 
 Todos los cambios relevantes de este proyecto serán documentados en este archivo.
 
+## [1.37.1] - 2026-12-29
+
+### Added
+- `app/Filament/Resources/ContentPages/Schemas/ContentPageForm.php`: aviso informativo condicional en secciones con `section_key === 'contacto'` aclarando que los datos de contacto se editan globalmente en `Configuración del Sitio -> Contacto`.
+
 ## [1.37.0] - 2026-12-29
 
 ### Added
