@@ -331,6 +331,17 @@ class SiteSettings extends Page implements HasForms
             data_set($data, 'extra_settings.project_stage_overrides', SiteSetting::DEFAULT_PROJECT_STAGE_OVERRIDES);
         }
 
+        if (data_get($data, 'extra_settings.company_city') === null) {
+            data_set($data, 'extra_settings.company_city', 'Providencia, Santiago, Chile');
+        }
+
+        if (data_get($data, 'extra_settings.company_schedule') === null) {
+            data_set($data, 'extra_settings.company_schedule', [
+                'Lun a Vie: 09:00 a 14:00 hrs',
+                'y 15:00 a 18:00 hrs',
+            ]);
+        }
+
         $this->form->fill($data);
         $this->rememberData();
 
@@ -1144,7 +1155,23 @@ class SiteSettings extends Page implements HasForms
 
                                         Textarea::make('contact_address')
                                             ->label('Dirección')
+                                            ->rows(2),
+
+                                        TextInput::make('extra_settings.company_city')
+                                            ->label('Ciudad / Comuna')
+                                            ->placeholder('Providencia, Santiago, Chile')
+                                            ->maxLength(255),
+
+                                        Textarea::make('extra_settings.company_schedule')
+                                            ->label('Horarios de Atención (una línea por horario)')
                                             ->rows(3)
+                                            ->placeholder("Lun a Vie: 09:00 a 14:00 hrs\ny 15:00 a 18:00 hrs")
+                                            ->helperText('Se muestra en el Footer y en la sección Contacto de Nosotros.')
+                                            ->formatStateUsing(fn (mixed $state): string => is_array($state) ? implode("\n", $state) : (string) ($state ?? ''))
+                                            ->dehydrateStateUsing(fn (mixed $state): array => array_values(array_filter(
+                                                array_map('trim', preg_split('/\r\n|\r|\n/', (string) ($state ?? '')) ?: []),
+                                                static fn (string $line): bool => $line !== ''
+                                            )))
                                             ->columnSpanFull(),
                                     ])
                                     ->columns(2),

@@ -2,6 +2,11 @@
 
 Todos los cambios relevantes de este proyecto serán documentados en este archivo.
 
+## [1.37.0] - 2026-12-29
+
+### Added
+- `app/Filament/Pages/SiteSettings.php`: agregados campos editables `extra_settings.company_city` ("Ciudad / Comuna") y `extra_settings.company_schedule` ("Horarios de Atención", multilínea) en `Configuración del Sitio -> Contacto`, reflejados automáticamente en Footer y Nosotros vía `/api/v1/site-config`.
+
 ## [1.36.1] - 2026-12-29
 
 ### Fixed
