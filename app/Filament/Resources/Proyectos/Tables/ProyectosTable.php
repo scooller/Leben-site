@@ -186,7 +186,7 @@ class ProyectosTable
             TextColumn::make('etapa')
                 ->label('Etapa')
                 ->badge()
-                ->formatStateUsing(fn (?string $state): ?string => Proyecto::etapaLabel($state))
+                ->formatStateUsing(fn (?string $state, Proyecto $record): ?string => Proyecto::etapaLabel($state, $record->slug))
                 ->color(fn (?string $state): string => match (Proyecto::normalizeEtapa($state)) {
                     'postventa' => 'emerald',
                     'permiso_edificacion' => 'orange',

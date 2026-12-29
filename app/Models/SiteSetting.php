@@ -633,12 +633,59 @@ class SiteSetting extends Model
     }
 
     /**
+     * Default visible stage labels (from Sale production config).
+     *
+     * @var array<string, string>
+     */
+    public const DEFAULT_PROJECT_STAGE_ALIASES = [
+        'postventa' => 'Entrega inmediata',
+        'entrega' => 'Entrega inmediata',
+        'terminaciones' => 'Entrega inmediata',
+        'permiso_edificacion' => 'Entrega inmediata',
+        'inicio_obra' => 'Pronta entrega',
+    ];
+
+    /**
+     * Default comma-separated input stage aliases (Salesforce / imports -> canonical stage).
+     *
+     * @var array<string, string>
+     */
+    public const DEFAULT_PROJECT_STAGE_KEY_ALIASES = [
+        'permiso_edificacion' => 'permiso_de_edificacion, preventa',
+        'inicio_obra' => 'inicio_de_obra, venta',
+        'obra_gruesa' => 'construccion',
+        'entrega' => 'entrega_inmediata',
+    ];
+
+    /**
+     * Default per-project stage label overrides (from Sale production config).
+     *
+     * @var list<array{project_slug: string, label: string}>
+     */
+    public const DEFAULT_PROJECT_STAGE_OVERRIDES = [
+        ['project_slug' => 'edificio-santo', 'label' => 'Entrega inmediata'],
+        ['project_slug' => 'edificio-argomedo', 'label' => 'Entrega inmediata'],
+        ['project_slug' => 'edificio-indi', 'label' => 'Entrega inmediata'],
+        ['project_slug' => 'edificio-mood', 'label' => 'Entrega inmediata'],
+        ['project_slug' => 'edificio-own', 'label' => 'Entrega inmediata'],
+        ['project_slug' => 'edificio-suecia', 'label' => 'Entrega inmediata'],
+        ['project_slug' => 'edificio-parque-germania', 'label' => 'Entrega inmediata'],
+        ['project_slug' => 'edificio-indigo', 'label' => 'Entrega inmediata'],
+        ['project_slug' => 'edificio-bold', 'label' => 'Pronta entrega'],
+        ['project_slug' => 'edificio-capitanes', 'label' => 'Entrega inmediata'],
+        ['project_slug' => 'edificio-inn', 'label' => 'Venta en verde'],
+        ['project_slug' => 'edificio-living-town', 'label' => 'Venta en verde'],
+        ['project_slug' => 'edificio-baum', 'label' => 'Venta en verde'],
+    ];
+
+    /**
      * @return array<string, string>
      */
     public static function projectStageAliases(): array
     {
         $extra = is_array(self::current()->extra_settings) ? self::current()->extra_settings : [];
-        $raw = $extra['project_stage_aliases'] ?? null;
+        $hasKey = array_key_exists('project_stage_aliases', $extra);
+        $raw = $hasKey ? $extra['project_stage_aliases'] : self::DEFAULT_PROJECT_STAGE_ALIASES;
 
         if (! is_array($raw)) {
             return [];
@@ -654,6 +701,71 @@ class SiteSetting extends Model
         }
 
         return $aliases;
+    }
+
+    /**
+     * Returns input_alias_key => canonical_stage_key parsed from comma-separated Textareas.
+     *
+     * @return array<string, string>
+     */
+    public static function projectStageKeyAliasesMap(): array
+    {
+        $extra = is_array(self::current()->extra_settings) ? self::current()->extra_settings : [];
+        $hasKey = array_key_exists('project_stage_key_aliases', $extra);
+        $raw = $hasKey ? $extra['project_stage_key_aliases'] : self::DEFAULT_PROJECT_STAGE_KEY_ALIASES;
+
+        if (! is_array($raw)) {
+            return [];
+        }
+
+        $map = [];
+        foreach ($raw as $canonicalKey => $csvValue) {
+            $target = trim((string) $canonicalKey);
+            if ($target === '' || ! is_string($csvValue)) {
+                continue;
+            }
+
+            foreach (explode(',', $csvValue) as $piece) {
+                $normalized = strtolower(trim($piece));
+                $normalized = preg_replace('/[^a-z0-9]+/', '_', iconv('UTF-8', 'ASCII//TRANSLIT//IGNORE', $normalized) ?: $normalized);
+                $normalized = trim((string) $normalized, '_');
+                if ($normalized !== '') {
+                    $map[$normalized] = $target;
+                }
+            }
+        }
+
+        return $map;
+    }
+
+    /**
+     * Returns project_slug => stage_label overrides.
+     *
+     * @return array<string, string>
+     */
+    public static function projectStageOverrides(): array
+    {
+        $extra = is_array(self::current()->extra_settings) ? self::current()->extra_settings : [];
+        $hasKey = array_key_exists('project_stage_overrides', $extra);
+        $raw = $hasKey ? $extra['project_stage_overrides'] : self::DEFAULT_PROJECT_STAGE_OVERRIDES;
+
+        if (! is_array($raw)) {
+            return [];
+        }
+
+        $overrides = [];
+        foreach ($raw as $item) {
+            if (! is_array($item)) {
+                continue;
+            }
+            $slug = strtolower(trim((string) ($item['project_slug'] ?? '')));
+            $label = trim((string) ($item['label'] ?? ''));
+            if ($slug !== '' && $label !== '') {
+                $overrides[$slug] = $label;
+            }
+        }
+
+        return $overrides;
     }
 
     public static function forFrontend(?Request $request = null): array
@@ -973,6 +1085,8 @@ class SiteSetting extends Model
             'project_of_month' => $newsOfMonth,
             'project_types' => self::projectTypeOptions(),
             'project_stage_aliases' => self::projectStageAliases(),
+            'project_stage_key_aliases' => self::projectStageKeyAliasesMap(),
+            'project_stage_overrides' => self::projectStageOverrides(),
             'hero' => [
                 'home' => [
                     'type' => $extraSettings['home_hero_type'] ?? 'video',

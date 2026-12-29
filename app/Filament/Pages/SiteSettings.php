@@ -319,6 +319,18 @@ class SiteSettings extends Page implements HasForms
             data_set($data, 'extra_settings.project_types', SiteSetting::DEFAULT_PROJECT_TYPES);
         }
 
+        if (! array_key_exists('project_stage_aliases', $data['extra_settings'])) {
+            data_set($data, 'extra_settings.project_stage_aliases', SiteSetting::DEFAULT_PROJECT_STAGE_ALIASES);
+        }
+
+        if (! array_key_exists('project_stage_key_aliases', $data['extra_settings'])) {
+            data_set($data, 'extra_settings.project_stage_key_aliases', SiteSetting::DEFAULT_PROJECT_STAGE_KEY_ALIASES);
+        }
+
+        if (! array_key_exists('project_stage_overrides', $data['extra_settings'])) {
+            data_set($data, 'extra_settings.project_stage_overrides', SiteSetting::DEFAULT_PROJECT_STAGE_OVERRIDES);
+        }
+
         $this->form->fill($data);
         $this->rememberData();
 
@@ -422,18 +434,55 @@ class SiteSettings extends Page implements HasForms
                                     ]),
 
                                 Section::make('Alias de Etapas de Proyecto')
-                                    ->description('Personaliza el texto visible de cada etapa en la tabla de Proyectos, la API y el frontend. Si se deja vacío, se usa el nombre original.')
+                                    ->description('Personaliza la etiqueta visible y los alias de entrada (separados por coma) para cada etapa canónica. Aplica en tabla, API y frontends (Sale y React).')
                                     ->schema(
                                         collect(Proyecto::ETAPA_OPTIONS)
-                                            ->map(fn (string $defaultLabel, string $key): TextInput => TextInput::make("extra_settings.project_stage_aliases.{$key}")
-                                                ->label("{$defaultLabel} ({$key})")
-                                                ->placeholder("Por defecto: {$defaultLabel}")
-                                                ->maxLength(120)
-                                                ->nullable())
+                                            ->map(fn (string $defaultLabel, string $key): Grid => Grid::make(2)
+                                                ->schema([
+                                                    TextInput::make("extra_settings.project_stage_aliases.{$key}")
+                                                        ->label("{$defaultLabel} ({$key}) — Etiqueta visible")
+                                                        ->placeholder("Por defecto: {$defaultLabel}")
+                                                        ->maxLength(120)
+                                                        ->nullable(),
+
+                                                    Textarea::make("extra_settings.project_stage_key_aliases.{$key}")
+                                                        ->label("Alias de entrada ({$key})")
+                                                        ->placeholder('Separados por coma, ej: permiso_de_edificacion, preventa')
+                                                        ->rows(2)
+                                                        ->nullable(),
+                                                ]))
                                             ->values()
                                             ->all()
-                                    )
-                                    ->columns(2),
+                                    ),
+
+                                Section::make('Override de Etapa por Proyecto')
+                                    ->description('Sobreescribe la etiqueta de etapa para proyectos puntuales (reemplaza VITE_STAGE_ALIAS_BY_PROJECT_SLUG en Sale).')
+                                    ->collapsible()
+                                    ->schema([
+                                        Repeater::make('extra_settings.project_stage_overrides')
+                                            ->label('Overrides por Proyecto')
+                                            ->schema([
+                                                Select::make('project_slug')
+                                                    ->label('Proyecto')
+                                                    ->options(fn (): array => Proyecto::query()
+                                                        ->orderBy('name')
+                                                        ->pluck('name', 'slug')
+                                                        ->all())
+                                                    ->searchable()
+                                                    ->required(),
+
+                                                TextInput::make('label')
+                                                    ->label('Etiqueta de Etapa')
+                                                    ->placeholder('Ej: Entrega inmediata, Pronta entrega, Venta en verde')
+                                                    ->required()
+                                                    ->maxLength(120),
+                                            ])
+                                            ->columns(2)
+                                            ->reorderable()
+                                            ->collapsible()
+                                            ->defaultItems(0)
+                                            ->itemLabel(fn (array $state): ?string => trim(($state['project_slug'] ?? '').' → '.($state['label'] ?? ''), ' →')),
+                                    ]),
                             ]),
 
                         Tabs\Tab::make('Proyecto y Noticia Destacada')

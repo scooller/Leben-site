@@ -2,6 +2,15 @@
 
 Todos los cambios relevantes de este proyecto serán documentados en este archivo.
 
+## [1.33.0] - 2026-12-29
+
+### Added
+- `app/Models/SiteSetting.php`, `app/Filament/Pages/SiteSettings.php`: defaults de Sale (`.env.production`) precargados para `project_stage_aliases` (etiqueta visible), `project_stage_key_aliases` (`Textarea` de alias de entrada separados por coma) y `project_stage_overrides` (override de etapa por proyecto), expuestos en `/api/v1/site-config`.
+- `frontend/src/utils/stageAlias.js`, `frontend/src/contexts/SiteConfigContext.jsx`: hidratación en runtime desde `/api/v1/site-config` (`setStageAliasConfig`) con fallback a `.env`.
+
+### Changed
+- `app/Models/Proyecto.php`, `app/Http/Controllers/Api/ProyectoController.php`, `app/Http/Resources/Api/ProjectDetailResource.php`, `app/Filament/Resources/Proyectos/Tables/ProyectosTable.php`: `normalizeEtapa()` usa los alias de entrada configurados en CMS y `etapaLabel()` soporta overrides por proyecto (`$projectSlug`).
+
 ## [1.32.0] - 2026-12-29
 
 ### Added

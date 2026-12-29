@@ -26,7 +26,7 @@ function normalizeProjectSlug(value) {
     .replace(/^-+|-+$/g, '');
 }
 
-const STAGE_ALIAS_MAP = (() => {
+let STAGE_ALIAS_MAP = (() => {
   try {
     const rawValue = import.meta.env.VITE_STAGE_ALIAS_MAP;
 
@@ -46,7 +46,7 @@ const STAGE_ALIAS_MAP = (() => {
   }
 })();
 
-const STAGE_KEY_ALIASES = (() => {
+let STAGE_KEY_ALIASES = (() => {
   try {
     const rawValue = import.meta.env.VITE_STAGE_KEY_ALIASES;
 
@@ -77,7 +77,7 @@ const STAGE_KEY_ALIASES = (() => {
   }
 })();
 
-const STAGE_ALIAS_BY_PROJECT_SLUG = (() => {
+let STAGE_ALIAS_BY_PROJECT_SLUG = (() => {
   try {
     const rawValue = import.meta.env.VITE_STAGE_ALIAS_BY_PROJECT_SLUG;
 
@@ -109,6 +109,32 @@ const STAGE_ALIAS_BY_PROJECT_SLUG = (() => {
 })();
 
 export { normalizeProjectSlug, normalizeStageKey };
+
+export const setStageAliasConfig = ({ stageAliases, stageKeyAliases, projectOverrides } = {}) => {
+  if (stageAliases && typeof stageAliases === 'object' && !Array.isArray(stageAliases) && Object.keys(stageAliases).length > 0) {
+    STAGE_ALIAS_MAP = { ...STAGE_ALIAS_MAP, ...stageAliases };
+  }
+
+  if (stageKeyAliases && typeof stageKeyAliases === 'object' && !Array.isArray(stageKeyAliases) && Object.keys(stageKeyAliases).length > 0) {
+    const normalized = Object.entries(stageKeyAliases).reduce((acc, [sourceKey, targetKey]) => {
+      const s = normalizeStageKey(sourceKey);
+      const t = normalizeStageKey(targetKey);
+      if (s && t) acc[s] = t;
+      return acc;
+    }, {});
+    STAGE_KEY_ALIASES = { ...STAGE_KEY_ALIASES, ...normalized };
+  }
+
+  if (projectOverrides && typeof projectOverrides === 'object' && !Array.isArray(projectOverrides) && Object.keys(projectOverrides).length > 0) {
+    const normalized = Object.entries(projectOverrides).reduce((acc, [slug, alias]) => {
+      const s = normalizeProjectSlug(slug);
+      const a = typeof alias === 'string' ? alias.trim() : '';
+      if (s && a) acc[s] = a;
+      return acc;
+    }, {});
+    STAGE_ALIAS_BY_PROJECT_SLUG = { ...STAGE_ALIAS_BY_PROJECT_SLUG, ...normalized };
+  }
+};
 
 const canonicalStageKey = (value) => {
   const normalizedStage = normalizeStageKey(value);

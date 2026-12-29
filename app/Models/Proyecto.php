@@ -185,7 +185,8 @@ class Proyecto extends Model
             return $normalizedKey;
         }
 
-        $aliasMatch = self::ETAPA_ALIASES[$normalizedKey] ?? null;
+        $dynamicAliases = SiteSetting::projectStageKeyAliasesMap();
+        $aliasMatch = $dynamicAliases[$normalizedKey] ?? self::ETAPA_ALIASES[$normalizedKey] ?? null;
         if ($aliasMatch !== null) {
             return $aliasMatch;
         }
@@ -194,8 +195,16 @@ class Proyecto extends Model
         return self::matchEtapaByKeywords($normalizedKey);
     }
 
-    public static function etapaLabel(mixed $value): ?string
+    public static function etapaLabel(mixed $value, ?string $projectSlug = null): ?string
     {
+        if ($projectSlug !== null && trim($projectSlug) !== '') {
+            $overrides = SiteSetting::projectStageOverrides();
+            $slugKey = strtolower(trim($projectSlug));
+            if (isset($overrides[$slugKey])) {
+                return $overrides[$slugKey];
+            }
+        }
+
         $normalized = self::normalizeEtapa($value);
 
         if ($normalized === null) {
