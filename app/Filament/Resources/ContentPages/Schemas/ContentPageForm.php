@@ -2,6 +2,8 @@
 
 namespace App\Filament\Resources\ContentPages\Schemas;
 
+use App\Support\CssClassInput;
+use App\Support\LucideIconOptions;
 use Awcodes\Curator\Components\Forms\CuratorPicker;
 use Filament\Forms\Components\Repeater;
 use Filament\Forms\Components\RichEditor;
@@ -9,6 +11,7 @@ use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
+use Filament\Schemas\Components\Grid;
 use Filament\Schemas\Components\Section;
 use Filament\Schemas\Components\Tabs;
 use Filament\Schemas\Components\Tabs\Tab;
@@ -80,6 +83,10 @@ class ContentPageForm
                                         TextInput::make('hero_video_url')
                                             ->label('URL directa Video Hero (Fallback)')
                                             ->nullable(),
+
+                                        CssClassInput::make('hero_section_class', 'Clase CSS del Hero (opcional)', 'Ej: min-vh-75 bg-dark'),
+
+                                        CssClassInput::make('hero_image_class', 'Clase CSS Imagen/Video Hero (opcional)', 'Ej: object-pos-top opacity-75'),
                                     ])->columns(2),
                             ]),
 
@@ -92,24 +99,32 @@ class ContentPageForm
                                     ->collapsible()
                                     ->itemLabel(fn (array $state): ?string => ($state['title'] ?? null) ?: ($state['section_key'] ?? 'Nueva Sección'))
                                     ->schema([
-                                        TextInput::make('section_key')
-                                            ->label('Clave de Sección (key)')
-                                            ->required()
-                                            ->helperText('El orden de esta lista define el orden en la web. Claves especiales: proyectos_invest, diferenciadores, testimonials, banner_cta, project_of_month, project_content. Para tipo Modal, enlaza desde cualquier botón usando #<clave> (ej: #modal_ejecutivo).'),
+                                        Grid::make(3)
+                                            ->schema([
+                                                TextInput::make('section_key')
+                                                    ->label('Clave de Sección (key)')
+                                                    ->required()
+                                                    ->helperText('El orden define la web. Claves: proyectos_invest, diferenciadores, testimonials, banner_cta, project_of_month, project_content. Modal: #<clave>.'),
 
-                                        Select::make('type')
-                                            ->label('Tipo de Componente')
-                                            ->options([
-                                                'features_list' => 'Lista de Características / Sellos',
-                                                'cards_grid' => 'Grilla de Tarjetas',
-                                                'faq_accordion' => 'Acordeón de Preguntas Frecuentes',
-                                                'banner_cta' => 'Banner de Llamado a la Acción',
-                                                'modal' => 'Modal (activado por enlace #clave)',
-                                                'custom' => 'Contenido Personalizado / Libre',
-                                            ])
-                                            ->default('custom')
-                                            ->live()
-                                            ->required(),
+                                                Select::make('type')
+                                                    ->label('Tipo de Componente')
+                                                    ->options([
+                                                        'features_list' => 'Lista de Características / Sellos',
+                                                        'cards_grid' => 'Grilla de Tarjetas',
+                                                        'faq_accordion' => 'Acordeón de Preguntas Frecuentes',
+                                                        'banner_cta' => 'Banner de Llamado a la Acción',
+                                                        'modal' => 'Modal (activado por enlace #clave)',
+                                                        'custom' => 'Contenido Personalizado / Libre',
+                                                    ])
+                                                    ->default('custom')
+                                                    ->live()
+                                                    ->required(),
+
+                                                Toggle::make('is_active')
+                                                    ->label('Activa')
+                                                    ->default(true)
+                                                    ->inline(false),
+                                            ]),
 
                                         Select::make('data.modal_size')
                                             ->label('Tamaño del Modal')
@@ -124,70 +139,100 @@ class ContentPageForm
                                             ->default('lg')
                                             ->visible(fn (Get $get): bool => $get('type') === 'modal'),
 
-                                        TextInput::make('title')
-                                            ->label('Título de la Sección')
-                                            ->nullable(),
+                                        CssClassInput::make('data.section_class', 'Clase CSS de la Sección (opcional)', 'Ej: bg-dark text-white py-5'),
 
-                                        TextInput::make('subtitle')
-                                            ->label('Subtítulo')
-                                            ->helperText('Subtítulo de la sección (en el Hero de Invest se muestra en cursiva debajo del título).')
-                                            ->nullable(),
+                                        Section::make('Textos y Contenido')
+                                            ->compact()
+                                            ->schema([
+                                                TextInput::make('eyebrow')
+                                                    ->label('Eyebrow / Badge')
+                                                    ->nullable(),
 
-                                        TextInput::make('eyebrow')
-                                            ->label('Eyebrow / Badge')
-                                            ->nullable(),
+                                                TextInput::make('title')
+                                                    ->label('Título de la Sección')
+                                                    ->nullable(),
 
-                                        Toggle::make('is_active')
-                                            ->label('Activa')
-                                            ->default(true),
+                                                TextInput::make('subtitle')
+                                                    ->label('Subtítulo')
+                                                    ->helperText('Subtítulo de la sección (en el Hero de Invest se muestra en cursiva debajo del título).')
+                                                    ->nullable()
+                                                    ->columnSpanFull(),
 
-                                        RichEditor::make('content')
-                                            ->label('Contenido de la Sección (WYSIWYG)')
-                                            ->helperText('Redacta y formatea el contenido visualmente (negritas, cursivas, listas, enlaces).')
-                                            ->columnSpanFull(),
+                                                RichEditor::make('content')
+                                                    ->label('Contenido de la Sección (WYSIWYG)')
+                                                    ->helperText('Redacta y formatea el contenido visualmente (negritas, cursivas, listas, enlaces).')
+                                                    ->columnSpanFull(),
+                                            ])
+                                            ->columns(2),
 
-                                        TextInput::make('data.cta_text')
-                                            ->label('Texto del Botón (CTA)')
-                                            ->nullable(),
+                                        Section::make('Botones (CTA)')
+                                            ->compact()
+                                            ->collapsible()
+                                            ->schema([
+                                                Grid::make(3)
+                                                    ->schema([
+                                                        TextInput::make('data.cta_text')
+                                                            ->label('Texto del Botón (CTA)')
+                                                            ->nullable(),
 
-                                        TextInput::make('data.cta_href')
-                                            ->label('Enlace del Botón (CTA)')
-                                            ->placeholder('#formulario')
-                                            ->nullable(),
+                                                        TextInput::make('data.cta_href')
+                                                            ->label('Enlace del Botón (CTA)')
+                                                            ->placeholder('#formulario')
+                                                            ->nullable(),
 
-                                        TextInput::make('data.secondary_cta_text')
-                                            ->label('Texto del Botón / Enlace Secundario (opcional)')
-                                            ->nullable(),
+                                                        LucideIconOptions::select('data.cta_icon', 'Ícono (opcional)'),
+                                                    ]),
 
-                                        TextInput::make('data.secondary_cta_href')
-                                            ->label('Enlace Secundario (opcional)')
-                                            ->placeholder('#proyectos-invest')
-                                            ->nullable(),
+                                                Grid::make(3)
+                                                    ->schema([
+                                                        TextInput::make('data.secondary_cta_text')
+                                                            ->label('Texto del Botón Secundario (opcional)')
+                                                            ->nullable(),
 
-                                        CuratorPicker::make('data.image_id')
-                                            ->label('Imagen de la Sección (Curator)')
-                                            ->nullable(),
+                                                        TextInput::make('data.secondary_cta_href')
+                                                            ->label('Enlace Secundario (opcional)')
+                                                            ->placeholder('#proyectos-invest')
+                                                            ->nullable(),
 
-                                        CuratorPicker::make('data.video_media_id')
-                                            ->label('Video de la Sección (Curator)')
-                                            ->acceptedFileTypes(['video/*'])
-                                            ->nullable(),
+                                                        LucideIconOptions::select('data.secondary_cta_icon', 'Ícono Secundario (opcional)'),
+                                                    ]),
+                                            ]),
 
-                                        TextInput::make('data.video_url')
-                                            ->label('URL directa de Video de la Sección (opcional / Fallback)')
-                                            ->placeholder('https://... o /storage/...')
-                                            ->nullable(),
+                                        Section::make('Media y Mapa')
+                                            ->compact()
+                                            ->collapsible()
+                                            ->collapsed()
+                                            ->schema([
+                                                CuratorPicker::make('data.image_id')
+                                                    ->label('Imagen de la Sección (Curator)')
+                                                    ->nullable(),
 
-                                        Toggle::make('data.video_controls')
-                                            ->label('Mostrar controles de video')
-                                            ->helperText('Por defecto el video se reproduce en autoplay, loop y sin controles, usando la imagen como poster.')
-                                            ->default(false),
+                                                CuratorPicker::make('data.video_media_id')
+                                                    ->label('Video de la Sección (Curator)')
+                                                    ->acceptedFileTypes(['video/*'])
+                                                    ->nullable(),
 
-                                        TextInput::make('data.map_embed_url')
-                                            ->label('URL Embed de Mapa (opcional)')
-                                            ->placeholder('https://maps.google.com/maps?...')
-                                            ->nullable()
-                                            ->columnSpanFull(),
+                                                TextInput::make('data.video_url')
+                                                    ->label('URL directa de Video (Fallback)')
+                                                    ->placeholder('https://... o /storage/...')
+                                                    ->nullable(),
+
+                                                Toggle::make('data.video_controls')
+                                                    ->label('Mostrar controles de video')
+                                                    ->helperText('Por defecto autoplay, loop y sin controles, usando la imagen como poster.')
+                                                    ->default(false)
+                                                    ->inline(false),
+
+                                                TextInput::make('data.map_embed_url')
+                                                    ->label('URL Embed de Mapa (opcional)')
+                                                    ->placeholder('https://maps.google.com/maps?...')
+                                                    ->nullable()
+                                                    ->columnSpanFull(),
+
+                                                CssClassInput::make('data.image_class', 'Clase CSS Imagen/Video (opcional)', 'Ej: object-pos-top rounded-4')
+                                                    ->columnSpanFull(),
+                                            ])
+                                            ->columns(2),
 
                                         Repeater::make('data.items')
                                             ->label('Ítems de la Sección (tarjetas, bullets, pasos)')
@@ -216,15 +261,16 @@ class ContentPageForm
                                                 CuratorPicker::make('mobile_image_id')
                                                     ->label('Imagen Mobile (Curator)')
                                                     ->nullable(),
+                                                CssClassInput::make('image_class', 'Clase CSS de la Imagen (opcional)', 'Ej: object-pos-top rounded-3')
+                                                    ->columnSpanFull(),
                                                 TextInput::make('url')
                                                     ->label('Enlace / URL (opcional)')
                                                     ->placeholder('https://... o /proyectos/...')
-                                                    ->nullable()
-                                                    ->columnSpanFull(),
+                                                    ->nullable(),
+                                                LucideIconOptions::select('icon', 'Ícono del Botón (opcional)'),
                                             ])
-                                            ->columns(2)
-                                            ->columnSpanFull(),
-                                    ])->columns(2),
+                                            ->columns(2),
+                                    ]),
                             ]),
 
                         Tab::make('SEO & Metadatos')

@@ -4,6 +4,8 @@ namespace App\Filament\Resources\Proyectos\Schemas;
 
 use App\Models\ProjectDetail;
 use App\Models\Proyecto;
+use App\Support\CssClassInput;
+use App\Support\LucideIconOptions;
 use Awcodes\Curator\Components\Forms\CuratorPicker;
 use Filament\Actions\Action;
 use Filament\Forms\Components\ColorPicker;
@@ -576,6 +578,8 @@ class ProyectoForm
                                                                         }
                                                                     }),
                                                                 TextInput::make('hero_logo_url')->label('URL Directa de Logo Header (Fallback)')->placeholder('images/inn/Logo_INN_Header.png'),
+                                                                CssClassInput::make('custom_classes.hero_section', 'Clase CSS del Hero (opcional)', 'Ej: min-vh-75'),
+                                                                CssClassInput::make('custom_classes.hero_image', 'Clase CSS Imagen/Video Hero (opcional)', 'Ej: object-pos-top'),
                                                                 Repeater::make('technical_info')
                                                                     ->label('Barra Técnica de Especificaciones (INFO)')
                                                                     ->schema([
@@ -636,6 +640,8 @@ class ProyectoForm
                                                                 TextInput::make('project_bg_image_url')
                                                                     ->label('URL Fondo Ilustración - Sección Proyecto (Fallback)')
                                                                     ->placeholder('images/inn/bg-montain.svg'),
+                                                                CssClassInput::make('custom_classes.project_section', 'Clase CSS Sección Proyecto (opcional)', 'Ej: py-5'),
+                                                                CssClassInput::make('custom_classes.project_image', 'Clase CSS Imagen Proyecto (opcional)', 'Ej: object-pos-top'),
                                                                 TextInput::make('project_highlight_offer')->label('Oferta Destacada (HTML)')->placeholder('paga el pie en <b>60</b> cuotas'),
                                                                 RichEditor::make('project_description')->label('Descripción Editorial (HTML)')->columnSpanFull(),
                                                                 ...self::carouselSpacingFields('project'),
@@ -728,6 +734,8 @@ class ProyectoForm
                                                                         }
                                                                     }),
                                                                 TextInput::make('equipment_bg_image_url')->label('URL Fondo Ilustración - Sección Equipamiento (Fallback)')->placeholder('images/inn/Perspectiva.svg'),
+                                                                CssClassInput::make('custom_classes.equipment_section', 'Clase CSS Sección Equipamiento (opcional)', 'Ej: py-5'),
+                                                                CssClassInput::make('custom_classes.equipment_image', 'Clase CSS Imagen Equipamiento (opcional)', 'Ej: object-pos-top'),
                                                                 RichEditor::make('equipment_description')->label('Descripción de Equipamiento')->columnSpanFull(),
                                                                 Repeater::make('equipment_brands')
                                                                     ->label('Logos de Marcas Aliadas')
@@ -998,6 +1006,8 @@ class ProyectoForm
                                                                         }
                                                                     }),
                                                                 TextInput::make('espacios_bg_image_url')->label('URL Fondo Ilustración - Sección Espacios Comunes (Fallback)')->placeholder('images/inn/Climbing.svg'),
+                                                                CssClassInput::make('custom_classes.espacios_section', 'Clase CSS Sección Espacios (opcional)', 'Ej: py-5'),
+                                                                CssClassInput::make('custom_classes.espacios_image', 'Clase CSS Imagen Espacios (opcional)', 'Ej: object-pos-top'),
                                                                 RichEditor::make('espacios_description')->label('Descripción de Espacios Comunes')->columnSpanFull(),
                                                                 ...self::carouselSpacingFields('espacios'),
                                                                 Repeater::make('espacios_items')
@@ -1133,6 +1143,7 @@ class ProyectoForm
                                                                     }),
                                                                 TextInput::make('map_logo_url')->label('URL Logo Decorativo (Fallback)')->placeholder('images/inn/E_titulo.png'),
                                                                 TextInput::make('map_btn_text')->label('Texto del Botón')->default('Experiencias'),
+                                                                LucideIconOptions::select('map_btn_icon', 'Ícono del Botón (opcional)'),
                                                                 TextInput::make('map_address')->label('Dirección Visible')->placeholder('Vicente Pérez Rosales 991, Puerto Varas'),
                                                                 CuratorPicker::make('entorno_map_image_id')
                                                                     ->label('Imagen del Mapa (Curator)')
@@ -1146,6 +1157,8 @@ class ProyectoForm
                                                                     }),
                                                                 TextInput::make('map_pin_x')->label('Coordenada X del Proyecto (%)')->numeric()->default(33.3),
                                                                 TextInput::make('map_pin_y')->label('Coordenada Y del Proyecto (%)')->numeric()->default(72.4),
+                                                                CssClassInput::make('custom_classes.map_section', 'Clase CSS Sección Mapa (opcional)', 'Ej: py-5'),
+                                                                CssClassInput::make('custom_classes.map_image', 'Clase CSS Imagen Mapa (opcional)', 'Ej: object-fit-contain'),
                                                                 CuratorPicker::make('map_pin_logo_id')
                                                                     ->label('Logo del Pin de Proyecto (Curator)')
 
@@ -1258,6 +1271,8 @@ class ProyectoForm
                                                                 TextInput::make('panoramas_bg_image_url')
                                                                     ->label('URL directa de Imagen de Fondo (Fallback)')
                                                                     ->placeholder('images/inn/panoramas/bg-forest.jpg'),
+                                                                CssClassInput::make('custom_classes.panoramas_section', 'Clase CSS Sección Experiencias (opcional)', 'Ej: py-5'),
+                                                                CssClassInput::make('custom_classes.panoramas_image', 'Clase CSS Imagen Experiencias (opcional)', 'Ej: object-pos-top'),
 
                                                                 Repeater::make('panoramas_categories')
                                                                     ->label('Categorías de Panoramas')
@@ -1327,6 +1342,8 @@ class ProyectoForm
                                                                         }
                                                                     }),
                                                                 TextInput::make('interiorismo_bg_image_url')->label('URL Fondo Ilustración - Sección Interiorismo (Fallback)')->placeholder('images/inn/Interiorismo.svg'),
+                                                                CssClassInput::make('custom_classes.interiorismo_section', 'Clase CSS Sección Interiorismo (opcional)', 'Ej: py-5'),
+                                                                CssClassInput::make('custom_classes.interiorismo_image', 'Clase CSS Imagen Interiorismo (opcional)', 'Ej: object-pos-top'),
                                                                 RichEditor::make('interiorismo_description')->label('Descripción de Interiorismo')->columnSpanFull(),
                                                                 Select::make('interiorismo_name_position')
                                                                     ->label('Ubicación de Nombre y Cargo de Diseñadores')

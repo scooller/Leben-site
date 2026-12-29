@@ -86,6 +86,7 @@ class ProjectDetail extends Model
         'map_logo_id',
         'map_logo_url',
         'map_btn_text',
+        'map_btn_icon',
         'map_address',
         'map_pin_x',
         'map_pin_y',
@@ -109,6 +110,7 @@ class ProjectDetail extends Model
         'contact_waze_url',
         'schedule',
         'announcement',
+        'custom_classes',
     ];
 
     protected function casts(): array
@@ -134,6 +136,7 @@ class ProjectDetail extends Model
             'panoramas_categories' => 'array',
             'map_pois' => 'array',
             'carousel_spacing' => 'array',
+            'custom_classes' => 'array',
             'map_pin_x' => 'float',
             'map_pin_y' => 'float',
             'schedule' => 'array',

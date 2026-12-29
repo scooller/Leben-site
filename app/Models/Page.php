@@ -24,6 +24,8 @@ class Page extends Model
         'hero_mobile_image_url',
         'hero_video_media_id',
         'hero_video_url',
+        'hero_section_class',
+        'hero_image_class',
         'seo_title',
         'seo_description',
         'seo_og_image_id',

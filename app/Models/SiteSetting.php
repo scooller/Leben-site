@@ -694,6 +694,9 @@ class SiteSetting extends Model
             'video_url' => $newsOfMonthVideo ?: $rawVideoUrl,
             'button_text' => $extraSettings['news_of_month_button_text'] ?? $extraSettings['project_of_month_button_text'] ?? 'Ver proyecto INN',
             'button_link' => $extraSettings['news_of_month_button_link'] ?? $extraSettings['project_of_month_button_link'] ?? '/proyectos/inn',
+            'button_icon' => $extraSettings['news_of_month_button_icon'] ?? null,
+            'section_class' => $extraSettings['news_of_month_section_class'] ?? null,
+            'image_class' => $extraSettings['news_of_month_image_class'] ?? null,
         ];
         $ogImageFromCurator = $resolveMediaUrl($extraSettings['og_image_id'] ?? null);
         $saleOgImageFromCurator = $resolveMediaUrl($extraSettings['sale_og_image_id'] ?? null);
@@ -917,6 +920,8 @@ class SiteSetting extends Model
                         ? trim((string) $extraSettings['home_hero_link'])
                         : null,
                     'link_new_tab' => (bool) ($extraSettings['home_hero_link_new_tab'] ?? false),
+                    'section_class' => $extraSettings['home_hero_section_class'] ?? null,
+                    'image_class' => $extraSettings['home_hero_image_class'] ?? null,
                 ],
                 'contact' => [
                     'image' => $contactHeroDesktopImage,
@@ -927,6 +932,8 @@ class SiteSetting extends Model
                         ? trim((string) $extraSettings['contact_hero_link'])
                         : null,
                     'link_new_tab' => (bool) ($extraSettings['contact_hero_link_new_tab'] ?? false),
+                    'section_class' => $extraSettings['contact_hero_section_class'] ?? null,
+                    'image_class' => $extraSettings['contact_hero_image_class'] ?? null,
                 ],
             ],
             ...($hasValidToken ? [

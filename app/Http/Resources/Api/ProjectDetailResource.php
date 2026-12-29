@@ -382,6 +382,8 @@ class ProjectDetailResource extends JsonResource
                 'poster_url' => $detail?->resolved_hero_video_poster_url ?? $detail?->hero_video_poster_url,
                 'poster' => $detail?->resolved_hero_video_poster_url ?? $detail?->hero_video_poster_url,
                 'logo_url' => $detail?->resolved_hero_logo_url ?? $proyecto->salesforce_logo_url,
+                'section_class' => data_get($detail?->custom_classes, 'hero_section'),
+                'image_class' => data_get($detail?->custom_classes, 'hero_image'),
             ],
             'technical_info' => $detail?->technical_info ?? [
                 ['id' => 'direccion', 'label' => 'Dirección', 'value' => $proyecto->direccion ?? ''],
@@ -396,6 +398,8 @@ class ProjectDetailResource extends JsonResource
                 'bg_image_url' => $detail?->resolved_project_bg_image_url ?? $detail?->project_bg_image_url,
                 'slides' => $projectSlides,
                 'carousel_spacing' => $detail?->carouselSpacing('project'),
+                'section_class' => data_get($detail?->custom_classes, 'project_section'),
+                'image_class' => data_get($detail?->custom_classes, 'project_image'),
             ],
             'project_slides' => $projectSlides,
             'video_interstitials' => $videoInterstitials,
@@ -408,6 +412,8 @@ class ProjectDetailResource extends JsonResource
                 'slides' => $equipmentSlides,
                 'spaces_modal' => $equipmentSpacesModal,
                 'carousel_spacing' => $detail?->carouselSpacing('equipment'),
+                'section_class' => data_get($detail?->custom_classes, 'equipment_section'),
+                'image_class' => data_get($detail?->custom_classes, 'equipment_image'),
             ],
             'overview' => [
                 'eyebrow' => '1. Proyecto | Único en su clase',
@@ -443,6 +449,8 @@ class ProjectDetailResource extends JsonResource
                 'items' => $espaciosItems ?? [],
                 'video' => $detail?->espacios_video ?? ($videoInterstitials[2] ?? null),
                 'carousel_spacing' => $detail?->carouselSpacing('espacios'),
+                'section_class' => data_get($detail?->custom_classes, 'espacios_section'),
+                'image_class' => data_get($detail?->custom_classes, 'espacios_image'),
             ],
             'brochure_pdf_url' => $detail?->resolved_brochure_pdf_url ?? $detail?->brochure_pdf_url,
             'map' => [
@@ -452,6 +460,7 @@ class ProjectDetailResource extends JsonResource
                 'bg_color' => $detail?->map_bg_color,
                 'logo_url' => $detail?->resolved_map_logo_url,
                 'btn_text' => $detail?->map_btn_text ?? 'Experiencias',
+                'btn_icon' => $detail?->map_btn_icon,
                 'address' => $detail?->map_address ?? $proyecto->direccion,
                 'image_url' => $detail?->resolved_entorno_map_image_url,
                 'pin' => [
@@ -462,6 +471,8 @@ class ProjectDetailResource extends JsonResource
                     'name' => $detail?->map_pin_name ?: $proyecto->name,
                 ],
                 'pois' => $mapPois ?? [],
+                'section_class' => data_get($detail?->custom_classes, 'map_section'),
+                'image_class' => data_get($detail?->custom_classes, 'map_image'),
             ],
             'entorno' => [
                 'description' => $detail?->entorno_description,
@@ -475,6 +486,8 @@ class ProjectDetailResource extends JsonResource
                 'bg_image_url' => $detail?->resolved_interiorismo_bg_image_url,
                 'name_position' => $detail?->interiorismo_name_position ?? 'overlay',
                 'designers' => $designers,
+                'section_class' => data_get($detail?->custom_classes, 'interiorismo_section'),
+                'image_class' => data_get($detail?->custom_classes, 'interiorismo_image'),
             ],
             'designers' => $designers,
             'panoramas' => [
@@ -483,6 +496,8 @@ class ProjectDetailResource extends JsonResource
                 'description' => $detail?->panoramas_description,
                 'bg_image_url' => $detail?->resolved_panoramas_bg_image_url,
                 'categories' => $panoramasCategories,
+                'section_class' => data_get($detail?->custom_classes, 'panoramas_section'),
+                'image_class' => data_get($detail?->custom_classes, 'panoramas_image'),
             ],
             'contact' => [
                 'eyebrow' => $detail?->contact_eyebrow ?? 'Contacto',

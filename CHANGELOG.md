@@ -2,6 +2,23 @@
 
 Todos los cambios relevantes de este proyecto serán documentados en este archivo.
 
+## [1.29.0] - 2026-12-29
+
+### Added
+- `app/Support/CssClassInput.php`: campo `TextInput` reutilizable para clases CSS personalizadas (Bootstrap 5 o CSS Personalizado).
+- `database/migrations/2026_12_29_000002_add_custom_classes_to_pages_and_project_details_table.php`: columnas `hero_section_class` y `hero_image_class` en `pages` y columna JSON `custom_classes` en `project_details`.
+- `app/Filament/Resources/ContentPages/Schemas/ContentPageForm.php`, `app/Models/Page.php`, `app/Http/Resources/Api/PageResource.php`: campos `hero_section_class`, `hero_image_class`, `data.section_class`, `data.image_class` y `data.items[].image_class` expuestos en `/api/v1/pages/{slug}`.
+- `app/Filament/Pages/SiteSettings.php`, `app/Models/SiteSetting.php`: clases CSS personalizadas para Hero Home, Hero Contacto y Noticia del Mes en `extra_settings`.
+- `app/Filament/Resources/Proyectos/Schemas/ProyectoForm.php`, `app/Models/ProjectDetail.php`, `app/Http/Resources/Api/ProjectDetailResource.php`: clases CSS personalizadas (`section_class` / `image_class`) para las 7 secciones editoriales del proyecto (Hero, Proyecto, Equipamiento, Espacios, Mapa, Experiencias, Interiorismo).
+
+## [1.28.0] - 2026-12-29
+
+### Added
+- `app/Support/LucideIconOptions.php`: catálogo curado y `Select` buscable reutilizable de 33 íconos Lucide para botones del CMS.
+- `app/Filament/Resources/ContentPages/Schemas/ContentPageForm.php`: selectores opcionales de ícono (`data.cta_icon`, `data.secondary_cta_icon`, `data.items[].icon`) y reordenamiento de columnas en tab `Secciones` mediante grupos compactos (`Grid::make(3)`, `Textos y Contenido`, `Botones (CTA)`, `Media y Mapa`).
+- `app/Filament/Pages/SiteSettings.php`, `app/Models/SiteSetting.php`, `app/Http/Resources/Api/PageResource.php`: selector opcional `extra_settings.news_of_month_button_icon` expuesto como `button_icon` en API.
+- `app/Filament/Resources/Proyectos/Schemas/ProyectoForm.php`, `app/Models/ProjectDetail.php`, `app/Http/Resources/Api/ProjectDetailResource.php`, `database/migrations/2026_12_29_000001_add_map_btn_icon_to_project_details_table.php`: selector opcional `map_btn_icon` expuesto como `map.btn_icon` en API.
+
 ## [1.27.1] - 2026-12-28
 
 ### Added

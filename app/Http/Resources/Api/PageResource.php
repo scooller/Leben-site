@@ -61,6 +61,8 @@ class PageResource extends JsonResource
                 'image_url' => $this->resolved_hero_image_url,
                 'mobile_image_url' => $this->resolved_hero_mobile_image_url,
                 'video_url' => $this->resolved_hero_video_url,
+                'section_class' => $this->hero_section_class,
+                'image_class' => $this->hero_image_class,
             ],
             'seo' => [
                 'title' => $this->seo_title ?? $this->title,
@@ -118,6 +120,9 @@ class PageResource extends JsonResource
                             'video_url' => $pom['video_url'] ?? ($data['video_url'] ?? ''),
                             'button_text' => $pom['button_text'] ?? ($data['button_text'] ?? ''),
                             'button_link' => $pom['button_link'] ?? ($data['button_link'] ?? ''),
+                            'button_icon' => $pom['button_icon'] ?? ($data['button_icon'] ?? null),
+                            'section_class' => $pom['section_class'] ?? ($data['section_class'] ?? null),
+                            'image_class' => $pom['image_class'] ?? ($data['image_class'] ?? null),
                             'project' => $pom['project'] ?? null,
                             'project_id' => $pom['project_id'] ?? null,
                         ]);

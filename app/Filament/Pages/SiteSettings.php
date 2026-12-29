@@ -10,6 +10,8 @@ use App\Models\ContactChannel;
 use App\Models\Proyecto;
 use App\Models\SiteSetting;
 use App\Services\Salesforce\SalesforceCaseMapper;
+use App\Support\CssClassInput;
+use App\Support\LucideIconOptions;
 use Awcodes\Curator\Components\Forms\CuratorPicker;
 use Awcodes\Curator\Components\Forms\RichEditor\AttachCuratorMediaPlugin;
 use BackedEnum;
@@ -28,6 +30,7 @@ use Filament\Forms\Contracts\HasForms;
 use Filament\Notifications\Notification;
 use Filament\Pages\Concerns\HasUnsavedDataChangesAlert;
 use Filament\Pages\Page;
+use Filament\Schemas\Components\Grid;
 use Filament\Schemas\Components\Section;
 use Filament\Schemas\Components\Tabs;
 use Filament\Schemas\Components\Utilities\Get;
@@ -527,6 +530,12 @@ class SiteSettings extends Page implements HasForms
                                             ->label('Abrir enlace en nueva pestaña')
                                             ->default(false)
                                             ->visible(fn (Get $get): bool => filled($get('extra_settings.home_hero_link'))),
+
+                                        Grid::make(2)
+                                            ->schema([
+                                                CssClassInput::make('extra_settings.home_hero_section_class', 'Clase CSS del Hero Home (opcional)', 'Ej: min-vh-100'),
+                                                CssClassInput::make('extra_settings.home_hero_image_class', 'Clase CSS Imagen/Video Hero Home (opcional)', 'Ej: object-pos-top'),
+                                            ]),
                                     ])
                                     ->columns(1),
 
@@ -556,6 +565,12 @@ class SiteSettings extends Page implements HasForms
                                             ->label('Abrir enlace en nueva pestaña')
                                             ->default(false)
                                             ->visible(fn (Get $get): bool => filled($get('extra_settings.contact_hero_link'))),
+
+                                        Grid::make(2)
+                                            ->schema([
+                                                CssClassInput::make('extra_settings.contact_hero_section_class', 'Clase CSS del Hero Contacto (opcional)', 'Ej: py-5'),
+                                                CssClassInput::make('extra_settings.contact_hero_image_class', 'Clase CSS Imagen Hero Contacto (opcional)', 'Ej: object-pos-top'),
+                                            ]),
                                     ])
                                     ->columns(1),
                             ]),
@@ -613,15 +628,28 @@ class SiteSettings extends Page implements HasForms
                                             ->helperText('URL directa de video vertical si no se elige desde Curator.')
                                             ->columnSpanFull(),
 
-                                        TextInput::make('extra_settings.news_of_month_button_text')
-                                            ->label('Texto del Botón')
-                                            ->default('Ver proyecto INN')
-                                            ->maxLength(255),
+                                        Grid::make(3)
+                                            ->schema([
+                                                TextInput::make('extra_settings.news_of_month_button_text')
+                                                    ->label('Texto del Botón')
+                                                    ->default('Ver proyecto INN')
+                                                    ->maxLength(255),
 
-                                        TextInput::make('extra_settings.news_of_month_button_link')
-                                            ->label('Enlace del Botón')
-                                            ->default('/proyectos/inn')
-                                            ->maxLength(2048),
+                                                TextInput::make('extra_settings.news_of_month_button_link')
+                                                    ->label('Enlace del Botón')
+                                                    ->default('/proyectos/inn')
+                                                    ->maxLength(2048),
+
+                                                LucideIconOptions::select(
+                                                    'extra_settings.news_of_month_button_icon',
+                                                    'Ícono del Botón (opcional)'
+                                                ),
+                                            ])
+                                            ->columnSpanFull(),
+
+                                        CssClassInput::make('extra_settings.news_of_month_section_class', 'Clase CSS de la Sección (opcional)', 'Ej: bg-light py-5'),
+
+                                        CssClassInput::make('extra_settings.news_of_month_image_class', 'Clase CSS de la Foto/Video (opcional)', 'Ej: object-pos-top rounded-4'),
                                     ])
                                     ->columns(2),
                             ]),
