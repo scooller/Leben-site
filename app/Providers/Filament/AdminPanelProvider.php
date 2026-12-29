@@ -144,6 +144,7 @@ class AdminPanelProvider extends PanelProvider
                 'rose' => Color::Rose,
             ])
             ->navigationGroups([
+                'Configuración',
                 'Real Estate',
                 'Contenido Web',
                 'Contenido',

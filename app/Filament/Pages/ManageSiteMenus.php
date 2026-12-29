@@ -6,6 +6,7 @@ use App\Filament\Actions\ClearApiCacheAction;
 use App\Models\Menu;
 use App\Support\ApiCache;
 use BackedEnum;
+use Filament\Actions\Action;
 use Filament\Forms\Components\Repeater;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
@@ -234,6 +235,11 @@ class ManageSiteMenus extends Page implements HasForms
     protected function getHeaderActions(): array
     {
         return [
+            Action::make('save')
+                ->label('Guardar Menús')
+                ->icon('heroicon-o-check')
+                ->color('primary')
+                ->action('save'),
             ClearApiCacheAction::make(),
         ];
     }

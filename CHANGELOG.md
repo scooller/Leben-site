@@ -2,6 +2,12 @@
 
 Todos los cambios relevantes de este proyecto serán documentados en este archivo.
 
+## [1.37.2] - 2026-12-29
+
+### Changed
+- `app/Filament/Pages/ManageSiteMenus.php`: agregado botón header "Guardar Menús" antes de "Borrar caché API".
+- `app/Providers/Filament/AdminPanelProvider.php`: movido el grupo `Configuración` al inicio de `navigationGroups` (justo después de Escritorio).
+
 ## [1.37.1] - 2026-12-29
 
 ### Added
