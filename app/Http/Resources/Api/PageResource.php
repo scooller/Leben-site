@@ -26,6 +26,10 @@ class PageResource extends JsonResource
                 $ids[] = (int) $data['image_id'];
             }
 
+            if (! empty($data['mobile_image_id'])) {
+                $ids[] = (int) $data['mobile_image_id'];
+            }
+
             if (! empty($data['video_media_id'])) {
                 $ids[] = (int) $data['video_media_id'];
             }
@@ -79,6 +83,10 @@ class PageResource extends JsonResource
 
                 if (! empty($data['image_id']) && ($media = $mediaMap->get((int) $data['image_id']))) {
                     $data['image_url'] = $media->url;
+                }
+
+                if (! empty($data['mobile_image_id']) && ($media = $mediaMap->get((int) $data['mobile_image_id']))) {
+                    $data['mobile_image_url'] = $media->url;
                 }
 
                 if (! empty($data['video_media_id']) && ($media = $mediaMap->get((int) $data['video_media_id']))) {

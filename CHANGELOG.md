@@ -2,6 +2,11 @@
 
 Todos los cambios relevantes de este proyecto serán documentados en este archivo.
 
+## [1.30.0] - 2026-12-29
+
+### Added
+- `app/Filament/Resources/ContentPages/Schemas/ContentPageForm.php`, `app/Http/Resources/Api/PageResource.php`: agregado `CuratorPicker` para imagen mobile de sección (`data.mobile_image_id`, resuelto batch como `data.mobile_image_url`) y campo condicional `data.banner_url` ("URL al hacer clic en Banner (opcional)") visible cuando `type === 'banner_cta'`.
+
 ## [1.29.0] - 2026-12-29
 
 ### Added

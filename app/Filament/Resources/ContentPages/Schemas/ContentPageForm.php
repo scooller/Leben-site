@@ -204,7 +204,11 @@ class ContentPageForm
                                             ->collapsed()
                                             ->schema([
                                                 CuratorPicker::make('data.image_id')
-                                                    ->label('Imagen de la Sección (Curator)')
+                                                    ->label('Imagen Desktop / Principal (Curator)')
+                                                    ->nullable(),
+
+                                                CuratorPicker::make('data.mobile_image_id')
+                                                    ->label('Imagen Mobile (Curator)')
                                                     ->nullable(),
 
                                                 CuratorPicker::make('data.video_media_id')
@@ -222,6 +226,14 @@ class ContentPageForm
                                                     ->helperText('Por defecto autoplay, loop y sin controles, usando la imagen como poster.')
                                                     ->default(false)
                                                     ->inline(false),
+
+                                                TextInput::make('data.banner_url')
+                                                    ->label('URL al hacer clic en Banner (opcional)')
+                                                    ->placeholder('https://..., /proyectos/... o #modal')
+                                                    ->helperText('Al hacer clic en la imagen o video del banner redirige a esta URL (desactivado si el video muestra controles).')
+                                                    ->visible(fn (Get $get): bool => $get('type') === 'banner_cta')
+                                                    ->nullable()
+                                                    ->columnSpanFull(),
 
                                                 TextInput::make('data.map_embed_url')
                                                     ->label('URL Embed de Mapa (opcional)')
