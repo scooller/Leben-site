@@ -153,6 +153,16 @@ class ContentPageForm
 
                                         Section::make('Textos y Contenido')
                                             ->compact()
+                                            ->headerActions([
+                                                Action::make('shortcodes_info')
+                                                    ->label('Shortcodes')
+                                                    ->icon('heroicon-o-information-circle')
+                                                    ->color('gray')
+                                                    ->modalHeading('Shortcodes Disponibles')
+                                                    ->modalSubmitAction(false)
+                                                    ->modalCancelActionLabel('Cerrar')
+                                                    ->modalContent(fn (): HtmlString => new HtmlString(self::shortcodesHelpHtml())),
+                                            ])
                                             ->schema([
                                                 TextInput::make('eyebrow')
                                                     ->label('Eyebrow / Badge')
@@ -170,7 +180,7 @@ class ContentPageForm
 
                                                 RichEditor::make('content')
                                                     ->label('Contenido de la Sección (WYSIWYG)')
-                                                    ->helperText('Redacta y formatea el contenido visualmente. Shortcodes: [ejecutivos tipo="invest" cols="1|2|3" no="34,30"] o [ejecutivos si="34,30"] (alias: [ejecutivos_invest]); [btns-cta] o [btns-cta align="left|center|right"] para ubicar los botones CTA aquí.')
+                                                    ->helperText('Admite shortcodes (ej: [ejecutivos], [btns-cta], [btn], [whatsapp], [contacto], [proyectos], [video], [mapa], [alerta]). Todos aceptan class="...". Ver botón (i) Shortcodes arriba.')
                                                     ->columnSpanFull(),
                                             ])
                                             ->columns(2),
@@ -422,6 +432,26 @@ class ContentPageForm
                 $fail('Error de sintaxis CSS: faltan cerrar '.$parens.' paréntesis ")".');
             }
         };
+    }
+
+    protected static function shortcodesHelpHtml(): string
+    {
+        return <<<'HTML'
+<div class="space-y-3 text-sm">
+    <p class="text-gray-500 dark:text-gray-400">Todos los shortcodes aceptan <code>class="..."</code> (clases Bootstrap 5 o CSS personalizado).</p>
+    <ul class="list-disc pl-5 space-y-2">
+        <li><code>[ejecutivos tipo="invest" cols="1|2|3" no="34,30" class=""]</code> — Ejecutivos por tipo de proyecto, o solo IDs con <code>[ejecutivos si="34,30"]</code> (alias: <code>[ejecutivos_invest]</code>).</li>
+        <li><code>[btns-cta align="left|center|right" class=""]</code> — Inserta los botones CTA de la sección aquí sin duplicarlos en su posición original (alias: <code>[btns_cta]</code>).</li>
+        <li><code>[btn texto="Ver más" url="#contacto" icono="mail" estilo="danger|outline-light|outline-dark|secondary" target="_blank" class=""]</code> — Botón adicional con ícono.</li>
+        <li><code>[whatsapp texto="Escríbenos" mensaje="Hola..." numero="569..." class=""]</code> — Botón WhatsApp (si omites <code>numero</code> usa el global de Configuración del Sitio).</li>
+        <li><code>[contacto campos="telefono,email,direccion,horario" class=""]</code> — Datos de contacto globales sincronizados desde Configuración del Sitio.</li>
+        <li><code>[proyectos tipo="invest" cols="1|2|3" limit="3" si="12,15" no="10" class=""]</code> — Grilla de proyectos desde la API.</li>
+        <li><code>[video url="https://youtu.be/..." ratio="16x9|4x3|1x1|21x9" class=""]</code> — Embed YouTube, Vimeo o MP4 directo.</li>
+        <li><code>[mapa url="https://maps.google.com/... o dirección" ratio="16x9|4x3|1x1|21x9" class=""]</code> — Iframe Google Maps.</li>
+        <li><code>[alerta tipo="danger|dark|light|info|warning|success|secondary" class=""]Texto[/alerta]</code> — Caja destacada Bootstrap.</li>
+    </ul>
+</div>
+HTML;
     }
 
     protected static function globalClassesHelpHtml(): string

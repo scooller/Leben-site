@@ -2,6 +2,11 @@
 
 Todos los cambios relevantes de este proyecto serán documentados en este archivo.
 
+## [1.38.0] - 2026-12-30
+
+### Added
+- `app/Filament/Resources/ContentPages/Schemas/ContentPageForm.php`: agregado botón `(i) Shortcodes` en `Textos y Contenido` con guía completa de los 9 shortcodes y atributo `class="..."`.
+
 ## [1.37.5] - 2026-12-30
 
 ### Changed
