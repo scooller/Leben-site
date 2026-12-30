@@ -482,7 +482,7 @@ class ContentPageForm
         <li><code>[btn texto="Ver más" url="#contacto" icono="mail" estilo="danger|outline-light|outline-dark|secondary" target="_blank" class=""]</code> — Botón adicional con ícono.</li>
         <li><code>[whatsapp texto="Escríbenos" mensaje="Hola..." numero="569..." class=""]</code> — Botón WhatsApp (si omites <code>numero</code> usa el global de Configuración del Sitio).</li>
         <li><code>[contacto campos="telefono,email,direccion,horario" class=""]</code> — Datos de contacto globales sincronizados desde Configuración del Sitio.</li>
-        <li><code>[proyectos tipo="invest" zona="santiago|sur" comuna="Providencia,Puerto Varas" cols="1|2|3" limit="3" si="12,15" no="10" class=""]</code> — Grilla de proyectos desde la API.</li>
+        <li><code>[proyectos tipo="invest" zona="santiago|sur" comuna="Providencia,Puerto Varas" cols="1|2|3" limit="3" si="12,15" no="10" filtro="false|true" class=""]</code> — Grilla de proyectos desde la API (<code>filtro="true"</code> muestra barra de filtros por comuna, tipología y etapa; default <code>false</code>).</li>
         <li><code>[tabs estilo="tabs|pills|underline" align="left|center|right" class=""][tab titulo="Santiago" icono="map-pin"]...[/tab][/tabs]</code> — Tabs Bootstrap 5.3 (admite otros shortcodes dentro de cada <code>[tab]</code>).</li>
         <li><code>[video url="https://youtu.be/..." ratio="16x9|4x3|1x1|21x9" class=""]</code> — Embed YouTube, Vimeo o MP4 directo.</li>
         <li><code>[mapa url="https://maps.google.com/... o dirección" ratio="16x9|4x3|1x1|21x9" class=""]</code> — Iframe Google Maps.</li>

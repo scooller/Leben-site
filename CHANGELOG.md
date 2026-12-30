@@ -2,6 +2,11 @@
 
 Todos los cambios relevantes de este proyecto serán documentados en este archivo.
 
+## [1.38.5] - 2026-12-30
+
+### Changed
+- `app/Filament/Resources/ContentPages/Schemas/ContentPageForm.php`: documentado atributo `filtro="false|true"` en `[proyectos]` dentro de `(i) Shortcodes`.
+
 ## [1.38.4] - 2026-12-30
 
 ### Changed
