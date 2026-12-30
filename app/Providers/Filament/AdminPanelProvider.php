@@ -107,6 +107,44 @@ class AdminPanelProvider extends PanelProvider
             ->darkModeBrandLogo($settings?->logoDarkMedia?->url ?? $settings?->logoMedia?->url)
             ->brandLogoHeight('2.5rem')
             ->renderHook(
+                PanelsRenderHook::HEAD_END,
+                fn (): string => <<<'HTML'
+<style>
+.fi-fo-repeater-item { overflow: hidden; }
+.fi-fo-repeater-item-header {
+    background-color: var(--primary-600, #eb0029) !important;
+    color: #ffffff !important;
+    transition: background-color 0.15s ease;
+}
+.fi-fo-repeater-item-header:hover {
+    background-color: var(--primary-500, #f02849) !important;
+}
+:is(.dark) .fi-fo-repeater-item-header {
+    background-color: var(--primary-500, #e0454c) !important;
+}
+:is(.dark) .fi-fo-repeater-item-header:hover {
+    background-color: var(--primary-400, #e85d63) !important;
+}
+.fi-fo-repeater-item-header .fi-fo-repeater-item-header-label,
+.fi-fo-repeater-item-header h4,
+.fi-fo-repeater-item-header button,
+.fi-fo-repeater-item-header svg {
+    color: #ffffff !important;
+}
+.fi-section.fi-collapsible > .fi-section-header {
+    background-color: color-mix(in srgb, var(--primary-600, #eb0029) 10%, #f8f9fa) !important;
+    border-left: 3px solid var(--primary-600, #eb0029) !important;
+    border-top-left-radius: 0.75rem;
+    border-top-right-radius: 0.75rem;
+}
+:is(.dark) .fi-section.fi-collapsible > .fi-section-header {
+    background-color: color-mix(in srgb, var(--primary-500, #e0454c) 22%, #1f2328) !important;
+    border-left-color: var(--primary-500, #e0454c) !important;
+}
+</style>
+HTML,
+            )
+            ->renderHook(
                 PanelsRenderHook::GLOBAL_SEARCH_AFTER,
                 fn (): \Illuminate\Contracts\View\View => view('filament.components.view-web-button'),
             )

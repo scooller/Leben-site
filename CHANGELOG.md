@@ -2,6 +2,12 @@
 
 Todos los cambios relevantes de este proyecto serán documentados en este archivo.
 
+## [1.38.2] - 2026-12-30
+
+### Changed
+- `app/Providers/Filament/AdminPanelProvider.php`: inyectados estilos de acordeón vía `PanelsRenderHook::HEAD_END` (sin depender de `npm run build` en servidor) con fondo rojo marca (`--primary-600`/`--primary-500`) y texto/íconos blancos en `.fi-fo-repeater-item-header`, más acento rojo suave en `.fi-section.fi-collapsible > .fi-section-header`.
+- `resources/css/filament/admin/theme.css`: removidas reglas duplicadas de acordeón.
+
 ## [1.38.1] - 2026-12-30
 
 ### Changed
