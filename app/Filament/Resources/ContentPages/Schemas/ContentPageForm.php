@@ -192,7 +192,7 @@ class ContentPageForm
                                             ->compact()
                                             ->collapsible()
                                             ->schema([
-                                                Grid::make(3)
+                                                Grid::make(2)
                                                     ->schema([
                                                         TextInput::make('data.cta_text')
                                                             ->label('Texto del Botón (CTA)')
@@ -204,9 +204,16 @@ class ContentPageForm
                                                             ->nullable(),
 
                                                         LucideIconOptions::select('data.cta_icon', 'Ícono (opcional)'),
+
+                                                        Select::make('data.cta_variant')
+                                                            ->label('Estilo del Botón (opcional)')
+                                                            ->options(self::buttonVariantOptions())
+                                                            ->placeholder('Por defecto')
+                                                            ->searchable()
+                                                            ->nullable(),
                                                     ]),
 
-                                                Grid::make(3)
+                                                Grid::make(2)
                                                     ->schema([
                                                         TextInput::make('data.secondary_cta_text')
                                                             ->label('Texto del Botón Secundario (opcional)')
@@ -218,6 +225,13 @@ class ContentPageForm
                                                             ->nullable(),
 
                                                         LucideIconOptions::select('data.secondary_cta_icon', 'Ícono Secundario (opcional)'),
+
+                                                        Select::make('data.secondary_cta_variant')
+                                                            ->label('Estilo Secundario (opcional)')
+                                                            ->options(self::buttonVariantOptions())
+                                                            ->placeholder('Por defecto')
+                                                            ->searchable()
+                                                            ->nullable(),
                                                     ]),
                                             ]),
 
@@ -386,6 +400,32 @@ class ContentPageForm
                             ]),
                     ])->columnSpanFull(),
             ]);
+    }
+
+    /**
+     * @return array<string, string>
+     */
+    protected static function buttonVariantOptions(): array
+    {
+        return [
+            'danger' => 'Danger (Rojo)',
+            'primary' => 'Primary',
+            'secondary' => 'Secondary (Gris)',
+            'dark' => 'Dark (Oscuro)',
+            'light' => 'Light (Claro)',
+            'success' => 'Success (Verde)',
+            'warning' => 'Warning (Amarillo)',
+            'info' => 'Info (Celeste)',
+            'link' => 'Link (Solo texto)',
+            'outline-danger' => 'Outline Danger',
+            'outline-primary' => 'Outline Primary',
+            'outline-secondary' => 'Outline Secondary',
+            'outline-dark' => 'Outline Dark',
+            'outline-light' => 'Outline Light',
+            'outline-success' => 'Outline Success',
+            'outline-warning' => 'Outline Warning',
+            'outline-info' => 'Outline Info',
+        ];
     }
 
     protected static function configureRichEditor(RichEditor $editor): RichEditor

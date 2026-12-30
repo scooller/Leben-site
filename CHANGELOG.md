@@ -2,6 +2,11 @@
 
 Todos los cambios relevantes de este proyecto serán documentados en este archivo.
 
+## [1.40.0] - 2026-12-30
+
+### Added
+- `app/Filament/Resources/ContentPages/Schemas/ContentPageForm.php`: agregados selectores opcionales `data.cta_variant` y `data.secondary_cta_variant` en `Botones (CTA)` con variantes Bootstrap 5.3 (sólidas + outline, vacío = "Por defecto").
+
 ## [1.39.0] - 2026-12-30
 
 ### Added
