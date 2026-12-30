@@ -2,6 +2,11 @@
 
 Todos los cambios relevantes de este proyecto serán documentados en este archivo.
 
+## [1.40.2] - 2026-12-30
+
+### Fixed
+- `app/Http/Controllers/Api/ProyectoController.php`: seleccionado `project_image_id` con eager-loading de `projectImage` y expuesto `project_image_url` en `index()` y `show()` para que el front use "Imagen del Proyecto" con fallback a `salesforce_portada_url`.
+
 ## [1.40.1] - 2026-12-30
 
 ### Fixed

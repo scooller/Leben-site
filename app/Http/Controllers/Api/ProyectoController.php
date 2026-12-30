@@ -167,8 +167,9 @@ class ProyectoController extends Controller
             }
 
             $requestedFields = $this->resolveRequestedFields($request);
-            $computedFields = array_intersect(['project_image_id', 'precio_desde', 'tipologias'], $requestedFields);
+            $computedFields = array_intersect(['precio_desde', 'tipologias'], $requestedFields);
             $databaseFields = array_diff($requestedFields, $computedFields);
+            $needsProjectImage = in_array('project_image_id', $databaseFields, true);
 
             $needsPlantSummary = count(array_intersect(['precio_desde', 'tipologias'], $computedFields)) > 0;
             $hideSalesforceId = false;
@@ -179,6 +180,10 @@ class ProyectoController extends Controller
 
             if (count($databaseFields) > 0) {
                 $query->select($databaseFields);
+            }
+
+            if ($needsProjectImage) {
+                $query->with('projectImage');
             }
 
             if ($request->boolean('include_details')) {
@@ -199,8 +204,13 @@ class ProyectoController extends Controller
                 ? $this->batchPlantSummaries($proyectos->getCollection()->pluck('salesforce_id')->filter()->values()->all())
                 : [];
 
-            $proyectos->transform(function (Proyecto $proyecto) use ($computedFields, $discountFields, $plantSummaries, $hideSalesforceId): array {
+            $proyectos->transform(function (Proyecto $proyecto) use ($computedFields, $discountFields, $plantSummaries, $hideSalesforceId, $needsProjectImage): array {
                 $data = $proyecto->toArray();
+
+                if ($needsProjectImage) {
+                    $data['project_image_url'] = $proyecto->projectImage?->url;
+                    unset($data['project_image']);
+                }
 
                 if (! empty($data['entrega_inmediata'])) {
                     $data['etapa'] = 'Entrega inmediata';
@@ -210,9 +220,7 @@ class ProyectoController extends Controller
                 }
 
                 foreach ($computedFields as $field) {
-                    if ($field === 'project_image_id') {
-                        $data['project_image_id'] = $proyecto->project_image_id;
-                    } elseif ($field === 'precio_desde') {
+                    if ($field === 'precio_desde') {
                         $data['precio_desde'] = $plantSummaries[$proyecto->salesforce_id]['precio_desde'] ?? null;
                     } elseif ($field === 'tipologias') {
                         $data['tipologias'] = $plantSummaries[$proyecto->salesforce_id]['tipologias'] ?? [];
@@ -309,11 +317,15 @@ class ProyectoController extends Controller
             $proyecto->loadMissing(['detail.galleries.imageMedia']);
         }
 
+        $proyecto->loadMissing(['projectImage', 'detail.galleries.imageMedia']);
+
         if ($hideSalesforceId) {
             $proyecto->makeHidden('salesforce_id');
         }
 
         $payload = $proyecto->toArray();
+        $payload['project_image_url'] = $proyecto->projectImage?->url;
+        unset($payload['project_image']);
 
         $galleryItems = $proyecto->resolved_gallery;
 
