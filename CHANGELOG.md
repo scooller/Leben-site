@@ -2,6 +2,11 @@
 
 Todos los cambios relevantes de este proyecto serán documentados en este archivo.
 
+## [1.38.7] - 2026-12-30
+
+### Changed
+- `app/Filament/Resources/Proyectos/Schemas/ProyectoForm.php`: habilitada edición del campo `direccion` en proyectos (removido `disabled()` y `dehydrated(false)`).
+
 ## [1.38.6] - 2026-12-30
 
 ### Changed

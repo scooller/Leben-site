@@ -102,8 +102,7 @@ class ProyectoForm
 
                                         TextInput::make('direccion')
                                             ->label('Dirección')
-                                            ->disabled()
-                                            ->dehydrated(false),
+                                            ->maxLength(255),
 
                                         TextInput::make('comuna')
                                             ->label('Comuna')
