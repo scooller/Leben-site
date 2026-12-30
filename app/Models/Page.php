@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Support\CuratorCurationSelect;
 use Awcodes\Curator\Models\Media;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -19,8 +20,10 @@ class Page extends Model
         'subtitle',
         'badge',
         'hero_image_id',
+        'hero_image_curation',
         'hero_image_url',
         'hero_mobile_image_id',
+        'hero_mobile_image_curation',
         'hero_mobile_image_url',
         'hero_video_media_id',
         'hero_video_url',
@@ -75,12 +78,12 @@ class Page extends Model
 
     public function getResolvedHeroImageUrlAttribute(): ?string
     {
-        return $this->heroMedia?->url ?? $this->hero_image_url;
+        return CuratorCurationSelect::resolveUrl($this->heroMedia, $this->hero_image_curation) ?? $this->hero_image_url;
     }
 
     public function getResolvedHeroMobileImageUrlAttribute(): ?string
     {
-        return $this->heroMobileMedia?->url ?? $this->hero_mobile_image_url;
+        return CuratorCurationSelect::resolveUrl($this->heroMobileMedia, $this->hero_mobile_image_curation) ?? $this->hero_mobile_image_url;
     }
 
     public function getResolvedHeroVideoUrlAttribute(): ?string

@@ -8,6 +8,7 @@ use App\Models\Asesor;
 use App\Models\Plant;
 use App\Models\Proyecto;
 use App\Support\ApiCache;
+use App\Support\CuratorCurationSelect;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
@@ -47,6 +48,7 @@ class ProyectoController extends Controller
         'salesforce_logo_url',
         'salesforce_portada_url',
         'project_image_id',
+        'project_image_curation',
         'descuento_defecto_cotizacion_web',
         'descuento_maximo_unidad',
         'sort_order',
@@ -90,6 +92,7 @@ class ProyectoController extends Controller
         'salesforce_logo_url',
         'salesforce_portada_url',
         'project_image_id',
+        'project_image_curation',
         'gallery_image_ids',
         'recursos',
         'precio_desde',
@@ -208,7 +211,7 @@ class ProyectoController extends Controller
                 $data = $proyecto->toArray();
 
                 if ($needsProjectImage) {
-                    $data['project_image_url'] = $proyecto->projectImage?->url;
+                    $data['project_image_url'] = CuratorCurationSelect::resolveUrl($proyecto->projectImage, $proyecto->project_image_curation);
                     unset($data['project_image']);
                 }
 
@@ -324,7 +327,7 @@ class ProyectoController extends Controller
         }
 
         $payload = $proyecto->toArray();
-        $payload['project_image_url'] = $proyecto->projectImage?->url;
+        $payload['project_image_url'] = CuratorCurationSelect::resolveUrl($proyecto->projectImage, $proyecto->project_image_curation);
         unset($payload['project_image']);
 
         $galleryItems = $proyecto->resolved_gallery;

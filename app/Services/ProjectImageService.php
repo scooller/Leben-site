@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\Models\Proyecto;
 use App\Models\SiteSetting;
+use App\Support\CuratorCurationSelect;
 
 /**
  * Servicio para obtener la imagen correcta de un proyecto
@@ -24,7 +25,7 @@ class ProjectImageService
     public static function getProjectImageUrl(Proyecto $project): string
     {
         if ($project->project_image_id && $project->projectImage) {
-            return (string) $project->projectImage->url;
+            return (string) CuratorCurationSelect::resolveUrl($project->projectImage, $project->project_image_curation);
         }
 
         if (filled($project->salesforce_portada_url)) {

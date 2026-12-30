@@ -5,6 +5,7 @@ namespace App\Http\Resources\Api;
 use App\Models\PageSection;
 use App\Models\SiteSetting;
 use App\Support\ApiCache;
+use App\Support\CuratorCurationSelect;
 use Awcodes\Curator\Models\Media;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
@@ -82,11 +83,11 @@ class PageResource extends JsonResource
                 $isActive = (bool) $section->is_active;
 
                 if (! empty($data['image_id']) && ($media = $mediaMap->get((int) $data['image_id']))) {
-                    $data['image_url'] = $media->url;
+                    $data['image_url'] = CuratorCurationSelect::resolveUrl($media, $data['image_curation'] ?? null);
                 }
 
                 if (! empty($data['mobile_image_id']) && ($media = $mediaMap->get((int) $data['mobile_image_id']))) {
-                    $data['mobile_image_url'] = $media->url;
+                    $data['mobile_image_url'] = CuratorCurationSelect::resolveUrl($media, $data['mobile_image_curation'] ?? null);
                 }
 
                 if (! empty($data['video_media_id']) && ($media = $mediaMap->get((int) $data['video_media_id']))) {
@@ -97,10 +98,10 @@ class PageResource extends JsonResource
                     $data['items'] = array_map(function ($item) use ($mediaMap) {
                         if (is_array($item)) {
                             if (! empty($item['image_id']) && ($media = $mediaMap->get((int) $item['image_id']))) {
-                                $item['image_url'] = $media->url;
+                                $item['image_url'] = CuratorCurationSelect::resolveUrl($media, $item['image_curation'] ?? null);
                             }
                             if (! empty($item['mobile_image_id']) && ($media = $mediaMap->get((int) $item['mobile_image_id']))) {
-                                $item['mobile_image_url'] = $media->url;
+                                $item['mobile_image_url'] = CuratorCurationSelect::resolveUrl($media, $item['mobile_image_curation'] ?? null);
                             }
                         }
 

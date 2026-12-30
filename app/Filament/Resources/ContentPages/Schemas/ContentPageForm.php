@@ -3,6 +3,7 @@
 namespace App\Filament\Resources\ContentPages\Schemas;
 
 use App\Support\CssClassInput;
+use App\Support\CuratorCurationSelect;
 use App\Support\LucideIconOptions;
 use Awcodes\Curator\Components\Forms\CuratorPicker;
 use Filament\Actions\Action;
@@ -69,14 +70,20 @@ class ContentPageForm
                                 Section::make('Banner Hero')
                                     ->schema([
                                         CuratorPicker::make('hero_image_id')
-                                            ->label('Imagen Hero Desktop (Curator)'),
+                                            ->label('Imagen Hero Desktop (Curator)')
+                                            ->live(),
+
+                                        CuratorCurationSelect::make('hero_image_curation', 'hero_image_id', 'Curación Hero Desktop'),
 
                                         TextInput::make('hero_image_url')
                                             ->label('URL directa Imagen Hero Desktop (Fallback)')
                                             ->nullable(),
 
                                         CuratorPicker::make('hero_mobile_image_id')
-                                            ->label('Imagen Hero Mobile (Curator)'),
+                                            ->label('Imagen Hero Mobile (Curator)')
+                                            ->live(),
+
+                                        CuratorCurationSelect::make('hero_mobile_image_curation', 'hero_mobile_image_id', 'Curación Hero Mobile'),
 
                                         TextInput::make('hero_mobile_image_url')
                                             ->label('URL directa Imagen Hero Mobile (Fallback)')
@@ -242,11 +249,17 @@ class ContentPageForm
                                             ->schema([
                                                 CuratorPicker::make('data.image_id')
                                                     ->label('Imagen Desktop / Principal (Curator)')
+                                                    ->live()
                                                     ->nullable(),
+
+                                                CuratorCurationSelect::make('data.image_curation', 'data.image_id', 'Curación Imagen Desktop'),
 
                                                 CuratorPicker::make('data.mobile_image_id')
                                                     ->label('Imagen Mobile (Curator)')
+                                                    ->live()
                                                     ->nullable(),
+
+                                                CuratorCurationSelect::make('data.mobile_image_curation', 'data.mobile_image_id', 'Curación Imagen Mobile'),
 
                                                 CuratorPicker::make('data.video_media_id')
                                                     ->label('Video de la Sección (Curator)')
@@ -322,10 +335,14 @@ class ContentPageForm
                                                     ->columnSpanFull(),
                                                 CuratorPicker::make('image_id')
                                                     ->label('Imagen Desktop / Principal (Curator)')
+                                                    ->live()
                                                     ->nullable(),
+                                                CuratorCurationSelect::make('image_curation', 'image_id', 'Curación Imagen Desktop'),
                                                 CuratorPicker::make('mobile_image_id')
                                                     ->label('Imagen Mobile (Curator)')
+                                                    ->live()
                                                     ->nullable(),
+                                                CuratorCurationSelect::make('mobile_image_curation', 'mobile_image_id', 'Curación Imagen Mobile'),
                                                 CssClassInput::make('image_class', 'Clase CSS de la Imagen (opcional)', 'Ej: object-pos-top rounded-3')
                                                     ->columnSpanFull(),
                                                 TextInput::make('url')

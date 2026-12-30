@@ -85,6 +85,7 @@ class Proyecto extends Model
         'is_featured',
         'sort_order',
         'project_image_id',
+        'project_image_curation',
         'gallery_image_ids',
         'salesforce_logo_url',
         'salesforce_portada_url',

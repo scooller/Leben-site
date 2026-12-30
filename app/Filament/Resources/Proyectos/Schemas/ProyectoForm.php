@@ -6,6 +6,7 @@ use App\Models\ProjectDetail;
 use App\Models\Proyecto;
 use App\Models\SiteSetting;
 use App\Support\CssClassInput;
+use App\Support\CuratorCurationSelect;
 use App\Support\LucideIconOptions;
 use Awcodes\Curator\Components\Forms\CuratorPicker;
 use Filament\Actions\Action;
@@ -232,7 +233,10 @@ class ProyectoForm
                                         CuratorPicker::make('project_image_id')
                                             ->label('Imagen del Proyecto')
                                             ->helperText('Imagen manual del proyecto. Si no se define, se usará la Portada de Salesforce; si tampoco existe, se usará el logo principal del sitio o un ícono por defecto.')
+                                            ->live()
+                                            ->columnSpan(2),
 
+                                        CuratorCurationSelect::make('project_image_curation', 'project_image_id', 'Curación Imagen del Proyecto')
                                             ->columnSpan(2),
 
                                         Section::make('Branding Salesforce')

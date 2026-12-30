@@ -2,6 +2,13 @@
 
 Todos los cambios relevantes de este proyecto serán documentados en este archivo.
 
+## [1.41.0] - 2026-12-30
+
+### Added
+- `app/Support/CuratorCurationSelect.php`: helper reutilizable para seleccionar curaciones de Curator (`Select` condicional visible solo si la imagen tiene curaciones) y resolver su URL con fallback a la original.
+- `database/migrations/2026_12_30_000001_add_curation_columns_to_pages_and_proyectos_table.php`: columnas `pages.hero_image_curation`, `pages.hero_mobile_image_curation` y `proyectos.project_image_curation`.
+- `ContentPageForm.php`, `ProyectoForm.php`, `Page.php`, `PageResource.php`, `Proyecto.php`, `ProjectImageService.php`, `ProyectoController.php`: selector de curación en todas las imágenes de `ContentPages` (hero, secciones e ítems, desktop y mobile) y en `Imagen del Proyecto` de `Proyectos`, resueltas automáticamente en la API.
+
 ## [1.40.2] - 2026-12-30
 
 ### Fixed
