@@ -2,6 +2,11 @@
 
 Todos los cambios relevantes de este proyecto serán documentados en este archivo.
 
+## [1.38.3] - 2026-12-30
+
+### Added
+- `app/Filament/Resources/ContentPages/Schemas/ContentPageForm.php`: configurados ambos `RichEditor` (`content` y `description` de ítems) con `horizontalRule`, `textColor` (paleta desde `variables.scss` del front + `customTextColors`), `highlight`, `lead`, `small`, `alignJustify`, `clearFormatting` y `attachFiles` en disco `public` (`cms/content`).
+
 ## [1.38.2] - 2026-12-30
 
 ### Changed

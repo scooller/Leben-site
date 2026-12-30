@@ -11,6 +11,7 @@ use Filament\Forms\Components\CodeEditor\Enums\Language;
 use Filament\Forms\Components\Placeholder;
 use Filament\Forms\Components\Repeater;
 use Filament\Forms\Components\RichEditor;
+use Filament\Forms\Components\RichEditor\TextColor;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
@@ -178,10 +179,12 @@ class ContentPageForm
                                                     ->nullable()
                                                     ->columnSpanFull(),
 
-                                                RichEditor::make('content')
-                                                    ->label('Contenido de la Sección (WYSIWYG)')
-                                                    ->helperText('Admite shortcodes (ej: [ejecutivos], [btns-cta], [btn], [whatsapp], [contacto], [proyectos], [video], [mapa], [alerta]). Todos aceptan class="...". Ver botón (i) Shortcodes arriba.')
-                                                    ->columnSpanFull(),
+                                                self::configureRichEditor(
+                                                    RichEditor::make('content')
+                                                        ->label('Contenido de la Sección (WYSIWYG)')
+                                                        ->helperText('Admite shortcodes (ej: [ejecutivos], [btns-cta], [btn], [whatsapp], [contacto], [proyectos], [video], [mapa], [alerta]). Todos aceptan class="...". Ver botón (i) Shortcodes arriba.')
+                                                        ->columnSpanFull()
+                                                ),
                                             ])
                                             ->columns(2),
 
@@ -293,10 +296,12 @@ class ContentPageForm
                                                 TextInput::make('title')
                                                     ->label('Título')
                                                     ->nullable(),
-                                                RichEditor::make('description')
-                                                    ->label('Descripción / Texto (WYSIWYG)')
-                                                    ->nullable()
-                                                    ->columnSpanFull(),
+                                                self::configureRichEditor(
+                                                    RichEditor::make('description')
+                                                        ->label('Descripción / Texto (WYSIWYG)')
+                                                        ->nullable()
+                                                        ->columnSpanFull()
+                                                ),
                                                 TextInput::make('footnote')
                                                     ->label('Nota al pie / Subtexto')
                                                     ->nullable()
@@ -381,6 +386,38 @@ class ContentPageForm
                             ]),
                     ])->columnSpanFull(),
             ]);
+    }
+
+    protected static function configureRichEditor(RichEditor $editor): RichEditor
+    {
+        return $editor
+            ->toolbarButtons([
+                ['bold', 'italic', 'underline', 'strike', 'textColor', 'highlight', 'clearFormatting'],
+                ['h2', 'h3', 'lead', 'small', 'alignStart', 'alignCenter', 'alignEnd', 'alignJustify'],
+                ['blockquote', 'bulletList', 'orderedList', 'horizontalRule'],
+                ['link', 'table', 'attachFiles'],
+                ['undo', 'redo'],
+            ])
+            ->textColors([
+                'lb-red' => TextColor::make('Rojo Leben', '#d44040'),
+                'lb-red-light' => TextColor::make('Rojo Claro', '#e05a4e'),
+                'lb-red-dark' => TextColor::make('Rojo Oscuro', '#c22222'),
+                'lb-green' => TextColor::make('Verde Leben', '#1b5e4a'),
+                'lb-green-dark' => TextColor::make('Verde Oscuro', '#38473c'),
+                'lb-green-soft' => TextColor::make('Verde Suave', '#a7d4c4'),
+                'lb-bronze' => TextColor::make('Bronce', '#9e6e43'),
+                'lb-cream' => TextColor::make('Crema', '#f5f2ed'),
+                'lb-white' => TextColor::make('Blanco', '#ffffff'),
+                'lb-dark' => TextColor::make('Oscuro', '#1a1a1a'),
+                'lb-body' => TextColor::make('Texto Base', '#333333'),
+                'lb-gray-warm' => TextColor::make('Gris Cálido', '#6b6964'),
+                'lb-gray-500' => TextColor::make('Gris', '#6c757d'),
+                'lb-gray-400' => TextColor::make('Gris Claro', '#adb5bd'),
+            ])
+            ->customTextColors()
+            ->fileAttachmentsDisk('public')
+            ->fileAttachmentsDirectory('cms/content')
+            ->fileAttachmentsVisibility('public');
     }
 
     protected static function cssValidationRule(): \Closure
