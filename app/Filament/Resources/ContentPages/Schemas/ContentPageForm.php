@@ -170,7 +170,7 @@ class ContentPageForm
 
                                                 RichEditor::make('content')
                                                     ->label('Contenido de la Sección (WYSIWYG)')
-                                                    ->helperText('Redacta y formatea el contenido visualmente. Shortcodes disponibles: [ejecutivos tipo="invest"] (opcional: cols="1|2|3", alias: [ejecutivos_invest]).')
+                                                    ->helperText('Redacta y formatea el contenido visualmente. Shortcodes: [ejecutivos tipo="invest" cols="1|2|3" no="34,30"] o solo IDs [ejecutivos si="34,30"] (alias: [ejecutivos_invest]).')
                                                     ->columnSpanFull(),
                                             ])
                                             ->columns(2),

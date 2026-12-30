@@ -2,6 +2,11 @@
 
 Todos los cambios relevantes de este proyecto serán documentados en este archivo.
 
+## [1.37.4] - 2026-12-30
+
+### Changed
+- `app/Filament/Resources/ContentPages/Schemas/ContentPageForm.php`: documentados atributos `no="34,30"` y `si="34,30"` del shortcode `[ejecutivos]` en el `helperText` del `RichEditor`.
+
 ## [1.37.3] - 2026-12-30
 
 ### Changed
