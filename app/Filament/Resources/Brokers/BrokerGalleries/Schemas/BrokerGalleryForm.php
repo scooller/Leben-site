@@ -105,7 +105,7 @@ class BrokerGalleryForm
                                 $disk = Curator::getDiskName();
                                 $visibility = Curator::getVisibility();
                                 $storage = Storage::disk($disk);
-                                $mediaIds = [];
+                                $mediaRecords = [];
 
                                 foreach ((array) ($data['uploads'] ?? []) as $path) {
                                     if (! is_string($path) || $path === '' || ! $storage->exists($path)) {
@@ -132,27 +132,34 @@ class BrokerGalleryForm
                                         'title' => $filename,
                                     ]);
 
-                                    $mediaIds[] = $media->id;
+                                    $mediaRecords[$media->id] = $media->toArray();
                                 }
 
+                                $existingIds = [];
                                 foreach ((array) ($data['existing_media_ids'] ?? []) as $entry) {
-                                    $id = is_array($entry) ? ($entry['id'] ?? null) : $entry;
-                                    if (is_numeric($id)) {
-                                        $mediaIds[] = (int) $id;
+                                    if (is_array($entry) && isset($entry['id'])) {
+                                        $mediaRecords[(int) $entry['id']] = $entry;
+                                    } elseif (is_numeric($entry)) {
+                                        $existingIds[] = (int) $entry;
                                     }
                                 }
 
-                                $mediaIds = array_values(array_unique($mediaIds));
-                                if ($mediaIds === []) {
+                                if ($existingIds !== []) {
+                                    foreach (CuratorMedia::query()->whereIn('id', $existingIds)->get() as $existing) {
+                                        $mediaRecords[$existing->id] = $existing->toArray();
+                                    }
+                                }
+
+                                if ($mediaRecords === []) {
                                     return;
                                 }
 
                                 $items = is_array($get('items')) ? $get('items') : [];
                                 $nextOrder = count($items);
 
-                                foreach ($mediaIds as $mediaId) {
+                                foreach ($mediaRecords as $mediaData) {
                                     $items[(string) Str::uuid()] = [
-                                        'image_id' => $mediaId,
+                                        'image_id' => [(string) Str::uuid() => $mediaData],
                                         'caption' => null,
                                         'sort_order' => $nextOrder++,
                                         'is_active' => true,
@@ -162,7 +169,7 @@ class BrokerGalleryForm
                                 $set('items', $items);
 
                                 Notification::make()
-                                    ->title(count($mediaIds).' imagen(es) agregada(s). Recuerda guardar cambios.')
+                                    ->title(count($mediaRecords).' imagen(es) agregada(s). Recuerda guardar cambios.')
                                     ->success()
                                     ->send();
                             }),
@@ -189,9 +196,16 @@ class BrokerGalleryForm
                             ])
                             ->columns(2)
                             ->addActionLabel('Agregar imagen individual')
-                            ->itemLabel(fn (array $state): string => filled($state['caption'] ?? null)
-                                ? (string) $state['caption']
-                                : ('Imagen #'.($state['image_id'] ?? 'nueva')))
+                            ->itemLabel(function (array $state): string {
+                                if (filled($state['caption'] ?? null)) {
+                                    return (string) $state['caption'];
+                                }
+                                $img = $state['image_id'] ?? null;
+                                $first = is_array($img) ? reset($img) : null;
+                                $id = is_array($first) ? ($first['id'] ?? null) : (is_numeric($img) ? $img : null);
+
+                                return 'Imagen #'.($id ?? 'nueva');
+                            })
                             ->reorderableWithButtons()
                             ->collapsible()
                             ->collapsed(),

@@ -2,6 +2,11 @@
 
 Todos los cambios relevantes de este proyecto serán documentados en este archivo.
 
+## [1.40.1] - 2026-12-30
+
+### Fixed
+- `app/Filament/Resources/Brokers/BrokerGalleries/Schemas/BrokerGalleryForm.php`: hidratado el estado de `image_id` en el `Repeater` con el formato array UUID-keyed (`[(string) Str::uuid() => $media->toArray()]`) que espera `CuratorPicker` en Filament/Curator 5 (corrige `TypeError: count(): int given` al usar carga masiva).
+
 ## [1.40.0] - 2026-12-30
 
 ### Added
