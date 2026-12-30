@@ -2,6 +2,11 @@
 
 Todos los cambios relevantes de este proyecto serán documentados en este archivo.
 
+## [1.37.3] - 2026-12-30
+
+### Changed
+- `app/Filament/Resources/ContentPages/Schemas/ContentPageForm.php`: documentados shortcodes `[ejecutivos tipo="invest" cols="1|2|3"]` y `[ejecutivos_invest]` en el `helperText` del `RichEditor` de secciones.
+
 ## [1.37.2] - 2026-12-29
 
 ### Changed
