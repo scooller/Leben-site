@@ -2,6 +2,11 @@
 
 Todos los cambios relevantes de este proyecto serán documentados en este archivo.
 
+## [1.39.0] - 2026-12-30
+
+### Added
+- `app/Filament/Resources/Brokers/BrokerGalleries/Schemas/BrokerGalleryForm.php`: agregada acción `Subir varias imágenes` en el header de la sección `Imagenes` para carga masiva (`FileUpload::multiple()` creando registros `CuratorMedia` en disco Curator + `CuratorPicker::multiple()`), agregando todos los ítems al `Repeater` con `sort_order` correlativo, `orderColumn('sort_order')`, `itemLabel` y `collapsed()`.
+
 ## [1.38.7] - 2026-12-30
 
 ### Changed

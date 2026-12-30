@@ -2,13 +2,22 @@
 
 namespace App\Filament\Resources\Brokers\BrokerGalleries\Schemas;
 
+use App\Models\CuratorMedia;
 use Awcodes\Curator\Components\Forms\CuratorPicker;
+use Awcodes\Curator\Facades\Curator;
+use Filament\Actions\Action;
+use Filament\Forms\Components\FileUpload;
 use Filament\Forms\Components\Repeater;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
+use Filament\Notifications\Notification;
 use Filament\Schemas\Components\Section;
+use Filament\Schemas\Components\Utilities\Get;
+use Filament\Schemas\Components\Utilities\Set;
 use Filament\Schemas\Schema;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 
 class BrokerGalleryForm
 {
@@ -68,9 +77,100 @@ class BrokerGalleryForm
                     ->columns(2),
 
                 Section::make('Imagenes')
+                    ->description('Usa "Subir varias imágenes" para cargar muchas fotos de una vez desde tu PC o desde Curator.')
+                    ->headerActions([
+                        Action::make('bulk_add_images')
+                            ->label('Subir varias imágenes')
+                            ->icon('heroicon-o-arrow-up-tray')
+                            ->color('primary')
+                            ->modalHeading('Agregar múltiples imágenes')
+                            ->modalSubmitActionLabel('Agregar a la galería')
+                            ->form([
+                                FileUpload::make('uploads')
+                                    ->label('Subir fotos desde tu PC (arrastra o selecciona varias)')
+                                    ->multiple()
+                                    ->image()
+                                    ->disk(fn (): string => Curator::getDiskName())
+                                    ->directory('broker-galleries')
+                                    ->visibility(fn (): string => Curator::getVisibility())
+                                    ->reorderable()
+                                    ->appendFiles()
+                                    ->maxParallelUploads(4),
+
+                                CuratorPicker::make('existing_media_ids')
+                                    ->label('O seleccionar varias desde Biblioteca (Curator)')
+                                    ->multiple(),
+                            ])
+                            ->action(function (array $data, Get $get, Set $set): void {
+                                $disk = Curator::getDiskName();
+                                $visibility = Curator::getVisibility();
+                                $storage = Storage::disk($disk);
+                                $mediaIds = [];
+
+                                foreach ((array) ($data['uploads'] ?? []) as $path) {
+                                    if (! is_string($path) || $path === '' || ! $storage->exists($path)) {
+                                        continue;
+                                    }
+
+                                    $fullPath = $storage->path($path);
+                                    $dimensions = is_file($fullPath) ? @getimagesize($fullPath) : false;
+                                    $filename = pathinfo($path, PATHINFO_FILENAME);
+                                    $ext = strtolower((string) pathinfo($path, PATHINFO_EXTENSION));
+                                    $dir = trim((string) pathinfo($path, PATHINFO_DIRNAME), './');
+
+                                    $media = CuratorMedia::create([
+                                        'disk' => $disk,
+                                        'directory' => $dir !== '' ? $dir : 'broker-galleries',
+                                        'visibility' => $visibility,
+                                        'name' => $filename,
+                                        'path' => $path,
+                                        'width' => is_array($dimensions) ? ($dimensions[0] ?? null) : null,
+                                        'height' => is_array($dimensions) ? ($dimensions[1] ?? null) : null,
+                                        'size' => $storage->size($path),
+                                        'type' => $storage->mimeType($path) ?: 'image/jpeg',
+                                        'ext' => $ext ?: 'jpg',
+                                        'title' => $filename,
+                                    ]);
+
+                                    $mediaIds[] = $media->id;
+                                }
+
+                                foreach ((array) ($data['existing_media_ids'] ?? []) as $entry) {
+                                    $id = is_array($entry) ? ($entry['id'] ?? null) : $entry;
+                                    if (is_numeric($id)) {
+                                        $mediaIds[] = (int) $id;
+                                    }
+                                }
+
+                                $mediaIds = array_values(array_unique($mediaIds));
+                                if ($mediaIds === []) {
+                                    return;
+                                }
+
+                                $items = is_array($get('items')) ? $get('items') : [];
+                                $nextOrder = count($items);
+
+                                foreach ($mediaIds as $mediaId) {
+                                    $items[(string) Str::uuid()] = [
+                                        'image_id' => $mediaId,
+                                        'caption' => null,
+                                        'sort_order' => $nextOrder++,
+                                        'is_active' => true,
+                                    ];
+                                }
+
+                                $set('items', $items);
+
+                                Notification::make()
+                                    ->title(count($mediaIds).' imagen(es) agregada(s). Recuerda guardar cambios.')
+                                    ->success()
+                                    ->send();
+                            }),
+                    ])
                     ->schema([
                         Repeater::make('items')
                             ->relationship('items')
+                            ->orderColumn('sort_order')
                             ->schema([
                                 CuratorPicker::make('image_id')
                                     ->label('Imagen')
@@ -88,9 +188,13 @@ class BrokerGalleryForm
                                     ->default(true),
                             ])
                             ->columns(2)
-                            ->addActionLabel('Agregar imagen')
+                            ->addActionLabel('Agregar imagen individual')
+                            ->itemLabel(fn (array $state): string => filled($state['caption'] ?? null)
+                                ? (string) $state['caption']
+                                : ('Imagen #'.($state['image_id'] ?? 'nueva')))
                             ->reorderableWithButtons()
-                            ->collapsible(),
+                            ->collapsible()
+                            ->collapsed(),
                     ]),
             ]);
     }
