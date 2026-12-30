@@ -2,6 +2,11 @@
 
 Todos los cambios relevantes de este proyecto serán documentados en este archivo.
 
+## [1.37.5] - 2026-12-30
+
+### Changed
+- `app/Filament/Resources/ContentPages/Schemas/ContentPageForm.php`: documentado shortcode `[btns-cta]` (y `align="left|center|right"`) en el `helperText` del `RichEditor`.
+
 ## [1.37.4] - 2026-12-30
 
 ### Changed

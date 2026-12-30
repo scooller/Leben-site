@@ -170,7 +170,7 @@ class ContentPageForm
 
                                                 RichEditor::make('content')
                                                     ->label('Contenido de la Sección (WYSIWYG)')
-                                                    ->helperText('Redacta y formatea el contenido visualmente. Shortcodes: [ejecutivos tipo="invest" cols="1|2|3" no="34,30"] o solo IDs [ejecutivos si="34,30"] (alias: [ejecutivos_invest]).')
+                                                    ->helperText('Redacta y formatea el contenido visualmente. Shortcodes: [ejecutivos tipo="invest" cols="1|2|3" no="34,30"] o [ejecutivos si="34,30"] (alias: [ejecutivos_invest]); [btns-cta] o [btns-cta align="left|center|right"] para ubicar los botones CTA aquí.')
                                                     ->columnSpanFull(),
                                             ])
                                             ->columns(2),
