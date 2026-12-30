@@ -2,6 +2,11 @@
 
 Todos los cambios relevantes de este proyecto serán documentados en este archivo.
 
+## [1.38.6] - 2026-12-30
+
+### Changed
+- `app/Filament/Resources/ContentPages/Schemas/ContentPageForm.php`: documentado atributo `icon="..."` en `[tabs]`/`[tab]`/`[btn]` y listado dinámico de íconos disponibles (`LucideIconOptions`) en el modal `(i) Shortcodes`.
+
 ## [1.38.5] - 2026-12-30
 
 ### Changed

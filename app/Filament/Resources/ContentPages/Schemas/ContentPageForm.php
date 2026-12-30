@@ -473,21 +473,30 @@ class ContentPageForm
 
     protected static function shortcodesHelpHtml(): string
     {
-        return <<<'HTML'
+        $iconList = implode(', ', array_map(
+            static fn (string $k): string => '<code>'.e($k).'</code>',
+            array_keys(LucideIconOptions::options())
+        ));
+
+        return <<<HTML
 <div class="space-y-3 text-sm">
     <p class="text-gray-500 dark:text-gray-400">Todos los shortcodes aceptan <code>class="..."</code> (clases Bootstrap 5 o CSS personalizado).</p>
     <ul class="list-disc pl-5 space-y-2">
         <li><code>[ejecutivos tipo="invest" cols="1|2|3" no="34,30" class=""]</code> — Ejecutivos por tipo de proyecto, o solo IDs con <code>[ejecutivos si="34,30"]</code> (alias: <code>[ejecutivos_invest]</code>).</li>
         <li><code>[btns-cta align="left|center|right" class=""]</code> — Inserta los botones CTA de la sección aquí sin duplicarlos en su posición original (alias: <code>[btns_cta]</code>).</li>
-        <li><code>[btn texto="Ver más" url="#contacto" icono="mail" estilo="danger|outline-light|outline-dark|secondary" target="_blank" class=""]</code> — Botón adicional con ícono.</li>
+        <li><code>[btn texto="Ver más" url="#contacto" icon="mail" estilo="danger|outline-light|outline-dark|secondary" target="_blank" class=""]</code> — Botón adicional con ícono (alias <code>icono</code>).</li>
         <li><code>[whatsapp texto="Escríbenos" mensaje="Hola..." numero="569..." class=""]</code> — Botón WhatsApp (si omites <code>numero</code> usa el global de Configuración del Sitio).</li>
         <li><code>[contacto campos="telefono,email,direccion,horario" class=""]</code> — Datos de contacto globales sincronizados desde Configuración del Sitio.</li>
         <li><code>[proyectos tipo="invest" zona="santiago|sur" comuna="Providencia,Puerto Varas" cols="1|2|3" limit="3" si="12,15" no="10" filtro="false|true" class=""]</code> — Grilla de proyectos desde la API (<code>filtro="true"</code> muestra barra de filtros por comuna, tipología y etapa; default <code>false</code>).</li>
-        <li><code>[tabs estilo="tabs|pills|underline" align="left|center|right" class=""][tab titulo="Santiago" icono="map-pin"]...[/tab][/tabs]</code> — Tabs Bootstrap 5.3 (admite otros shortcodes dentro de cada <code>[tab]</code>).</li>
+        <li><code>[tabs estilo="tabs|pills|underline" align="left|center|right" icon="map-pin" class=""][tab titulo="Santiago" icon="building-2"]...[/tab][/tabs]</code> — Tabs Bootstrap 5.3 (admite otros shortcodes dentro de cada <code>[tab]</code>; <code>icon</code> en <code>[tabs]</code> sirve como ícono por defecto).</li>
         <li><code>[video url="https://youtu.be/..." ratio="16x9|4x3|1x1|21x9" class=""]</code> — Embed YouTube, Vimeo o MP4 directo.</li>
         <li><code>[mapa url="https://maps.google.com/... o dirección" ratio="16x9|4x3|1x1|21x9" class=""]</code> — Iframe Google Maps.</li>
         <li><code>[alerta tipo="danger|dark|light|info|warning|success|secondary" class=""]Texto[/alerta]</code> — Caja destacada Bootstrap.</li>
     </ul>
+    <div class="pt-2 border-t border-gray-200 dark:border-gray-700">
+        <p class="font-semibold mb-1">Íconos disponibles (<code>icon="..."</code>):</p>
+        <p class="text-xs leading-relaxed text-gray-600 dark:text-gray-300">{$iconList}</p>
+    </div>
 </div>
 HTML;
     }
