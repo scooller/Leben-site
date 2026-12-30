@@ -40,3 +40,37 @@
 .fi-topbar-ctn {
 	z-index: 30 !important;
 }
+
+/* Distinctive header for Repeater accordion items & collapsible sections */
+.fi-fo-repeater-item-header {
+	background-color: color-mix(in srgb, #eb0029 8%, #f8f9fa);
+	border-left: 3px solid #eb0029;
+	border-top-left-radius: 0.75rem;
+	border-top-right-radius: 0.75rem;
+	transition: background-color 0.15s ease;
+}
+
+.fi-fo-repeater-item-header:hover {
+	background-color: color-mix(in srgb, #eb0029 13%, #f8f9fa);
+}
+
+:is(.dark) .fi-fo-repeater-item-header {
+	background-color: color-mix(in srgb, #eb0029 16%, #1f2328);
+	border-left-color: #eb0029;
+}
+
+:is(.dark) .fi-fo-repeater-item-header:hover {
+	background-color: color-mix(in srgb, #eb0029 22%, #1f2328);
+}
+
+.fi-section.fi-collapsible > .fi-section-header {
+	background-color: color-mix(in srgb, #eb0029 4%, #f8f9fa);
+	border-left: 2px solid color-mix(in srgb, #eb0029 55%, transparent);
+	border-top-left-radius: 0.75rem;
+	border-top-right-radius: 0.75rem;
+}
+
+:is(.dark) .fi-section.fi-collapsible > .fi-section-header {
+	background-color: color-mix(in srgb, #eb0029 8%, #262b30);
+	border-left-color: color-mix(in srgb, #eb0029 65%, transparent);
+}

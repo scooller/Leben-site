@@ -2,6 +2,11 @@
 
 Todos los cambios relevantes de este proyecto serán documentados en este archivo.
 
+## [1.38.1] - 2026-12-30
+
+### Changed
+- `resources/css/filament/admin/theme.css`: agregado color distintivo con acento rojo marca (`#eb0029`) y borde izquierdo a `.fi-fo-repeater-item-header` y `.fi-section.fi-collapsible > .fi-section-header` (light + dark mode) para destacar los acordeones en el panel.
+
 ## [1.38.0] - 2026-12-30
 
 ### Added
