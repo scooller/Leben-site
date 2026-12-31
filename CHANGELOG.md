@@ -2,6 +2,11 @@
 
 Todos los cambios relevantes de este proyecto serán documentados en este archivo.
 
+## [1.41.1] - 2026-12-31
+
+### Fixed
+- `resources/css/filament/admin/theme.css`: evitado el recorte del dropdown de acciones en `CuratorPicker` (modo tarjeta y lista) sobrescribiendo `overflow: visible` en `.curator-media-picker` y preservando `border-radius` en los elementos internos.
+
 ## [1.41.0] - 2026-12-30
 
 ### Added

@@ -40,3 +40,23 @@
 .fi-topbar-ctn {
 	z-index: 30 !important;
 }
+
+/* Fix Curator picker action dropdown clipped by overflow-hidden */
+.curator-media-picker > ul,
+.curator-media-picker > ul > li > div {
+	overflow: visible !important;
+}
+
+.curator-media-picker > ul > li > div > img,
+.curator-media-picker > ul > li > div > .curator-document-image {
+	border-radius: calc(var(--radius-lg, 0.5rem) - 1px);
+}
+
+.curator-media-picker > ul > li > div > .absolute.top-0.right-0 > div {
+	border-top-right-radius: calc(var(--radius-lg, 0.5rem) - 1px);
+}
+
+.curator-media-picker > ul > li > div > .absolute.inset-x-0.bottom-0 {
+	border-bottom-left-radius: calc(var(--radius-lg, 0.5rem) - 1px);
+	border-bottom-right-radius: calc(var(--radius-lg, 0.5rem) - 1px);
+}
