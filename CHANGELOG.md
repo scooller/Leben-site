@@ -2,6 +2,11 @@
 
 Todos los cambios relevantes de este proyecto serán documentados en este archivo.
 
+## [1.41.2] - 2026-12-31
+
+### Changed
+- `AGENTS.md`: agregada directiva obligatoria #11 para hacer commit tras cada cambio propio y preguntar al usuario antes de commitear cambios externos.
+
 ## [1.41.1] - 2026-12-31
 
 ### Fixed

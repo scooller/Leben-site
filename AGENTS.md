@@ -52,6 +52,8 @@ The application supports:
 10. **API-First & CMS-First (Critical Architecture Rule)** — ALL editable content, hero images, texts, menus, projects, prices, and advisors MUST always come from the backend API / CMS (`/api/v1/pages/{slug}`, `/api/v1/proyectos`, `/api/v1/asesores`, etc.) whenever possible.
     - NEVER ignore or overwrite live API/CMS fields (such as `hero.image_url`, section `title`/`subtitle`/`content`, or `data.items`) with hardcoded static values in the frontend. Static data is allowed ONLY as an initial fallback when the API field is absent/null.
     - In Filament CMS (`/admin/content-pages`), always prefer **WYSIWYG (`RichEditor`)** and plain human-labeled inputs over raw key-value tables so non-technical editors can update content visually.
+11. **Commit after every change** — ALWAYS create a git commit after completing your changes (staging only the files you modified for the task).
+    - **External changes**: If `git status` shows pre-existing or external uncommitted changes not made by you, NEVER include them automatically — ask the user whether they want a commit for those changes.
 
 ***
 
