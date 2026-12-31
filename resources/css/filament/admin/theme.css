@@ -41,10 +41,15 @@
 	z-index: 30 !important;
 }
 
-/* Fix Curator picker action dropdown clipped by overflow-hidden */
+/* Fix Curator picker action dropdown clipped by overflow-hidden & short video cards */
 .curator-media-picker > ul,
 .curator-media-picker > ul > li > div {
 	overflow: visible !important;
+}
+
+.curator-media-picker > ul > li > div.checkered,
+.curator-media-picker > ul > li > div.checkered > .curator-document-image {
+	min-height: 16rem;
 }
 
 .curator-media-picker > ul > li > div > img,

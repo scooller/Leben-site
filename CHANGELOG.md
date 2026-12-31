@@ -2,6 +2,11 @@
 
 Todos los cambios relevantes de este proyecto serán documentados en este archivo.
 
+## [1.41.3] - 2026-12-31
+
+### Fixed
+- `resources/css/filament/admin/theme.css`: agregado `min-height: 16rem` en tarjetas de `CuratorPicker` (`.curator-media-picker > ul > li > div.checkered` y `.curator-document-image`) para que videos/documentos igualen la altura `h-64` de imágenes y el dropdown de acciones quepa completo sin cortarse.
+
 ## [1.41.2] - 2026-12-31
 
 ### Changed
